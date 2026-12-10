@@ -1,0 +1,52 @@
+{
+  "name": "chrome-extension-lanhu-helper",
+  "version": "1.2.0",
+  "private": true,
+  "license": "MIT",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node scripts/test.js && vitest run",
+    "test:node": "node scripts/test.js",
+    "test:unit": "vitest run",
+    "test:browser": "playwright test --config=playwright.async.config.cjs",
+    "playwright:install": "node scripts/playwright-install.js",
+    "lint": "node scripts/lint.js && biome check .",
+    "format": "biome format --write .",
+    "build": "node scripts/build.js",
+    "build:dev": "node scripts/build.js --dev",
+    "dev": "node scripts/dev.js",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.core.json && tsc -p tsconfig.tests.json",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "validate": "node scripts/validation/validation-workflow.js",
+    "validate:cache": "node scripts/validation/validation-cache.js",
+    "validate:prepare": "node scripts/validation/validation-prepare.js",
+    "validate:screenshot": "node scripts/validation/validation-screenshot.js",
+    "validate:screenshot-retry": "node scripts/validation/validation-screenshot-retry.js",
+    "validate:regions": "node scripts/validation/validation-regions.js",
+    "validate:probes": "node scripts/validation/validation-probes.js",
+    "validate:text-edges": "node scripts/validation/validation-text-edges.js",
+    "validate:image-audit": "node scripts/validation/validation-image-audit.js",
+    "validate:geometry-audit": "node scripts/validation/validation-geometry-audit.js",
+    "validate:map-corners": "node scripts/validation/validation-map-corners.js",
+    "validate:font-audit": "node scripts/validation/validation-font-audit.js",
+    "validate:source-paint": "node scripts/validation/validation-source-paint.js",
+    "validate:facts": "node scripts/validation/validation-facts.js",
+    "validate:parallel": "node scripts/validation/validation-parallel.js",
+    "validate:loop": "node scripts/validation/validation-loop.js",
+    "validate:handoff": "node scripts/validation/validation-review-handoff.js",
+    "validate:batch": "node scripts/validation/validation-batch.js",
+    "validate:review": "node scripts/validation/validation-review.js"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.3.8",
+    "@playwright/test": "1.65.1",
+    "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2",
+    "pngjs": "7.0.0",
+    "typescript": "~6.0.3",
+    "vitest": "4.1.12"
+  }
+}

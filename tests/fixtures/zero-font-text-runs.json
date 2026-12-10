@@ -1,0 +1,156 @@
+{
+  "style": {
+    "zIndex": 75,
+    "position": "static",
+    "left": 40,
+    "top": 788,
+    "width": 295,
+    "height": 66,
+    "overflowWrap": "break-word",
+    "fontSize": 14,
+    "fontFamily": "PingFangSC-Regular",
+    "fontWeight": "normal",
+    "textAlign": "left",
+    "lineHeight": 22,
+    "marginLeft": 0,
+    "marginRight": 0,
+    "marginTop": 8
+  },
+  "rowDims": {
+    "left": 40,
+    "top": 788,
+    "width": 295,
+    "height": 66
+  },
+  "eleName": "blockText__7777777777777777_46978",
+  "id": "blockText__7777777777777777_46978",
+  "layerId": "6349887E-68D0-4C16-95C9-550E3118B296",
+  "type": "lanhublock",
+  "data": {
+    "value": "备注：说明文字，说明文字，说明文字，说明文字，说明文字，说明文字，说明文字，说明文字，说明文说明文说明文说明文说明文…展开"
+  },
+  "uiType": "",
+  "uiTypeProb": {},
+  "heightAuto": true,
+  "widthAuto": true,
+  "parentCol": true,
+  "componentName": "lanhublock",
+  "children": [
+    {
+      "style": {
+        "zIndex": "auto",
+        "position": "static",
+        "left": 40,
+        "top": 788,
+        "width": 295,
+        "height": 66,
+        "overflowWrap": "break-word",
+        "display": "inline-block",
+        "color": "rgba(78,89,105,1.000000)",
+        "fontSize": "14",
+        "fontFamily": "PingFangSC-Regular",
+        "fontWeight": "normal",
+        "textAlign": "left",
+        "lineHeight": 22
+      },
+      "rowDims": {
+        "left": 40,
+        "top": 788,
+        "width": 295,
+        "height": 66
+      },
+      "eleName": "TextInside_97353",
+      "id": "TextInside_97353",
+      "layerId": "6349887E-68D0-4C16-95C9-550E3118B296-1",
+      "type": "lanhutext",
+      "data": {
+        "value": "备注：说明文字，说明文字，说明文字，说明文字，说明文字，说明文字，说明文字，说明文字，说明文说明文说明文说明文说明文…"
+      },
+      "uiType": "",
+      "uiTypeProb": {},
+      "componentName": "lanhutext",
+      "children": [],
+      "props": {
+        "className": "text_14",
+        "text": "备注：说明文字，说明文字，说明文字，说明文字，说明文字，说明文字，说明文字，说明文字，说明文说明文说明文说明文说明文…",
+        "lines": 1,
+        "style": {
+          "width": 295,
+          "height": 66,
+          "overflowWrap": "break-word",
+          "color": "rgba(78,89,105,1.000000)",
+          "fontSize": "14",
+          "fontFamily": "PingFangSC-Regular",
+          "fontWeight": "normal",
+          "textAlign": "left",
+          "lineHeight": 22
+        }
+      }
+    },
+    {
+      "style": {
+        "zIndex": "auto",
+        "position": "static",
+        "left": 40,
+        "top": 788,
+        "width": 295,
+        "height": 66,
+        "overflowWrap": "break-word",
+        "display": "inline-block",
+        "color": "rgba(0,107,255,1.000000)",
+        "fontSize": "14",
+        "fontFamily": "PingFangSC-Regular",
+        "fontWeight": "normal",
+        "textAlign": "left",
+        "lineHeight": 22
+      },
+      "rowDims": {
+        "left": 40,
+        "top": 788,
+        "width": 295,
+        "height": 66
+      },
+      "eleName": "TextInside_12645",
+      "id": "TextInside_12645",
+      "layerId": "6349887E-68D0-4C16-95C9-550E3118B296-2",
+      "type": "lanhutext",
+      "data": {
+        "value": "展开"
+      },
+      "uiType": "",
+      "uiTypeProb": {},
+      "componentName": "lanhutext",
+      "children": [],
+      "props": {
+        "className": "text_15",
+        "text": "展开",
+        "lines": 1,
+        "style": {
+          "width": 295,
+          "height": 66,
+          "overflowWrap": "break-word",
+          "color": "rgba(0,107,255,1.000000)",
+          "fontSize": "14",
+          "fontFamily": "PingFangSC-Regular",
+          "fontWeight": "normal",
+          "textAlign": "left",
+          "lineHeight": 22
+        }
+      }
+    }
+  ],
+  "props": {
+    "className": "text-wrapper_4",
+    "style": {
+      "width": 295,
+      "height": 66,
+      "overflowWrap": "break-word",
+      "fontSize": 0,
+      "fontFamily": "PingFangSC-Regular",
+      "fontWeight": "normal",
+      "textAlign": "left",
+      "lineHeight": 22,
+      "marginTop": 8
+    }
+  }
+}

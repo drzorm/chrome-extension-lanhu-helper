@@ -1,0 +1,21 @@
+{
+  "type": "page",
+  "style": {
+    "position": "relative", "width": 375, "height": 812,
+    "padding": "0 0 616px 1px", "overflow": "hidden"
+  },
+  "children": [{
+    "type": "lanhublock",
+    "style": {
+      "position": "absolute", "left": 0, "top": 0, "width": 375,
+      "height": 424, "display": "flex", "flexDirection": "column"
+    },
+    "children": [{
+      "type": "lanhuimage",
+      "props": {"style": {"width": 375, "height": 44}},
+      "data": {"value": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPnge82c5017c3ebb27c506eea79beb356e9f857d2abb3a840ca950a0d933f2b3c53"}
+    }, {
+      "type": "lanhublock", "style": {"height": 710, "minHeight": 710}
+    }]
+  }]
+}

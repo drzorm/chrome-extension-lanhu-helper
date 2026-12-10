@@ -1,0 +1,157 @@
+{
+  "board": {
+    "id": "ps-board",
+    "isPage": true,
+    "layers": [
+      {
+        "id": "ps-point",
+        "type": "textLayer",
+        "visible": true,
+        "clipped": false,
+        "left": 30,
+        "top": 40,
+        "width": 117,
+        "height": 36,
+        "_orgBounds": { "left": 30, "top": 40, "right": 147, "bottom": 76 },
+        "textInfo": {
+          "text": "Explicit first line\rSecond line",
+          "size": 16,
+          "fontPostScriptName": "Example-Regular",
+          "_orgTransform": { "xx": 1, "xy": 0, "yx": 0, "yy": 1, "tx": 0, "ty": 0 },
+          "textShape": [
+            {
+              "char": "paint",
+              "orientation": "horizontal",
+              "transform": { "xx": 1, "xy": 0, "yx": 0, "yy": 1, "tx": 0, "ty": 0 }
+            }
+          ],
+          "textStyleRange": [
+            { "textStyle": { "fontPostScriptName": "Example-Regular", "impliedFontSize": 16 } }
+          ]
+        }
+      }
+    ]
+  },
+  "info": [
+    {
+      "id": "ps-title",
+      "type": "textLayer",
+      "_orgBounds": { "left": 40, "top": 24, "right": 240, "bottom": 48 },
+      "textInfo": { "text": "Gradient title" },
+      "layerEffects": {
+        "gradientFill": {
+          "enabled": true,
+          "type": "linear",
+          "align": true,
+          "reverse": false,
+          "angle": { "value": 90, "units": "angleUnit" },
+          "scale": { "value": 100, "units": "percentUnit" },
+          "offset": {
+            "horizontal": { "value": 0, "units": "percentUnit" },
+            "vertical": { "value": 0, "units": "percentUnit" }
+          },
+          "gradient": {
+            "colors": [
+              { "color": { "red": 239, "green": 254, "blue": 245 }, "location": 0 },
+              { "color": { "red": 47, "green": 252, "blue": 254 }, "location": 4096 }
+            ],
+            "transparency": [
+              { "opacity": { "value": 100 }, "location": 0 },
+              { "opacity": { "value": 100 }, "location": 4096 }
+            ]
+          }
+        },
+        "dropShadow": {
+          "enabled": true,
+          "distance": 3,
+          "blur": 5,
+          "chokeMatte": 0,
+          "opacity": { "value": 70, "units": "percentUnit" },
+          "localLightingAngle": { "value": 90, "units": "angleUnit" },
+          "color": { "red": 0, "green": 21, "blue": 26 }
+        },
+        "outerGlow": {
+          "enabled": true,
+          "blur": 7,
+          "chokeMatte": 0,
+          "opacity": { "value": 29, "units": "percentUnit" },
+          "color": { "red": 30, "green": 249, "blue": 226 }
+        },
+        "frameFX": {
+          "enabled": true,
+          "present": true,
+          "style": "outsetFrame",
+          "paintType": "solidColor",
+          "opacity": { "value": 100, "units": "percentUnit" },
+          "size": 2,
+          "color": { "red": 1, "green": 2, "blue": 3 }
+        }
+      }
+    },
+    {
+      "id": "ps-frame",
+      "type": "shapeLayer",
+      "_orgBounds": { "left": 40, "top": 80, "right": 240, "bottom": 120 },
+      "strokeStyle": { "strokeEnabled": false },
+      "layerEffects": {
+        "frameFX": {
+          "enabled": true,
+          "present": true,
+          "style": "insetFrame",
+          "paintType": "gradientFill",
+          "opacity": { "value": 100, "units": "percentUnit" },
+          "size": 2,
+          "color": { "red": 0, "green": 0, "blue": 0 },
+          "gradient": {
+            "colors": [
+              { "color": { "red": 253, "green": 50, "blue": 48 }, "location": 0 },
+              { "color": { "red": 249, "green": 97, "blue": 108 }, "location": 4079 }
+            ],
+            "transparency": [
+              { "opacity": { "value": 100 }, "location": 0 },
+              { "opacity": { "value": 100 }, "location": 4096 }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "schema": {
+    "type": "lanhupage",
+    "layerId": "schema-board",
+    "children": [
+      {
+        "type": "lanhutext",
+        "layerId": "ps-title",
+        "rowDims": { "left": 40, "top": 24, "width": 200, "height": 24 },
+        "props": { "style": { "width": 200, "height": 24, "fontSize": 24, "overflowWrap": "break-word" } },
+        "data": { "value": "Gradient title" },
+        "children": []
+      },
+      {
+        "type": "lanhutext",
+        "layerId": "ps-point",
+        "rowDims": { "left": 30, "top": 40, "width": 117, "height": 36 },
+        "props": {
+          "style": {
+            "width": 117,
+            "height": 36,
+            "fontSize": 16,
+            "lineHeight": 16,
+            "overflowWrap": "break-word",
+            "whiteSpace": "nowrap"
+          }
+        },
+        "data": { "value": "Explicit first line<br/>Second line" },
+        "children": []
+      },
+      {
+        "type": "lanhublock",
+        "layerId": "ps-frame",
+        "rowDims": { "left": 40, "top": 80, "width": 200, "height": 40 },
+        "props": { "style": { "width": 200, "height": 40, "border": "2px solid rgba(0,0,0,1)" } },
+        "children": []
+      }
+    ]
+  }
+}

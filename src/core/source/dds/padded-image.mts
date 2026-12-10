@@ -1,0 +1,161 @@
+import { type SourceFrame, validSourceFrame } from '../shape-facts.mts';
+
+interface PaddedImageLayer {
+  type?: unknown;
+  layerOriginFrame?: SourceFrame;
+  ddsOriginFrame?: SourceFrame;
+  _orgBounds?: { top?: unknown; left?: unknown; bottom?: unknown; right?: unknown } | null;
+  realFrame?: { left?: unknown; top?: unknown; width?: unknown; height?: unknown };
+  ddsImages?: { orgUrl?: unknown };
+  isClippingMask?: unknown;
+  visible?: unknown;
+  influenceLeft?: unknown;
+  influenceTop?: unknown;
+  influenceWidth?: unknown;
+  influenceHeight?: unknown;
+  hasExportDDSImage?: unknown;
+  rotation?: unknown;
+  isFlippedHorizontal?: unknown;
+  isFlippedVertical?: unknown;
+  hasClippingMask?: unknown;
+  shouldBreakMaskChain?: unknown;
+  isVisible?: unknown;
+  opacity?: unknown;
+  blendMode?: unknown;
+  layers?: unknown;
+  layerEffects?: { outerGlow?: unknown } | null;
+  ddsImage?: { imageUrl?: unknown; size?: { width?: unknown; height?: unknown } };
+}
+const valid_page_box = (box: unknown): box is SourceFrame => Boolean(validSourceFrame(box));
+const hasHttpsImage = (image: PaddedImageLayer['ddsImage']): image is NonNullable<PaddedImageLayer['ddsImage']> =>
+  // RegExp.test keeps its native coercion; this does not validate a string URL.
+  /^https:\/\//.test((image?.imageUrl || '') as string);
+const opacityValues: readonly unknown[] = [undefined, 100];
+const blendValues: readonly unknown[] = [undefined, 0];
+const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+const psFrame = (value: PaddedImageLayer['_orgBounds']): SourceFrame | null => {
+  if (!value || !finite(value.left) || !finite(value.top) || !finite(value.bottom) || !finite(value.right)) return null;
+  const frame = { x: value.left, y: value.top, width: value.right - value.left, height: value.bottom - value.top };
+  return valid_page_box(frame) ? frame : null;
+};
+const psPaint = (value: PaddedImageLayer['realFrame']): SourceFrame | null => {
+  if (!value || !finite(value.left) || !finite(value.top) || !finite(value.width) || !finite(value.height)) return null;
+  const frame = { x: value.left, y: value.top, width: value.width, height: value.height };
+  return valid_page_box(frame) ? frame : null;
+};
+export interface PsOuterGlowEvidence {
+  color: string;
+  blur: number;
+}
+const readPsOuterGlow = (value: unknown): PsOuterGlowEvidence | null => {
+  if (!value || typeof value !== 'object') return null;
+  const glow = value as {
+    enabled?: unknown;
+    mode?: unknown;
+    color?: { red?: unknown; green?: unknown; blue?: unknown };
+    opacity?: { value?: unknown; units?: unknown };
+    glowTechnique?: unknown;
+    blur?: unknown;
+    chokeMatte?: unknown;
+    noise?: { value?: unknown };
+    inputRange?: { value?: unknown };
+  };
+  if (glow.enabled !== true) return null;
+  if (glow.mode !== undefined && glow.mode !== 'screen' && glow.mode !== 'normal') return null;
+  if (glow.glowTechnique !== undefined && glow.glowTechnique !== 'softMatte') return null;
+  if ((glow.noise?.value ?? 0) !== 0 || (glow.inputRange?.value ?? 50) !== 50) return null;
+  if (!glow.color || !finite(glow.color.red) || !finite(glow.color.green) || !finite(glow.color.blue)) return null;
+  if (!glow.opacity || !finite(glow.opacity.value) || glow.opacity.value < 0 || glow.opacity.value > 100) return null;
+  if (glow.opacity.units !== undefined && glow.opacity.units !== 'percentUnit') return null;
+  if (!finite(glow.blur) || glow.blur < 0 || !finite(glow.chokeMatte) || glow.chokeMatte < 0) return null;
+  return {
+    color: `rgba(${Math.round(glow.color.red)}, ${Math.round(glow.color.green)}, ${Math.round(glow.color.blue)}, ${glow.opacity.value / 100})`,
+    blur: glow.blur / 2,
+  };
+};
+const padded = (frame: SourceFrame, paint: SourceFrame, image: unknown, glow?: PsOuterGlowEvidence | null) => ({
+  frame,
+  paint,
+  image,
+  ...(glow ? { glow } : {}),
+});
+export const compilePaddedImage = (layer: PaddedImageLayer) => {
+  if (layer.type === 'shapeLayer') return compilePsPaddedImage(layer);
+  const frame = layer.layerOriginFrame;
+  const paint = layer.ddsOriginFrame;
+  const influence = {
+    x: layer.influenceLeft,
+    y: layer.influenceTop,
+    width: layer.influenceWidth,
+    height: layer.influenceHeight,
+  };
+  if (
+    layer.type !== 'layer-group' ||
+    layer.hasExportDDSImage !== true ||
+    !valid_page_box(frame) ||
+    !valid_page_box(paint) ||
+    !valid_page_box(influence) ||
+    layer.rotation ||
+    layer.isFlippedHorizontal ||
+    layer.isFlippedVertical ||
+    layer.hasClippingMask ||
+    layer.shouldBreakMaskChain ||
+    layer.isVisible === false ||
+    !opacityValues.includes(layer.opacity) ||
+    !blendValues.includes(layer.blendMode) ||
+    (layer.layers !== undefined && !Array.isArray(layer.layers)) ||
+    !hasHttpsImage(layer.ddsImage) ||
+    paint.width !== layer.ddsImage.size?.width ||
+    paint.height !== layer.ddsImage.size?.height ||
+    paint.x !== Math.floor(influence.x + 1e-6) ||
+    paint.y !== Math.floor(influence.y + 1e-6) ||
+    paint.x + paint.width !== Math.ceil(influence.x + influence.width - 1e-6) ||
+    paint.y + paint.height !== Math.ceil(influence.y + influence.height - 1e-6) ||
+    influence.x > frame.x ||
+    influence.y > frame.y ||
+    influence.x + influence.width < frame.x + frame.width - 1e-6 ||
+    influence.y + influence.height < frame.y + frame.height - 1e-6 ||
+    (influence.width <= frame.width + 1 && influence.height <= frame.height + 1)
+  )
+    return null;
+  return padded(frame, paint, layer.ddsImage.imageUrl);
+};
+
+// PS shape layers export the effect-expanded realFrame while the DDS schema keeps
+// the logical _orgBounds. This is the same logical-box/larger-export relation as
+// the DDS influence proof above, but the source has no influence rectangle. Only
+// a complete, visible HTTPS export strictly larger than the logical box qualifies;
+// clipping masks, rotation and child-bearing layers stay with their own rules.
+const compilePsPaddedImage = (layer: PaddedImageLayer) => {
+  if (
+    layer.type !== 'shapeLayer' ||
+    layer.hasExportDDSImage !== true ||
+    layer.rotation ||
+    layer.isFlippedHorizontal ||
+    layer.isFlippedVertical ||
+    layer.isClippingMask === true ||
+    layer.shouldBreakMaskChain ||
+    layer.isVisible === false ||
+    layer.visible === false ||
+    !opacityValues.includes(layer.opacity) ||
+    !blendValues.includes(layer.blendMode) ||
+    (layer.layers !== undefined && (!Array.isArray(layer.layers) || layer.layers.length))
+  )
+    return null;
+  const frame = psFrame(layer._orgBounds);
+  const paint = psPaint(layer.realFrame);
+  const image = layer.ddsImages?.orgUrl;
+  if (
+    !frame ||
+    !paint ||
+    typeof image !== 'string' ||
+    !/^https:\/\//.test(image) ||
+    paint.x > frame.x + 1e-6 ||
+    paint.y > frame.y + 1e-6 ||
+    paint.x + paint.width < frame.x + frame.width - 1e-6 ||
+    paint.y + paint.height < frame.y + frame.height - 1e-6 ||
+    (paint.width <= frame.width + 1 && paint.height <= frame.height + 1)
+  )
+    return null;
+  return padded(frame, paint, image, readPsOuterGlow(layer.layerEffects?.outerGlow));
+};

@@ -1,0 +1,31 @@
+{
+  "type": "lanhupage",
+  "props": { "style": { "width": 375, "height": 1557 } },
+  "children": [
+    {
+      "type": "lanhubutton",
+      "id": "synthetic-button",
+      "props": { "style": {
+        "backgroundColor": "rgba(255,255,255,0.500000)",
+        "borderRadius": "13px", "border": "0.3px solid rgba(255,255,255,1)",
+        "display": "flex", "flexDirection": "column", "margin": "1px 0 1px 0",
+        "padding": "5px 7px 3px 7px", "zIndex": 16
+      } },
+      "rowDims": { "left": 260, "top": 65, "width": 99, "height": 26 },
+      "children": [
+        { "type": "lanhuimage", "props": { "style": { "width": 14, "height": 14, "zIndex": 18 } }, "data": { "value": "https://example.com/icon.png" } },
+        { "type": "lanhutext", "props": { "style": { "fontSize": 13, "lineHeight": 18, "margin": "-16px 0 0 18px", "zIndex": 17 } }, "data": { "value": "选择&nbsp;范围<br/>" } }
+      ]
+    },
+    {
+      "props": { "style": { "width": 375, "height": 25, "marginRight": -1, "display": "flex", "flexDirection": "column" } },
+      "children": [
+        { "type": "lanhucustom-widget", "props": { "style": { "position": "absolute", "left": 0, "top": 0, "width": 0, "height": 0, "fontSize": 0, "opacity": 0, "zIndex": 0, "transform": "translateX(0px)" } }, "children": [
+          { "type": "lanhutext", "data": { "value": 0 } },
+          { "type": "lanhutext", "data": { "value": false } },
+          { "type": "lanhutext", "data": { "value": "" }, "props": { "text": "must not replace empty text" } }
+        ] }
+      ]
+    }
+  ]
+}

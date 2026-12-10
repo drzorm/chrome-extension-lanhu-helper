@@ -1,0 +1,74 @@
+{
+  "ArtboardID": "artboard-1",
+  "info": [
+    {
+      "id": "artboard-1",
+      "type": "artboardSection",
+      "ddsType": "artboard-group",
+      "isPage": true,
+      "left": 0,
+      "top": 0,
+      "width": 400,
+      "height": 300,
+      "isVisible": true
+    },
+    {
+      "id": "band",
+      "parentID": "artboard-1",
+      "type": "layer-group",
+      "left": 0,
+      "top": 0,
+      "width": 400,
+      "height": 40,
+      "isVisible": true,
+      "layerOriginFrame": { "x": 0, "y": 0, "width": 400, "height": 40 },
+      "layers": []
+    },
+    {
+      "id": "band-text",
+      "parentID": "band",
+      "type": "text",
+      "isVisible": true,
+      "layerOriginFrame": { "x": 0, "y": 0, "width": 400, "height": 40 },
+      "fills": [{ "type": "color", "color": { "r": 10, "g": 20, "b": 30, "a": 1 }, "isEnabled": true }],
+      "font": {
+        "content": "Header",
+        "size": 16,
+        "line": 20,
+        "spacing": 0,
+        "color": { "r": 10, "g": 20, "b": 30, "a": 1 },
+        "font": "Arial",
+        "align": "left",
+        "styles": [
+          {
+            "content": "Header",
+            "size": "16",
+            "fontWeight": 400,
+            "minimumLineHeight": 20,
+            "maximumLineHeight": 20,
+            "underline": 0,
+            "strikethrough": 0,
+            "font": "Arial"
+          }
+        ]
+      }
+    }
+  ],
+  "schema": {
+    "type": "lanhupage",
+    "layerId": "artboard-1",
+    "rowDims": { "left": 0, "top": 0, "width": 400, "height": 300 },
+    "props": {
+      "style": { "display": "flex", "flexDirection": "column", "width": 400, "height": 300 }
+    },
+    "children": [
+      {
+        "type": "lanhublock",
+        "layerId": "content-1",
+        "rowDims": { "left": 0, "top": 40, "width": 400, "height": 260 },
+        "props": { "style": { "width": 400, "height": 260 } },
+        "children": []
+      }
+    ]
+  }
+}

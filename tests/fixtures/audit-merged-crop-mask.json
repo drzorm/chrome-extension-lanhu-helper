@@ -1,0 +1,267 @@
+{
+  "info": [
+    {
+      "id": "D9BD9FC6-0416-487E-AF21-2321D2181043",
+      "parentID": "D708BD9B-3B64-46C8-961F-3406D27F16D9",
+      "name": "蒙版",
+      "type": "shape",
+      "ddsType": "rectangle",
+      "ddsImage": {
+        "isNew": false,
+        "size": {
+          "height": 852,
+          "width": 1662
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPng72e7c4015afb37028b61234bf156c34d8703791a9fdf432a69d11a30c1544424",
+        "point": {
+          "x": -522,
+          "y": -646
+        }
+      },
+      "layerOriginFrame": {
+        "height": 1089,
+        "x": 227,
+        "y": 228,
+        "width": 1668
+      },
+      "ddsOriginFrame": {
+        "height": 852,
+        "x": 227,
+        "y": 228,
+        "width": 1662
+      },
+      "points": [
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0,
+            "y": 0
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0,
+            "y": 0
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": 0
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": 0
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1,
+            "y": 0
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": 1
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": 1
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1,
+            "y": 1
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0,
+            "y": 1
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0,
+            "y": 1
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0,
+            "y": 1
+          }
+        }
+      ],
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": true,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "fills": [
+        {
+          "patternTileScale": 1,
+          "noiseIntensity": 0,
+          "type": "color",
+          "blendMode": 0,
+          "noiseIndex": 0,
+          "opacity": 1,
+          "color": {
+            "a": 1,
+            "b": 247,
+            "value": "rgba(240,243,247,1)",
+            "g": 243,
+            "r": 240
+          },
+          "patternFillType": 1,
+          "isEnabled": true,
+          "fillType": 0
+        }
+      ],
+      "borderOptions": {
+        "dashPattern": [],
+        "lineCapStyle": 0,
+        "lineJoinStyle": 0,
+        "isEnabled": true
+      },
+      "booleanOperation": -1,
+      "isClosed": true,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "70557783-8C65-4076-A4B7-9BAAD5280ADF",
+      "parentID": "D708BD9B-3B64-46C8-961F-3406D27F16D9",
+      "name": "位图",
+      "type": "bitmap",
+      "ddsImage": {
+        "isNew": false,
+        "size": {
+          "height": 852,
+          "width": 1662
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPng3724d2c9fc124b4d128087653d4da747f8122d5f764e91b052467bb4754762d3",
+        "point": {
+          "x": -522,
+          "y": -646
+        }
+      },
+      "layerOriginFrame": {
+        "height": 944,
+        "x": 0,
+        "y": 153,
+        "width": 1916
+      },
+      "ddsOriginFrame": {
+        "height": 852,
+        "x": 227,
+        "y": 228,
+        "width": 1662
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "borderOptions": {
+        "dashPattern": [],
+        "lineCapStyle": 0,
+        "lineJoinStyle": 0,
+        "isEnabled": true
+      },
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "D708BD9B-3B64-46C8-961F-3406D27F16D9",
+      "parentID": "3FEFB121-35B6-4CDC-A9EB-F12DD36AE2EB",
+      "name": "位图",
+      "type": "layer-group",
+      "layerOriginFrame": {
+        "height": 1089,
+        "x": 227,
+        "y": 228,
+        "width": 1668
+      },
+      "ddsOriginFrame": {
+        "height": 1089,
+        "x": 227,
+        "y": 228,
+        "width": 1668
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "booleanOperation": 0,
+      "layers": [],
+      "isVisible": true
+    }
+  ],
+  "nodes": [
+    {
+      "style": {
+        "borderRadius": "0px 0px 0px 0px",
+        "backgroundImage": "url(https://lanhu-dds-backend.oss-cn-beijing.aliyuncs.com/merge_image/imgs/beb4d0f303864ed086b3b127108f9e86_mergeImage.png)",
+        "zIndex": 5,
+        "position": "static",
+        "left": 227,
+        "top": 228,
+        "width": 1662,
+        "height": 852,
+        "marginLeft": 6,
+        "marginTop": 10,
+        "marginBottom": 0
+      },
+      "rowDims": {
+        "left": 227,
+        "top": 228,
+        "width": 1662,
+        "height": 852
+      },
+      "eleName": "Block__88_18409",
+      "id": "Block__88_18409",
+      "layerId": "D9BD9FC6-0416-487E-AF21-2321D2181043",
+      "type": "lanhublock",
+      "data": {
+        "value": ""
+      },
+      "uiType": "",
+      "uiTypeProb": {},
+      "componentName": "lanhublock",
+      "children": [],
+      "props": {
+        "className": "box_7",
+        "style": {
+          "backgroundImage": "url(https://lanhu-dds-backend.oss-cn-beijing.aliyuncs.com/merge_image/imgs/beb4d0f303864ed086b3b127108f9e86_mergeImage.png)",
+          "width": 1662,
+          "height": 852,
+          "display": "flex",
+          "flexDirection": "column",
+          "margin": "10px 0 0 6px"
+        }
+      }
+    }
+  ]
+}

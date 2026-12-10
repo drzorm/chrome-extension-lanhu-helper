@@ -1,0 +1,26 @@
+{
+  "id": "image-coverage",
+  "type": "lanhublock",
+  "style": {
+    "width": 375,
+    "height": 375,
+    "backgroundImage": "url(https://lanhu-dds-backend.oss-cn-beijing.aliyuncs.com/merge_image/imgs/example_mergeImage.png)"
+  },
+  "children": [
+    {
+      "id": "merged-image",
+      "type": "lanhuimage",
+      "value": "https://lanhu-dds-backend.oss-cn-beijing.aliyuncs.com/merge_image/imgs/example_mergeImage.png"
+    },
+    {
+      "id": "thumbnail",
+      "type": "lanhuimage",
+      "value": "https://lanhu-oss-proxy.lanhuapp.com/SketchPngExample?x-oss-process=image/resize,w_10,h_20/format,png"
+    },
+    {
+      "id": "other-remote",
+      "type": "lanhuimage",
+      "value": "https://example.com/unmapped.png"
+    }
+  ]
+}

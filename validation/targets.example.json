@@ -1,0 +1,10 @@
+[
+  {
+    "name": "虚构示例：带团队参数的设计稿",
+    "url": "https://lanhuapp.com/web/#/item/project/detailDetach?tid=00000000-0000-0000-0000-000000000001&pid=00000000-0000-0000-0000-000000000002&image_id=00000000-0000-0000-0000-000000000003"
+  },
+  {
+    "name": "虚构示例：使用 project_id 的设计稿",
+    "url": "https://lanhuapp.com/web/#/item/project/detailDetach?project_id=00000000-0000-0000-0000-000000000004&image_id=00000000-0000-0000-0000-000000000005"
+  }
+]

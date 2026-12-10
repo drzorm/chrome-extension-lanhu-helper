@@ -1,0 +1,3215 @@
+{
+  "info": [
+    {
+      "id": "AC2DD110-2D47-461C-9A6F-3001992F1858",
+      "parentID": "B8C85C16-6EC8-492F-8C6C-DB7E478DDA98",
+      "name": "蒙版",
+      "type": "shape",
+      "ddsType": "rectangle",
+      "image": {
+        "svgUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchSVGf1e5417eed1550dcc4d7a0a24e3cf285dc00093380227debdf5fc2b9f7f43706",
+        "isNew": true,
+        "size": {
+          "height": 105,
+          "width": 912
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPng296c60836fcb0abaf5f7ad609def6c1c3fdcec686a1437344d13c53b2628d65f",
+        "point": {
+          "x": 3531,
+          "y": 1045
+        }
+      },
+      "ddsImage": {
+        "isNew": false,
+        "size": {
+          "height": 105,
+          "width": 912
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPng4aa45d87ee254ec9c7028279337cdf87687664ecac35edb91f8dd36f822d81b4",
+        "point": {
+          "x": 3531,
+          "y": 1045
+        }
+      },
+      "layerOriginFrame": {
+        "height": 105,
+        "x": 660,
+        "y": 218,
+        "width": 912
+      },
+      "ddsOriginFrame": {
+        "height": 105,
+        "x": 660,
+        "y": 218,
+        "width": 912
+      },
+      "points": [
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": -4.060336143341479e-17,
+            "y": -2.354855990177704e-15
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": -4.060336143341479e-17,
+            "y": -2.354855990177704e-15
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": -4.060336143341479e-17,
+            "y": -2.354855990177704e-15
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": -7.057846446459294e-17
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": -7.057846446459294e-17
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": 1,
+            "y": -7.057846446459294e-17
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": 1
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": 1
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": 1,
+            "y": 1
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1.46150452851046e-16,
+            "y": 1
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1.46150452851046e-16,
+            "y": 1
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": 1.46150452851046e-16,
+            "y": 1
+          }
+        }
+      ],
+      "radius": [
+        8
+      ],
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": true,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "fills": [
+        {
+          "patternTileScale": 1,
+          "noiseIntensity": 0,
+          "type": "color",
+          "blendMode": 0,
+          "noiseIndex": 0,
+          "opacity": 1,
+          "color": {
+            "a": 1,
+            "b": 250,
+            "value": "rgba(245,247,250,1)",
+            "g": 247,
+            "r": 245
+          },
+          "patternFillType": 1,
+          "isEnabled": true,
+          "fillType": 0
+        }
+      ],
+      "booleanOperation": -1,
+      "isClosed": true,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "5C2B5FA0-BF94-4B24-A310-B3F4432CFC62",
+      "parentID": "B8C85C16-6EC8-492F-8C6C-DB7E478DDA98",
+      "name": "文本标题",
+      "type": "text",
+      "layerOriginFrame": {
+        "height": 22,
+        "x": 678,
+        "y": 228,
+        "width": 64
+      },
+      "ddsOriginFrame": {
+        "height": 22,
+        "x": 678,
+        "y": 228,
+        "width": 64
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "01284C6E-AF8B-4C44-9485-0196DE91C97B",
+      "parentID": "4C069EBE-D713-4744-A55F-6FC5523F1B10",
+      "name": "路径",
+      "type": "shape",
+      "layerOriginFrame": {
+        "height": 8,
+        "x": 1548.999999999999,
+        "y": 235,
+        "width": 4.805365204214468
+      },
+      "ddsOriginFrame": {
+        "height": 8,
+        "x": 1548.999999999999,
+        "y": 235,
+        "width": 4.805365204214303
+      },
+      "points": [
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.08788211643695831,
+            "y": 1.000249981880188
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.05736289173364639,
+            "y": 0.992640495300293
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.01269527617841959,
+            "y": 0.965571403503418
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.9789559245109558
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9473190903663635
+          },
+          "curveMode": 2,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9092287421226501
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9282739162445068
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.01269527617841959,
+            "y": 0.8909764885902405
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.03525160625576973,
+            "y": 0.8775919079780579
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.8775919079780579
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.03525160625576973,
+            "y": 0.12214328348636627
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.01269527617841959,
+            "y": 0.10875874757766724
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.12214328348636627
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0,
+            "y": 0.09050647914409637
+          },
+          "curveMode": 2,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0,
+            "y": 0.05241609737277031
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0,
+            "y": 0.07146129012107849
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.01269527617841959,
+            "y": 0.03416382521390915
+          },
+          "curveMode": 3,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.08204666525125504,
+            "y": -0.0069264299236238
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.020779289305210114
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.1572079211473465,
+            "y": -0.0069264299236238
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.2040029764175415,
+            "y": 0.020779289305210114
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.2040029764175415,
+            "y": 0.020779289305210114
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": 0.4989113509654999
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": 0.4989113509654999
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1,
+            "y": 0.4989113509654999
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.2040029764175415,
+            "y": 0.9770433902740479
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.18227408826351166,
+            "y": 0.991292417049408
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.2040029764175415,
+            "y": 0.9770433902740479
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.15178951621055603,
+            "y": 0.9995843172073364
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          }
+        }
+      ],
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "fills": [
+        {
+          "patternTileScale": 1,
+          "noiseIntensity": 0,
+          "type": "color",
+          "blendMode": 0,
+          "noiseIndex": 0,
+          "opacity": 1,
+          "color": {
+            "a": 1,
+            "b": 22,
+            "value": "rgba(22,22,22,1)",
+            "g": 22,
+            "r": 22
+          },
+          "patternFillType": 1,
+          "isEnabled": true,
+          "fillType": 0
+        }
+      ],
+      "borderOptions": {
+        "dashPattern": [],
+        "lineCapStyle": 0,
+        "lineJoinStyle": 0,
+        "isEnabled": true
+      },
+      "booleanOperation": -1,
+      "isClosed": true,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "4C069EBE-D713-4744-A55F-6FC5523F1B10",
+      "parentID": "B8C85C16-6EC8-492F-8C6C-DB7E478DDA98",
+      "name": "编组",
+      "type": "layer-group",
+      "ddsImage": {
+        "isNew": false,
+        "size": {
+          "height": 8,
+          "width": 5
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPngaeecd38b08e5845eb9f30d6e7bfadaa2fbe0e4eb70959b08f8e3d83eb33cf431",
+        "point": {
+          "x": 4420,
+          "y": 1062
+        }
+      },
+      "layerOriginFrame": {
+        "height": 8,
+        "x": 1548.999999999999,
+        "y": 235,
+        "width": 4.805365204214468
+      },
+      "ddsOriginFrame": {
+        "height": 8,
+        "x": 1549,
+        "y": 235,
+        "width": 5
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "booleanOperation": 0,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "435A38DD-0D5C-47EC-B9CF-6612024C0F95",
+      "parentID": "BB97915F-568E-479D-A60F-CB38D1260B81",
+      "name": "路径",
+      "type": "shape",
+      "layerOriginFrame": {
+        "height": 8,
+        "x": 1554.999999999999,
+        "y": 235,
+        "width": 4.805365204214468
+      },
+      "ddsOriginFrame": {
+        "height": 8,
+        "x": 1554.999999999999,
+        "y": 235,
+        "width": 4.805365204214303
+      },
+      "points": [
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.08788211643695831,
+            "y": 1.000249981880188
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.05736289173364639,
+            "y": 0.992640495300293
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.01269527617841959,
+            "y": 0.965571403503418
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.9789559245109558
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9473190903663635
+          },
+          "curveMode": 2,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9092287421226501
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9282739162445068
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.01269527617841959,
+            "y": 0.8909764885902405
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.03525160625576973,
+            "y": 0.8775919079780579
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.8775919079780579
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.03525160625576973,
+            "y": 0.12214328348636627
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.01269527617841959,
+            "y": 0.10875874757766724
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.12214328348636627
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0,
+            "y": 0.09050647914409637
+          },
+          "curveMode": 2,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0,
+            "y": 0.05241609737277031
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0,
+            "y": 0.07146129012107849
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.01269527617841959,
+            "y": 0.03416382521390915
+          },
+          "curveMode": 3,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.08204666525125504,
+            "y": -0.0069264299236238
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.020779289305210114
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.1572079211473465,
+            "y": -0.0069264299236238
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.2040029764175415,
+            "y": 0.020779289305210114
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.2040029764175415,
+            "y": 0.020779289305210114
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": 0.4989113509654999
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": 0.4989113509654999
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1,
+            "y": 0.4989113509654999
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.2040029764175415,
+            "y": 0.9770433902740479
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.18227408826351166,
+            "y": 0.991292417049408
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.2040029764175415,
+            "y": 0.9770433902740479
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.15178951621055603,
+            "y": 0.9995843172073364
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          }
+        }
+      ],
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "fills": [
+        {
+          "patternTileScale": 1,
+          "noiseIntensity": 0,
+          "type": "color",
+          "blendMode": 0,
+          "noiseIndex": 0,
+          "opacity": 1,
+          "color": {
+            "a": 1,
+            "b": 22,
+            "value": "rgba(22,22,22,1)",
+            "g": 22,
+            "r": 22
+          },
+          "patternFillType": 1,
+          "isEnabled": true,
+          "fillType": 0
+        }
+      ],
+      "borderOptions": {
+        "dashPattern": [],
+        "lineCapStyle": 0,
+        "lineJoinStyle": 0,
+        "isEnabled": true
+      },
+      "booleanOperation": -1,
+      "isClosed": true,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "BB97915F-568E-479D-A60F-CB38D1260B81",
+      "parentID": "B8C85C16-6EC8-492F-8C6C-DB7E478DDA98",
+      "name": "编组",
+      "type": "layer-group",
+      "ddsImage": {
+        "isNew": false,
+        "size": {
+          "height": 8,
+          "width": 5
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPngaeecd38b08e5845eb9f30d6e7bfadaa2fbe0e4eb70959b08f8e3d83eb33cf431",
+        "point": {
+          "x": 4426,
+          "y": 1062
+        }
+      },
+      "layerOriginFrame": {
+        "height": 8,
+        "x": 1554.999999999999,
+        "y": 235,
+        "width": 4.805365204214468
+      },
+      "ddsOriginFrame": {
+        "height": 8,
+        "x": 1555,
+        "y": 235,
+        "width": 5
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "booleanOperation": 0,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "6D4BD906-6C8B-4F3D-AB00-3EB2768E3F52",
+      "parentID": "B8C85C16-6EC8-492F-8C6C-DB7E478DDA98",
+      "name": "正文内容正文内容正文内容正文内容正文内容",
+      "type": "text",
+      "layerOriginFrame": {
+        "height": 49,
+        "x": 678,
+        "y": 258,
+        "width": 882
+      },
+      "ddsOriginFrame": {
+        "height": 49,
+        "x": 678,
+        "y": 258,
+        "width": 882
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "B8C85C16-6EC8-492F-8C6C-DB7E478DDA98",
+      "parentID": "E5626A8B-894E-4892-B010-1FD1BF17721D",
+      "name": "添加组织联系人账号",
+      "type": "layer-group",
+      "layerOriginFrame": {
+        "height": 105,
+        "x": 660,
+        "y": 218,
+        "width": 912
+      },
+      "ddsOriginFrame": {
+        "height": 105,
+        "x": 660,
+        "y": 218,
+        "width": 912
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "booleanOperation": 0,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "ABC5B9E9-A660-4100-8D57-DC3052E3717B",
+      "parentID": "A7307F8E-7206-40AF-87A0-85673436C8F7",
+      "name": "蒙版",
+      "type": "shape",
+      "ddsType": "rectangle",
+      "image": {
+        "svgUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchSVG5c1b4461baf0977d37c7675b00796b619bc1834e568ee8661d15ff10d9f493db",
+        "isNew": true,
+        "size": {
+          "height": 105,
+          "width": 912
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPng296c60836fcb0abaf5f7ad609def6c1c3fdcec686a1437344d13c53b2628d65f",
+        "point": {
+          "x": 3531,
+          "y": 1166
+        }
+      },
+      "ddsImage": {
+        "isNew": false,
+        "size": {
+          "height": 105,
+          "width": 912
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPng4aa45d87ee254ec9c7028279337cdf87687664ecac35edb91f8dd36f822d81b4",
+        "point": {
+          "x": 3531,
+          "y": 1166
+        }
+      },
+      "layerOriginFrame": {
+        "height": 105,
+        "x": 660,
+        "y": 339,
+        "width": 912
+      },
+      "ddsOriginFrame": {
+        "height": 105,
+        "x": 660,
+        "y": 339,
+        "width": 912
+      },
+      "points": [
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": -4.060336143341479e-17,
+            "y": -2.354855990177704e-15
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": -4.060336143341479e-17,
+            "y": -2.354855990177704e-15
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": -4.060336143341479e-17,
+            "y": -2.354855990177704e-15
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": -7.057846446459294e-17
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": -7.057846446459294e-17
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": 1,
+            "y": -7.057846446459294e-17
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": 1
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": 1
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": 1,
+            "y": 1
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1.46150452851046e-16,
+            "y": 1
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1.46150452851046e-16,
+            "y": 1
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": 1.46150452851046e-16,
+            "y": 1
+          }
+        }
+      ],
+      "radius": [
+        8
+      ],
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": true,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "fills": [
+        {
+          "patternTileScale": 1,
+          "noiseIntensity": 0,
+          "type": "color",
+          "blendMode": 0,
+          "noiseIndex": 0,
+          "opacity": 1,
+          "color": {
+            "a": 1,
+            "b": 250,
+            "value": "rgba(245,247,250,1)",
+            "g": 247,
+            "r": 245
+          },
+          "patternFillType": 1,
+          "isEnabled": true,
+          "fillType": 0
+        }
+      ],
+      "booleanOperation": -1,
+      "isClosed": true,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "9FE12FB7-528D-4328-BCBC-C57A827C23D3",
+      "parentID": "A7307F8E-7206-40AF-87A0-85673436C8F7",
+      "name": "用中长期规划指导经济社会发展是我们党治国",
+      "type": "text",
+      "layerOriginFrame": {
+        "height": 49,
+        "x": 678,
+        "y": 349,
+        "width": 464
+      },
+      "ddsOriginFrame": {
+        "height": 49,
+        "x": 678,
+        "y": 349,
+        "width": 464
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "EE0AB481-A004-4ACE-B408-5273E0C94A43",
+      "parentID": "A7307F8E-7206-40AF-87A0-85673436C8F7",
+      "name": "正文内容正文内容正文内容正文内容正文内容",
+      "type": "text",
+      "layerOriginFrame": {
+        "height": 49,
+        "x": 678,
+        "y": 379,
+        "width": 882
+      },
+      "ddsOriginFrame": {
+        "height": 49,
+        "x": 678,
+        "y": 379,
+        "width": 882
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "4DBAF9BF-C238-493A-94D4-E0D54060F3A9",
+      "parentID": "74B50407-C6BD-489C-A2DA-6F87AEE6D747",
+      "name": "路径",
+      "type": "shape",
+      "layerOriginFrame": {
+        "height": 8,
+        "x": 1548.999999999999,
+        "y": 356,
+        "width": 4.805365204214468
+      },
+      "ddsOriginFrame": {
+        "height": 8,
+        "x": 1548.999999999999,
+        "y": 356,
+        "width": 4.805365204214303
+      },
+      "points": [
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.08788211643695831,
+            "y": 1.000249981880188
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.05736289173364639,
+            "y": 0.992640495300293
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.01269527617841959,
+            "y": 0.965571403503418
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.9789559245109558
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9473190903663635
+          },
+          "curveMode": 2,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9092287421226501
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9282739162445068
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.01269527617841959,
+            "y": 0.8909764885902405
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.03525160625576973,
+            "y": 0.8775919079780579
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.8775919079780579
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.03525160625576973,
+            "y": 0.12214328348636627
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.01269527617841959,
+            "y": 0.10875874757766724
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.12214328348636627
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0,
+            "y": 0.09050647914409637
+          },
+          "curveMode": 2,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0,
+            "y": 0.05241609737277031
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0,
+            "y": 0.07146129012107849
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.01269527617841959,
+            "y": 0.03416382521390915
+          },
+          "curveMode": 3,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.08204666525125504,
+            "y": -0.0069264299236238
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.020779289305210114
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.1572079211473465,
+            "y": -0.0069264299236238
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.2040029764175415,
+            "y": 0.020779289305210114
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.2040029764175415,
+            "y": 0.020779289305210114
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": 0.4989113509654999
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": 0.4989113509654999
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1,
+            "y": 0.4989113509654999
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.2040029764175415,
+            "y": 0.9770433902740479
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.18227408826351166,
+            "y": 0.991292417049408
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.2040029764175415,
+            "y": 0.9770433902740479
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.15178951621055603,
+            "y": 0.9995843172073364
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          }
+        }
+      ],
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "fills": [
+        {
+          "patternTileScale": 1,
+          "noiseIntensity": 0,
+          "type": "color",
+          "blendMode": 0,
+          "noiseIndex": 0,
+          "opacity": 1,
+          "color": {
+            "a": 1,
+            "b": 22,
+            "value": "rgba(22,22,22,1)",
+            "g": 22,
+            "r": 22
+          },
+          "patternFillType": 1,
+          "isEnabled": true,
+          "fillType": 0
+        }
+      ],
+      "borderOptions": {
+        "dashPattern": [],
+        "lineCapStyle": 0,
+        "lineJoinStyle": 0,
+        "isEnabled": true
+      },
+      "booleanOperation": -1,
+      "isClosed": true,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "74B50407-C6BD-489C-A2DA-6F87AEE6D747",
+      "parentID": "A7307F8E-7206-40AF-87A0-85673436C8F7",
+      "name": "编组",
+      "type": "layer-group",
+      "ddsImage": {
+        "isNew": false,
+        "size": {
+          "height": 8,
+          "width": 5
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPngaeecd38b08e5845eb9f30d6e7bfadaa2fbe0e4eb70959b08f8e3d83eb33cf431",
+        "point": {
+          "x": 4420,
+          "y": 1183
+        }
+      },
+      "layerOriginFrame": {
+        "height": 8,
+        "x": 1548.999999999999,
+        "y": 356,
+        "width": 4.805365204214468
+      },
+      "ddsOriginFrame": {
+        "height": 8,
+        "x": 1549,
+        "y": 356,
+        "width": 5
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "booleanOperation": 0,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "E3378474-23E6-4D5C-98B5-46CEC070138B",
+      "parentID": "D1CAE992-714C-42FF-AE16-326CDDDBE8DE",
+      "name": "路径",
+      "type": "shape",
+      "layerOriginFrame": {
+        "height": 8,
+        "x": 1554.999999999999,
+        "y": 356,
+        "width": 4.805365204214468
+      },
+      "ddsOriginFrame": {
+        "height": 8,
+        "x": 1554.999999999999,
+        "y": 356,
+        "width": 4.805365204214303
+      },
+      "points": [
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.08788211643695831,
+            "y": 1.000249981880188
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.05736289173364639,
+            "y": 0.992640495300293
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.01269527617841959,
+            "y": 0.965571403503418
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.9789559245109558
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9473190903663635
+          },
+          "curveMode": 2,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9092287421226501
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9282739162445068
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.01269527617841959,
+            "y": 0.8909764885902405
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.03525160625576973,
+            "y": 0.8775919079780579
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.8775919079780579
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.03525160625576973,
+            "y": 0.12214328348636627
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.01269527617841959,
+            "y": 0.10875874757766724
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.12214328348636627
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0,
+            "y": 0.09050647914409637
+          },
+          "curveMode": 2,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0,
+            "y": 0.05241609737277031
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0,
+            "y": 0.07146129012107849
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.01269527617841959,
+            "y": 0.03416382521390915
+          },
+          "curveMode": 3,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.08204666525125504,
+            "y": -0.0069264299236238
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.020779289305210114
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.1572079211473465,
+            "y": -0.0069264299236238
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.2040029764175415,
+            "y": 0.020779289305210114
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.2040029764175415,
+            "y": 0.020779289305210114
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": 0.4989113509654999
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": 0.4989113509654999
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1,
+            "y": 0.4989113509654999
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.2040029764175415,
+            "y": 0.9770433902740479
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.18227408826351166,
+            "y": 0.991292417049408
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.2040029764175415,
+            "y": 0.9770433902740479
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.15178951621055603,
+            "y": 0.9995843172073364
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          }
+        }
+      ],
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "fills": [
+        {
+          "patternTileScale": 1,
+          "noiseIntensity": 0,
+          "type": "color",
+          "blendMode": 0,
+          "noiseIndex": 0,
+          "opacity": 1,
+          "color": {
+            "a": 1,
+            "b": 22,
+            "value": "rgba(22,22,22,1)",
+            "g": 22,
+            "r": 22
+          },
+          "patternFillType": 1,
+          "isEnabled": true,
+          "fillType": 0
+        }
+      ],
+      "borderOptions": {
+        "dashPattern": [],
+        "lineCapStyle": 0,
+        "lineJoinStyle": 0,
+        "isEnabled": true
+      },
+      "booleanOperation": -1,
+      "isClosed": true,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "D1CAE992-714C-42FF-AE16-326CDDDBE8DE",
+      "parentID": "A7307F8E-7206-40AF-87A0-85673436C8F7",
+      "name": "编组",
+      "type": "layer-group",
+      "ddsImage": {
+        "isNew": false,
+        "size": {
+          "height": 8,
+          "width": 5
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPngaeecd38b08e5845eb9f30d6e7bfadaa2fbe0e4eb70959b08f8e3d83eb33cf431",
+        "point": {
+          "x": 4426,
+          "y": 1183
+        }
+      },
+      "layerOriginFrame": {
+        "height": 8,
+        "x": 1554.999999999999,
+        "y": 356,
+        "width": 4.805365204214468
+      },
+      "ddsOriginFrame": {
+        "height": 8,
+        "x": 1555,
+        "y": 356,
+        "width": 5
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "booleanOperation": 0,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "A7307F8E-7206-40AF-87A0-85673436C8F7",
+      "parentID": "E5626A8B-894E-4892-B010-1FD1BF17721D",
+      "name": "添加组织联系人账号",
+      "type": "layer-group",
+      "layerOriginFrame": {
+        "height": 105,
+        "x": 660,
+        "y": 339,
+        "width": 912
+      },
+      "ddsOriginFrame": {
+        "height": 105,
+        "x": 660,
+        "y": 339,
+        "width": 912
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "booleanOperation": 0,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "64FF9255-140D-44BF-B26C-1BA3C4513102",
+      "parentID": "15DF7615-0DF7-45FB-8D51-984955DDA63E",
+      "name": "蒙版",
+      "type": "shape",
+      "ddsType": "rectangle",
+      "image": {
+        "svgUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchSVG5d11c29f7945d6dd4cb120fc6f384062f8242ab5e53342a352239a9697c95893",
+        "isNew": true,
+        "size": {
+          "height": 105,
+          "width": 912
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPngb182d02a8dfba303188f19962a327801a6b9394a85b3779f00a9614e822b58a6",
+        "point": {
+          "x": 3531,
+          "y": 1287
+        }
+      },
+      "ddsImage": {
+        "isNew": false,
+        "size": {
+          "height": 105,
+          "width": 912
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPng111c415bad17fa8d265939089fda3ca35743cb1845ea7a1f855405e30b8e3403",
+        "point": {
+          "x": 3531,
+          "y": 1287
+        }
+      },
+      "layerOriginFrame": {
+        "height": 105,
+        "x": 660,
+        "y": 460,
+        "width": 912
+      },
+      "ddsOriginFrame": {
+        "height": 105,
+        "x": 660,
+        "y": 460,
+        "width": 912
+      },
+      "points": [
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": -4.060336143341479e-17,
+            "y": -2.354855990177704e-15
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": -4.060336143341479e-17,
+            "y": -2.354855990177704e-15
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": -4.060336143341479e-17,
+            "y": -2.354855990177704e-15
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": -7.057846446459294e-17
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": -7.057846446459294e-17
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": 1,
+            "y": -7.057846446459294e-17
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": 1
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": 1
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": 1,
+            "y": 1
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1.46150452851046e-16,
+            "y": 1
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1.46150452851046e-16,
+            "y": 1
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": 1.46150452851046e-16,
+            "y": 1
+          }
+        }
+      ],
+      "radius": [
+        8
+      ],
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": true,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "fills": [
+        {
+          "patternTileScale": 1,
+          "noiseIntensity": 0,
+          "type": "color",
+          "blendMode": 0,
+          "noiseIndex": 0,
+          "opacity": 1,
+          "color": {
+            "a": 1,
+            "b": 255,
+            "value": "rgba(237,244,255,1)",
+            "g": 244,
+            "r": 237
+          },
+          "patternFillType": 1,
+          "isEnabled": true,
+          "fillType": 0
+        }
+      ],
+      "borders": [
+        {
+          "position": "内边框",
+          "type": "color",
+          "blendMode": 0,
+          "opacity": 1,
+          "color": {
+            "a": 1,
+            "b": 255,
+            "value": "rgba(76,145,255,1)",
+            "g": 145,
+            "r": 76,
+            "swatchName": "1.主色"
+          },
+          "thickness": 1,
+          "isEnabled": true,
+          "fillType": 0
+        }
+      ],
+      "booleanOperation": -1,
+      "isClosed": true,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "0FBAA631-0194-4B5D-8836-2AD5965DA13A",
+      "parentID": "B00CC4E0-FD28-43A9-8BAC-DDFD2DABAF00",
+      "name": "路径",
+      "type": "shape",
+      "layerOriginFrame": {
+        "height": 8,
+        "x": 1548.999999999999,
+        "y": 477,
+        "width": 4.805365204214468
+      },
+      "ddsOriginFrame": {
+        "height": 8,
+        "x": 1548.999999999999,
+        "y": 477,
+        "width": 4.805365204214303
+      },
+      "points": [
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.08788211643695831,
+            "y": 1.000249981880188
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.05736289173364639,
+            "y": 0.992640495300293
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.01269527617841959,
+            "y": 0.965571403503418
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.9789559245109558
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9473190903663635
+          },
+          "curveMode": 2,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9092287421226501
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9282739162445068
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.01269527617841959,
+            "y": 0.8909764885902405
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.03525160625576973,
+            "y": 0.8775919079780579
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.8775919079780579
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.03525160625576973,
+            "y": 0.12214328348636627
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.01269527617841959,
+            "y": 0.10875874757766724
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.12214328348636627
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0,
+            "y": 0.09050647914409637
+          },
+          "curveMode": 2,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0,
+            "y": 0.05241609737277031
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0,
+            "y": 0.07146129012107849
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.01269527617841959,
+            "y": 0.03416382521390915
+          },
+          "curveMode": 3,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.08204666525125504,
+            "y": -0.0069264299236238
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.020779289305210114
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.1572079211473465,
+            "y": -0.0069264299236238
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.2040029764175415,
+            "y": 0.020779289305210114
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.2040029764175415,
+            "y": 0.020779289305210114
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": 0.4989113509654999
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": 0.4989113509654999
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1,
+            "y": 0.4989113509654999
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.2040029764175415,
+            "y": 0.9770433902740479
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.18227408826351166,
+            "y": 0.991292417049408
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.2040029764175415,
+            "y": 0.9770433902740479
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.15178951621055603,
+            "y": 0.9995843172073364
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          }
+        }
+      ],
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "fills": [
+        {
+          "patternTileScale": 1,
+          "noiseIntensity": 0,
+          "type": "color",
+          "blendMode": 0,
+          "noiseIndex": 0,
+          "opacity": 1,
+          "color": {
+            "a": 1,
+            "b": 22,
+            "value": "rgba(22,22,22,1)",
+            "g": 22,
+            "r": 22
+          },
+          "patternFillType": 1,
+          "isEnabled": true,
+          "fillType": 0
+        }
+      ],
+      "borderOptions": {
+        "dashPattern": [],
+        "lineCapStyle": 0,
+        "lineJoinStyle": 0,
+        "isEnabled": true
+      },
+      "booleanOperation": -1,
+      "isClosed": true,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "B00CC4E0-FD28-43A9-8BAC-DDFD2DABAF00",
+      "parentID": "15DF7615-0DF7-45FB-8D51-984955DDA63E",
+      "name": "编组",
+      "type": "layer-group",
+      "ddsImage": {
+        "isNew": false,
+        "size": {
+          "height": 8,
+          "width": 5
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPngaeecd38b08e5845eb9f30d6e7bfadaa2fbe0e4eb70959b08f8e3d83eb33cf431",
+        "point": {
+          "x": 4420,
+          "y": 1304
+        }
+      },
+      "layerOriginFrame": {
+        "height": 8,
+        "x": 1548.999999999999,
+        "y": 477,
+        "width": 4.805365204214468
+      },
+      "ddsOriginFrame": {
+        "height": 8,
+        "x": 1549,
+        "y": 477,
+        "width": 5
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "booleanOperation": 0,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "AA2D933C-7996-4C15-A1E5-55E5397403E9",
+      "parentID": "D9F6064A-0F27-4622-B8C2-1ADA3DD52B5D",
+      "name": "路径",
+      "type": "shape",
+      "layerOriginFrame": {
+        "height": 8,
+        "x": 1554.999999999999,
+        "y": 477,
+        "width": 4.805365204214468
+      },
+      "ddsOriginFrame": {
+        "height": 8,
+        "x": 1554.999999999999,
+        "y": 477,
+        "width": 4.805365204214303
+      },
+      "points": [
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.08788211643695831,
+            "y": 1.000249981880188
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.05736289173364639,
+            "y": 0.992640495300293
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.01269527617841959,
+            "y": 0.965571403503418
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.9789559245109558
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9473190903663635
+          },
+          "curveMode": 2,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9092287421226501
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1.2372279388298544e-16,
+            "y": 0.9282739162445068
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.01269527617841959,
+            "y": 0.8909764885902405
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.03525160625576973,
+            "y": 0.8775919079780579
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.8775919079780579
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.6640892624855042,
+            "y": 0.49986761808395386
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.03525160625576973,
+            "y": 0.12214328348636627
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.01269527617841959,
+            "y": 0.10875874757766724
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.12214328348636627
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0,
+            "y": 0.09050647914409637
+          },
+          "curveMode": 2,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0,
+            "y": 0.05241609737277031
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0,
+            "y": 0.07146129012107849
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.01269527617841959,
+            "y": 0.03416382521390915
+          },
+          "curveMode": 3,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.08204666525125504,
+            "y": -0.0069264299236238
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.03525160625576973,
+            "y": 0.020779289305210114
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.1572079211473465,
+            "y": -0.0069264299236238
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.2040029764175415,
+            "y": 0.020779289305210114
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.2040029764175415,
+            "y": 0.020779289305210114
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": 0.4989113509654999
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": 0.4989113509654999
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1,
+            "y": 0.4989113509654999
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0.2040029764175415,
+            "y": 0.9770433902740479
+          },
+          "curveMode": 4,
+          "hasCurveFrom": true,
+          "curveFrom": {
+            "x": 0.18227408826351166,
+            "y": 0.991292417049408
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.2040029764175415,
+            "y": 0.9770433902740479
+          }
+        },
+        {
+          "hasCurveTo": true,
+          "curveTo": {
+            "x": 0.15178951621055603,
+            "y": 0.9995843172073364
+          },
+          "curveMode": 4,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0.11962728947401047,
+            "y": 0.9999937415122986
+          }
+        }
+      ],
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "fills": [
+        {
+          "patternTileScale": 1,
+          "noiseIntensity": 0,
+          "type": "color",
+          "blendMode": 0,
+          "noiseIndex": 0,
+          "opacity": 1,
+          "color": {
+            "a": 1,
+            "b": 22,
+            "value": "rgba(22,22,22,1)",
+            "g": 22,
+            "r": 22
+          },
+          "patternFillType": 1,
+          "isEnabled": true,
+          "fillType": 0
+        }
+      ],
+      "borderOptions": {
+        "dashPattern": [],
+        "lineCapStyle": 0,
+        "lineJoinStyle": 0,
+        "isEnabled": true
+      },
+      "booleanOperation": -1,
+      "isClosed": true,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "D9F6064A-0F27-4622-B8C2-1ADA3DD52B5D",
+      "parentID": "15DF7615-0DF7-45FB-8D51-984955DDA63E",
+      "name": "编组",
+      "type": "layer-group",
+      "ddsImage": {
+        "isNew": false,
+        "size": {
+          "height": 8,
+          "width": 5
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPngaeecd38b08e5845eb9f30d6e7bfadaa2fbe0e4eb70959b08f8e3d83eb33cf431",
+        "point": {
+          "x": 4426,
+          "y": 1304
+        }
+      },
+      "layerOriginFrame": {
+        "height": 8,
+        "x": 1554.999999999999,
+        "y": 477,
+        "width": 4.805365204214468
+      },
+      "ddsOriginFrame": {
+        "height": 8,
+        "x": 1555,
+        "y": 477,
+        "width": 5
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "booleanOperation": 0,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "7D9B85E9-B982-4C36-A95E-2678A5960BA7",
+      "parentID": "15DF7615-0DF7-45FB-8D51-984955DDA63E",
+      "name": "用中长期规划指导经济社会发展是我们党治国",
+      "type": "text",
+      "layerOriginFrame": {
+        "height": 22,
+        "x": 678,
+        "y": 470,
+        "width": 464
+      },
+      "ddsOriginFrame": {
+        "height": 22,
+        "x": 678,
+        "y": 470,
+        "width": 464
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "85EA9B86-5804-4A7D-A525-C3DBFCA746D0",
+      "parentID": "15DF7615-0DF7-45FB-8D51-984955DDA63E",
+      "name": "正文内容正文内容正文内容正文内容正文内容",
+      "type": "text",
+      "layerOriginFrame": {
+        "height": 49,
+        "x": 678,
+        "y": 500,
+        "width": 882
+      },
+      "ddsOriginFrame": {
+        "height": 49,
+        "x": 678,
+        "y": 500,
+        "width": 882
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "layers": [],
+      "isVisible": true
+    },
+    {
+      "id": "15DF7615-0DF7-45FB-8D51-984955DDA63E",
+      "parentID": "E5626A8B-894E-4892-B010-1FD1BF17721D",
+      "name": "添加组织联系人账号",
+      "type": "layer-group",
+      "layerOriginFrame": {
+        "height": 105,
+        "x": 660,
+        "y": 460,
+        "width": 912
+      },
+      "ddsOriginFrame": {
+        "height": 105,
+        "x": 660,
+        "y": 460,
+        "width": 912
+      },
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "booleanOperation": 0,
+      "startMarkerType": 0,
+      "endMarkerType": 0,
+      "layers": [],
+      "isVisible": true
+    }
+  ],
+  "nodes": [
+    {
+      "style": {
+        "zIndex": 124,
+        "position": "static",
+        "left": 660,
+        "top": 218,
+        "width": 912,
+        "height": 105,
+        "background": "url(https://lanhu-dds-backend.oss-cn-beijing.aliyuncs.com/merge_image/imgs/0b938a0922dd4359b1931d736438e08d_mergeImage.png) 100% no-repeat",
+        "backgroundSize": "100% 100%",
+        "marginLeft": 24,
+        "marginTop": 14
+      },
+      "rowDims": {
+        "left": 660,
+        "top": 218,
+        "width": 912,
+        "height": 105
+      },
+      "eleName": "col__00_89596",
+      "id": "col__00_89596",
+      "layerId": "AC2DD110-2D47-461C-9A6F-3001992F1858",
+      "type": "lanhublock",
+      "data": {
+        "value": ""
+      },
+      "uiType": "",
+      "uiTypeProb": {},
+      "alignJustify": {},
+      "componentName": "lanhublock",
+      "children": [
+        {
+          "style": {
+            "zIndex": 125,
+            "position": "static",
+            "left": 678,
+            "top": 228,
+            "width": 64,
+            "height": 22,
+            "overflowWrap": "break-word",
+            "color": "rgba(29,33,41,1)",
+            "fontSize": 16,
+            "fontFamily": "PingFangSC-Medium",
+            "fontWeight": "500",
+            "textAlign": "left",
+            "whiteSpace": "nowrap",
+            "lineHeight": 22,
+            "marginLeft": 18,
+            "marginTop": 10
+          },
+          "rowDims": {
+            "left": 678,
+            "top": 228,
+            "width": 64,
+            "height": 22
+          },
+          "eleName": "Text__4444_64039",
+          "id": "Text__4444_64039",
+          "layerId": "5C2B5FA0-BF94-4B24-A310-B3F4432CFC62",
+          "type": "lanhutext",
+          "data": {
+            "value": "文本标题"
+          },
+          "uiType": "",
+          "uiTypeProb": {},
+          "componentName": "lanhutext",
+          "children": [],
+          "props": {
+            "className": "text_2",
+            "text": "文本标题",
+            "lines": 1,
+            "style": {
+              "width": 64,
+              "height": 22,
+              "overflowWrap": "break-word",
+              "color": "rgba(29,33,41,1)",
+              "fontSize": 16,
+              "fontFamily": "PingFangSC-Medium",
+              "fontWeight": "500",
+              "textAlign": "left",
+              "whiteSpace": "nowrap",
+              "lineHeight": 22,
+              "margin": "10px 0 0 18px"
+            }
+          }
+        },
+        {
+          "style": {
+            "zIndex": 128,
+            "position": "static",
+            "left": 678,
+            "top": 258,
+            "width": 882,
+            "height": 49,
+            "overflowWrap": "break-word",
+            "color": "rgba(105,105,105,1)",
+            "fontSize": 14,
+            "fontFamily": "PingFangSC-Regular",
+            "fontWeight": "normal",
+            "textAlign": "left",
+            "lineHeight": 22,
+            "marginLeft": 18,
+            "marginTop": 8,
+            "marginBottom": 16
+          },
+          "rowDims": {
+            "left": 678,
+            "top": 258,
+            "width": 882,
+            "height": 49
+          },
+          "eleName": "Text__88888888888888888888_75985",
+          "id": "Text__88888888888888888888_75985",
+          "layerId": "6D4BD906-6C8B-4F3D-AB00-3EB2768E3F52",
+          "type": "lanhutext",
+          "data": {
+            "value": "正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内<br/>正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容"
+          },
+          "uiType": "",
+          "uiTypeProb": {},
+          "componentName": "lanhutext",
+          "children": [],
+          "props": {
+            "className": "paragraph_1",
+            "text": "正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内<br/>正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容",
+            "lines": 1,
+            "style": {
+              "width": 882,
+              "height": 49,
+              "overflowWrap": "break-word",
+              "color": "rgba(105,105,105,1)",
+              "fontSize": 14,
+              "fontFamily": "PingFangSC-Regular",
+              "fontWeight": "normal",
+              "textAlign": "left",
+              "lineHeight": 22,
+              "margin": "8px 0 16px 18px"
+            }
+          }
+        }
+      ],
+      "props": {
+        "className": "text-wrapper_1",
+        "style": {
+          "width": 912,
+          "height": 105,
+          "background": "url(https://lanhu-dds-backend.oss-cn-beijing.aliyuncs.com/merge_image/imgs/0b938a0922dd4359b1931d736438e08d_mergeImage.png) 100% no-repeat",
+          "backgroundSize": "100% 100%",
+          "display": "flex",
+          "flexDirection": "column",
+          "margin": "14px 0 0 24px"
+        }
+      }
+    },
+    {
+      "style": {
+        "zIndex": 130,
+        "position": "static",
+        "left": 660,
+        "top": 339,
+        "width": 912,
+        "height": 105,
+        "background": "url(https://lanhu-dds-backend.oss-cn-beijing.aliyuncs.com/merge_image/imgs/7465d1a14f7e43dfb11870b457386422_mergeImage.png) 100% no-repeat",
+        "backgroundSize": "100% 100%",
+        "marginLeft": 24,
+        "marginTop": 16,
+        "display": "flex",
+        "flexDirection": "column"
+      },
+      "rowDims": {
+        "left": 660,
+        "top": 339,
+        "width": 912,
+        "height": 105
+      },
+      "eleName": "col__11_74324",
+      "id": "col__11_74324",
+      "layerId": "ABC5B9E9-A660-4100-8D57-DC3052E3717B",
+      "type": "lanhublock",
+      "data": {
+        "value": ""
+      },
+      "uiType": "",
+      "uiTypeProb": {},
+      "alignJustify": {},
+      "componentName": "lanhublock",
+      "children": [
+        {
+          "style": {
+            "zIndex": "auto",
+            "position": "static",
+            "left": 678,
+            "top": 349,
+            "width": 882,
+            "height": 79,
+            "marginTop": 10,
+            "marginLeft": 18
+          },
+          "rowDims": {
+            "left": 678,
+            "top": 349,
+            "width": 882,
+            "height": 79
+          },
+          "eleName": "col_rect_TextGroup55_1_36653",
+          "id": "col_rect_TextGroup55_1_36653",
+          "layerId": "rect_678_349_882_79_185735",
+          "type": "lanhublock",
+          "data": {
+            "value": ""
+          },
+          "uiType": "TextGroup",
+          "uiTypeProb": {},
+          "alignJustify": {
+            "justifyContent": "space-between"
+          },
+          "componentName": "lanhublock",
+          "children": [
+            {
+              "style": {
+                "zIndex": 131,
+                "position": "static",
+                "left": 678,
+                "top": 349,
+                "width": 464,
+                "height": 49,
+                "overflowWrap": "break-word",
+                "color": "rgba(29,33,41,1)",
+                "fontSize": 16,
+                "fontFamily": "PingFangSC-Medium",
+                "fontWeight": "500",
+                "textAlign": "left",
+                "lineHeight": 22,
+                "marginTop": 0,
+                "marginLeft": 0
+              },
+              "rowDims": {
+                "left": 678,
+                "top": 349,
+                "width": 464,
+                "height": 49
+              },
+              "eleName": "Text__66666666666666666666_86157",
+              "id": "Text__66666666666666666666_86157",
+              "layerId": "9FE12FB7-528D-4328-BCBC-C57A827C23D3",
+              "type": "lanhutext",
+              "data": {
+                "value": "用中长期规划指导经济社会发展是我们党治国理政的一种重要方式<br/>"
+              },
+              "uiType": "",
+              "uiTypeProb": {},
+              "componentName": "lanhutext",
+              "children": [],
+              "props": {
+                "className": "text_3",
+                "text": "用中长期规划指导经济社会发展是我们党治国理政的一种重要方式<br/>",
+                "lines": 1,
+                "style": {
+                  "width": 464,
+                  "height": 49,
+                  "overflowWrap": "break-word",
+                  "color": "rgba(29,33,41,1)",
+                  "fontSize": 16,
+                  "fontFamily": "PingFangSC-Medium",
+                  "fontWeight": "500",
+                  "textAlign": "left",
+                  "lineHeight": 22
+                }
+              }
+            },
+            {
+              "style": {
+                "zIndex": 132,
+                "position": "static",
+                "left": 678,
+                "top": 379,
+                "width": 882,
+                "height": 49,
+                "overflowWrap": "break-word",
+                "color": "rgba(105,105,105,1)",
+                "fontSize": 14,
+                "fontFamily": "PingFangSC-Regular",
+                "fontWeight": "normal",
+                "textAlign": "left",
+                "lineHeight": 22,
+                "marginTop": -19,
+                "marginBottom": 0,
+                "marginLeft": 0
+              },
+              "rowDims": {
+                "left": 678,
+                "top": 379,
+                "width": 882,
+                "height": 49
+              },
+              "eleName": "Text__11111111111111111111_86867",
+              "id": "Text__11111111111111111111_86867",
+              "layerId": "EE0AB481-A004-4ACE-B408-5273E0C94A43",
+              "type": "lanhutext",
+              "data": {
+                "value": "正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内<br/>正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容"
+              },
+              "uiType": "",
+              "uiTypeProb": {},
+              "componentName": "lanhutext",
+              "children": [],
+              "props": {
+                "className": "paragraph_2",
+                "text": "正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内<br/>正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容",
+                "lines": 1,
+                "style": {
+                  "width": 882,
+                  "height": 49,
+                  "overflowWrap": "break-word",
+                  "color": "rgba(105,105,105,1)",
+                  "fontSize": 14,
+                  "fontFamily": "PingFangSC-Regular",
+                  "fontWeight": "normal",
+                  "textAlign": "left",
+                  "lineHeight": 22,
+                  "marginTop": -19
+                }
+              }
+            }
+          ],
+          "props": {
+            "className": "text-group_3",
+            "style": {
+              "width": 882,
+              "height": 79,
+              "display": "flex",
+              "flexDirection": "column",
+              "justifyContent": "space-between",
+              "margin": "10px 0 0 18px"
+            }
+          }
+        }
+      ],
+      "props": {
+        "className": "text-wrapper_2",
+        "style": {
+          "width": 912,
+          "height": 105,
+          "background": "url(https://lanhu-dds-backend.oss-cn-beijing.aliyuncs.com/merge_image/imgs/7465d1a14f7e43dfb11870b457386422_mergeImage.png) 100% no-repeat",
+          "backgroundSize": "100% 100%",
+          "display": "flex",
+          "flexDirection": "column",
+          "margin": "16px 0 0 24px"
+        }
+      }
+    },
+    {
+      "style": {
+        "zIndex": 136,
+        "position": "static",
+        "left": 660,
+        "top": 460,
+        "width": 912,
+        "height": 105,
+        "background": "url(https://lanhu-dds-backend.oss-cn-beijing.aliyuncs.com/merge_image/imgs/68e8935c33e94aee84aea6db77822f1b_mergeImage.png) 100% no-repeat",
+        "backgroundSize": "100% 100%",
+        "marginLeft": 24,
+        "marginTop": 16,
+        "display": "flex",
+        "flexDirection": "column"
+      },
+      "rowDims": {
+        "left": 660,
+        "top": 460,
+        "width": 912,
+        "height": 105
+      },
+      "eleName": "row__88_30305",
+      "id": "row__88_30305",
+      "layerId": "64FF9255-140D-44BF-B26C-1BA3C4513102",
+      "type": "lanhublock",
+      "data": {
+        "value": ""
+      },
+      "uiType": "",
+      "uiTypeProb": {},
+      "alignJustify": {},
+      "componentName": "lanhublock",
+      "children": [
+        {
+          "style": {
+            "zIndex": "auto",
+            "position": "static",
+            "left": 678,
+            "top": 470,
+            "width": 882,
+            "height": 79,
+            "marginTop": 10,
+            "marginLeft": 18
+          },
+          "rowDims": {
+            "left": 678,
+            "top": 470,
+            "width": 882,
+            "height": 79
+          },
+          "eleName": "col_rect_TextGroup55_1_22506",
+          "id": "col_rect_TextGroup55_1_22506",
+          "layerId": "rect_678_470_882_79_318775",
+          "type": "lanhublock",
+          "data": {
+            "value": ""
+          },
+          "uiType": "TextGroup",
+          "uiTypeProb": {},
+          "alignJustify": {
+            "justifyContent": "space-between"
+          },
+          "componentName": "lanhublock",
+          "children": [
+            {
+              "style": {
+                "zIndex": 139,
+                "position": "static",
+                "left": 678,
+                "top": 470,
+                "width": 464,
+                "height": 22,
+                "overflowWrap": "break-word",
+                "color": "rgba(39,122,255,1)",
+                "fontSize": 16,
+                "fontFamily": "PingFangSC-Medium",
+                "fontWeight": "500",
+                "textAlign": "left",
+                "whiteSpace": "nowrap",
+                "lineHeight": 22,
+                "marginTop": 0,
+                "marginLeft": 0
+              },
+              "rowDims": {
+                "left": 678,
+                "top": 470,
+                "width": 464,
+                "height": 22
+              },
+              "eleName": "Text__22222222222222222222_84251",
+              "id": "Text__22222222222222222222_84251",
+              "layerId": "7D9B85E9-B982-4C36-A95E-2678A5960BA7",
+              "type": "lanhutext",
+              "data": {
+                "value": "用中长期规划指导经济社会发展是我们党治国理政的一种重要方式"
+              },
+              "uiType": "",
+              "uiTypeProb": {},
+              "componentName": "lanhutext",
+              "children": [],
+              "props": {
+                "className": "text_4",
+                "text": "用中长期规划指导经济社会发展是我们党治国理政的一种重要方式",
+                "lines": 1,
+                "style": {
+                  "width": 464,
+                  "height": 22,
+                  "overflowWrap": "break-word",
+                  "color": "rgba(39,122,255,1)",
+                  "fontSize": 16,
+                  "fontFamily": "PingFangSC-Medium",
+                  "fontWeight": "500",
+                  "textAlign": "left",
+                  "whiteSpace": "nowrap",
+                  "lineHeight": 22
+                }
+              }
+            },
+            {
+              "style": {
+                "zIndex": 140,
+                "position": "static",
+                "left": 678,
+                "top": 500,
+                "width": 882,
+                "height": 49,
+                "overflowWrap": "break-word",
+                "color": "rgba(29,33,41,1)",
+                "fontSize": 14,
+                "fontFamily": "PingFangSC-Regular",
+                "fontWeight": "normal",
+                "textAlign": "left",
+                "lineHeight": 22,
+                "marginTop": 8,
+                "marginBottom": 0,
+                "marginLeft": 0
+              },
+              "rowDims": {
+                "left": 678,
+                "top": 500,
+                "width": 882,
+                "height": 49
+              },
+              "eleName": "Text__11111111111111111111_67554",
+              "id": "Text__11111111111111111111_67554",
+              "layerId": "85EA9B86-5804-4A7D-A525-C3DBFCA746D0",
+              "type": "lanhutext",
+              "data": {
+                "value": "正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内<br/>正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容"
+              },
+              "uiType": "",
+              "uiTypeProb": {},
+              "componentName": "lanhutext",
+              "children": [],
+              "props": {
+                "className": "paragraph_3",
+                "text": "正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内<br/>正文内容正文内容正文内容正文内容正文内容正文内容正文内容正文内容",
+                "lines": 1,
+                "style": {
+                  "width": 882,
+                  "height": 49,
+                  "overflowWrap": "break-word",
+                  "color": "rgba(29,33,41,1)",
+                  "fontSize": 14,
+                  "fontFamily": "PingFangSC-Regular",
+                  "fontWeight": "normal",
+                  "textAlign": "left",
+                  "lineHeight": 22,
+                  "marginTop": 8
+                }
+              }
+            }
+          ],
+          "props": {
+            "className": "text-group_4",
+            "style": {
+              "width": 882,
+              "height": 79,
+              "display": "flex",
+              "flexDirection": "column",
+              "justifyContent": "space-between",
+              "margin": "10px 0 0 18px"
+            }
+          }
+        }
+      ],
+      "props": {
+        "className": "text-wrapper_3",
+        "style": {
+          "width": 912,
+          "height": 105,
+          "background": "url(https://lanhu-dds-backend.oss-cn-beijing.aliyuncs.com/merge_image/imgs/68e8935c33e94aee84aea6db77822f1b_mergeImage.png) 100% no-repeat",
+          "backgroundSize": "100% 100%",
+          "display": "flex",
+          "flexDirection": "row",
+          "margin": "16px 0 0 24px"
+        }
+      }
+    }
+  ]
+}
