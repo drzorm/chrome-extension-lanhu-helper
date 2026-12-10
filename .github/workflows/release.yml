@@ -1,0 +1,36 @@
+name: release
+
+# 推 tag（v1.2.0 等）即构建并创建 GitHub Release，附件为 Chrome 可安装的 zip。
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 12 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      # tag 必须与包内版本一致，否则附件名会与实际版本不符。
+      - run: |
+          node -e "const v=require('./manifest.json').version;if('v'+v!==process.env.GITHUB_REF_NAME){console.error('tag/manifest 不一致: '+process.env.GITHUB_REF_NAME+' vs '+v);process.exit(1)}"
+      - run: pnpm install --frozen-lockfile
+      # 构建只做 bundling + 白名单打包；发布门禁（pnpm check）请在本地打 tag 前执行。
+      - run: pnpm build
+      - run: cp dist/chrome-extension-lanhu-helper.zip "dist/chrome-extension-lanhu-helper-${GITHUB_REF_NAME}.zip"
+      # 重跑时补传附件而不是因 release 已存在而失败。
+      - run: |
+          asset="dist/chrome-extension-lanhu-helper-${GITHUB_REF_NAME}.zip"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$asset" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$asset" --title "$GITHUB_REF_NAME" --generate-notes
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

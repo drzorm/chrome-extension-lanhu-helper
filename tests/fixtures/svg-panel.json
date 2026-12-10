@@ -1,0 +1,248 @@
+{
+  "radius": [
+    8
+  ],
+  "id": "CC100AD7-59A1-4517-8FB8-A8629E052A45",
+  "hasExportDDSImage": true,
+  "isFlippedHorizontal": false,
+  "hasFixedLeft": false,
+  "edited": false,
+  "isFlippedVertical": false,
+  "isVisible": true,
+  "influenceHeight": 860,
+  "booleanOperation": -1,
+  "points": [
+    {
+      "hasCurveTo": false,
+      "curveTo": {
+        "x": 2.626940601709e-16,
+        "y": 0.02415507286787033
+      },
+      "curveMode": 1,
+      "hasCurveFrom": false,
+      "curveFrom": {
+        "x": 0.05125736817717552,
+        "y": 0.02415507286787033
+      },
+      "cornerRadius": 8,
+      "point": {
+        "x": 2.626940601709e-16,
+        "y": 0.02415507286787033
+      }
+    },
+    {
+      "hasCurveTo": false,
+      "curveTo": {
+        "x": 0.041576337069272995,
+        "y": 0.02415507286787033
+      },
+      "curveMode": 1,
+      "hasCurveFrom": false,
+      "curveFrom": {
+        "x": 0.08456897735595703,
+        "y": 0.02415507286787033
+      },
+      "cornerRadius": 0,
+      "point": {
+        "x": 0.07103534042835236,
+        "y": 0.02415507286787033
+      }
+    },
+    {
+      "hasCurveTo": false,
+      "curveTo": {
+        "x": 0.09818298369646072,
+        "y": 7.551271427811873e-18
+      },
+      "curveMode": 1,
+      "hasCurveFrom": false,
+      "curveFrom": {
+        "x": 0.3802589476108551,
+        "y": 7.551271427811873e-18
+      },
+      "cornerRadius": 8,
+      "point": {
+        "x": 0.1117166206240654,
+        "y": 7.551271427811873e-18
+      }
+    },
+    {
+      "hasCurveTo": false,
+      "curveTo": {
+        "x": 0.7096593379974365,
+        "y": -1.740479858946788e-16
+      },
+      "curveMode": 1,
+      "hasCurveFrom": false,
+      "curveFrom": {
+        "x": 1,
+        "y": -1.740479858946788e-16
+      },
+      "cornerRadius": 8,
+      "point": {
+        "x": 1,
+        "y": -1.740479858946788e-16
+      }
+    },
+    {
+      "hasCurveTo": false,
+      "curveTo": {
+        "x": 1,
+        "y": 1
+      },
+      "curveMode": 1,
+      "hasCurveFrom": false,
+      "curveFrom": {
+        "x": 1,
+        "y": 1
+      },
+      "cornerRadius": 8,
+      "point": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "hasCurveTo": false,
+      "curveTo": {
+        "x": -5.30825383648903e-16,
+        "y": 1
+      },
+      "curveMode": 1,
+      "hasCurveFrom": false,
+      "curveFrom": {
+        "x": -5.30825383648903e-16,
+        "y": 1
+      },
+      "cornerRadius": 8,
+      "point": {
+        "x": -5.30825383648903e-16,
+        "y": 1
+      }
+    }
+  ],
+  "borderOptions": {
+    "dashPattern": [],
+    "lineCapStyle": 0,
+    "lineJoinStyle": 0,
+    "isEnabled": true
+  },
+  "top": 313,
+  "hasFixedWidth": false,
+  "left": 4,
+  "type": "shape",
+  "ddsOriginFrame": {
+    "height": 860,
+    "x": 4,
+    "y": 313,
+    "width": 367
+  },
+  "blur": {
+    "radius": 10,
+    "center": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "blurType": 3,
+    "type": "背景模糊",
+    "saturation": 1,
+    "isEnabled": true,
+    "motionAngle": 0
+  },
+  "hasFixedBottom": false,
+  "blendMode": 0,
+  "hasClippingMask": false,
+  "rotation": 0,
+  "isLocked": false,
+  "fills": [
+    {
+      "gradient": {
+        "colorStops": [
+          {
+            "position": 0,
+            "color": {
+              "a": 1,
+              "b": 255,
+              "value": "rgba(255,255,255,1)",
+              "g": 255,
+              "r": 255
+            }
+          },
+          {
+            "position": 1,
+            "color": {
+              "a": 1,
+              "b": 255,
+              "value": "rgba(255,255,255,1)",
+              "g": 255,
+              "r": 255
+            }
+          }
+        ],
+        "type": "linear",
+        "gradientType": 0,
+        "to": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elipseLength": 0,
+        "from": {
+          "x": 0.5,
+          "y": 0
+        }
+      },
+      "patternTileScale": 1,
+      "noiseIntensity": 0,
+      "type": "gradient",
+      "blendMode": 0,
+      "noiseIndex": 0,
+      "opacity": 1,
+      "patternFillType": 1,
+      "isEnabled": true,
+      "fillType": 1
+    }
+  ],
+  "opacity": 100,
+  "startMarkerType": 0,
+  "name": "矩形备份 2",
+  "hasFixedRight": false,
+  "exportable": false,
+  "height": 860,
+  "windingRule": 1,
+  "hasFixedTop": false,
+  "ddsImage": {
+    "isNew": false,
+    "size": {
+      "height": 860,
+      "width": 367
+    },
+    "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPng68604df91792fd61e8c3dda78130970bff8fd773afc11fc726e55b0746d8a0af",
+    "point": {
+      "x": 5881,
+      "y": -1180
+    }
+  },
+  "isAutolayout": false,
+  "ddsType": "rectangle",
+  "miterLimit": 10,
+  "influenceWidth": 367,
+  "layerOriginFrame": {
+    "height": 955.7385300224125,
+    "x": 4,
+    "y": 313,
+    "width": 367
+  },
+  "isClosed": true,
+  "pointRadiusBehaviour": 1,
+  "parentID": "0D394C22-E4D6-4825-981F-B207F39A618D",
+  "endMarkerType": 0,
+  "shouldBreakMaskChain": false,
+  "index": 2,
+  "hasFixedHeight": false,
+  "influenceLeft": 4,
+  "sharedStyleID": "",
+  "width": 367,
+  "influenceTop": 313,
+  "layers": [],
+  "clippingMaskMode": 0
+}

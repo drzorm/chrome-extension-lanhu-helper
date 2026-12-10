@@ -1,0 +1,136 @@
+import type { SourceBoxEvidence } from '../../../source/box-evidence.mts';
+import type { VectorFactIndex } from '../../../source/vector-index.mts';
+import { isFiniteNumber as finite } from '../../../style/css-values.mts';
+
+type BoxEvidence = SourceBoxEvidence;
+interface SourceBoxNode {
+  layerId?: unknown;
+  type?: unknown;
+  style: Record<string, unknown>;
+  bounds?: { left?: unknown; top?: unknown; width?: unknown; height?: unknown };
+  children?: { bounds?: { left?: unknown; top?: unknown; width?: unknown; height?: unknown } }[];
+}
+type BoxIndex = VectorFactIndex<'box'>;
+const dimensions = ['width', 'height'] as const;
+const hasOutside = (box: BoxEvidence): box is BoxEvidence & { outside: NonNullable<BoxEvidence['outside']> } =>
+  Boolean(box.outside);
+
+// A mask that clips nothing visible must not add corner clipping to an unrelated
+// plate. Only the new covering-image fallback uses this proof; an already declared
+// radius keeps the original clip gate.
+const provesOverflow = (node: SourceBoxNode, bounds: NonNullable<SourceBoxNode['bounds']>) => {
+  if (![bounds.left, bounds.top, bounds.width, bounds.height].every(finite)) return false;
+  const left = bounds.left as number,
+    top = bounds.top as number,
+    right = left + (bounds.width as number),
+    bottom = top + (bounds.height as number);
+  return (node.children || []).some((child) => {
+    const box = child.bounds;
+    if (!box || ![box.left, box.top, box.width, box.height].every(finite)) return false;
+    return (
+      (box.left as number) < left - 0.5 ||
+      (box.top as number) < top - 0.5 ||
+      (box.left as number) + (box.width as number) > right + 0.5 ||
+      (box.top as number) + (box.height as number) > bottom + 0.5
+    );
+  });
+};
+
+export const resolveSourceBox = (node: SourceBoxNode, index: BoxIndex | null | undefined) => {
+  const box = node.layerId ? index?.[`box:${node.layerId}`] : null;
+  const style = node.style;
+  const bounds = node.bounds;
+  if (
+    !box ||
+    !bounds ||
+    node.type !== 'block' ||
+    style.boxSizing !== 'border-box' ||
+    (style.transform && style.transform !== 'none') ||
+    (style.filter && style.filter !== 'none') ||
+    (style.opacity !== undefined && Number(style.opacity) !== 1) ||
+    Object.keys(style).some(
+      (key) => /^border(?:Top|Right|Bottom|Left|Width|Style|Color)/.test(key) && !key.endsWith('Radius')
+    ) ||
+    dimensions.some((key) => style[key] !== undefined && !/^(?:\d+(?:\.\d+)?)(?:px)?$/.test(String(style[key])))
+  )
+    return null;
+  const close = (a: unknown, b: unknown) => finite(a) && finite(b) && Math.abs(a - b) < 1e-6;
+  if (
+    dimensions.some(
+      (key) => style[key] !== undefined && !close(Number(String(style[key]).replace(/px$/, '')), bounds[key])
+    )
+  )
+    return null;
+  const same =
+    close(bounds.left, box.frame.x) &&
+    close(bounds.top, box.frame.y) &&
+    close(bounds.width, box.frame.width) &&
+    close(bounds.height, box.frame.height);
+  const width = box.outside?.width;
+  // Some generated frames include an outside stroke and negative margins to
+  // cancel it. Remove only that proven compensation when the stroke leaves flow.
+  const expanded =
+    width &&
+    close(bounds.left, Math.round(box.frame.x) - width) &&
+    close(bounds.top, Math.round(box.frame.y) - width) &&
+    close(bounds.width, Math.round(box.frame.width) + width * 2) &&
+    close(bounds.height, Math.round(box.frame.height) + width * 2);
+  const result: { outline?: unknown; expandedBorder?: number; clip?: true; radius?: number } = {};
+  const border: RegExpExecArray | null = Reflect.apply(
+    RegExp.prototype.exec,
+    /^(\d+(?:\.\d+)?)px\s+solid\s+rgba\(([^)]+)\)$/,
+    [style.border || '']
+  );
+  if (
+    (same || expanded) &&
+    hasOutside(box) &&
+    style.outline === undefined &&
+    style.outlineOffset === undefined &&
+    border &&
+    close(Number(border[1]), width)
+  ) {
+    const tokens = border[2].split(',').map((v) => v.trim());
+    const color = tokens.map(Number);
+    if (
+      tokens.every((v) => /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)) &&
+      color.length === 4 &&
+      color.every((v, i) => close(v, box.outside.color[i]))
+    ) {
+      result.outline = style.border;
+      if (expanded) result.expandedBorder = width;
+    }
+  }
+  if (
+    same &&
+    box.clip &&
+    style.overflow === undefined &&
+    style.overflowX === undefined &&
+    style.overflowY === undefined &&
+    style.clipPath === undefined &&
+    style.maskImage === undefined &&
+    style.clip === undefined &&
+    Object.keys(style).every((key) => !/^border(?:Top|Bottom)(?:Left|Right)Radius$/.test(key))
+  ) {
+    const radii = String(style.borderRadius ?? '').split(/\s+/);
+    if (
+      radii.length >= 1 &&
+      radii.length <= 4 &&
+      radii.every((r) => /^\d+(?:\.\d+)?(?:px)?$/.test(r) && close(Number(r.replace(/px$/, '')), box.clip))
+    )
+      result.clip = true;
+    else if (
+      // A mask plate that is already the node's covering export keeps its rounding
+      // in the image; restore the same radius so the clip shape stays rounded.
+      style.borderRadius === undefined &&
+      style.backgroundSize === '100% 100%' &&
+      provesOverflow(node, bounds) &&
+      ['background', 'backgroundImage'].some(
+        (key) => typeof style[key] === 'string' && /^url\(/i.test((style[key] as string).trim())
+      )
+    ) {
+      result.clip = true;
+      result.radius = box.clip;
+    }
+  }
+  return Object.keys(result).length ? result : null;
+};

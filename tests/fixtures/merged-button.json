@@ -1,0 +1,429 @@
+{
+  "info": [
+    {
+      "radius": [
+        8
+      ],
+      "id": "EFFD1F0B-683E-4A9B-95FB-9989B3C67FAC",
+      "hasExportDDSImage": true,
+      "isFlippedHorizontal": false,
+      "hasFixedLeft": false,
+      "edited": false,
+      "isFlippedVertical": false,
+      "isVisible": true,
+      "influenceHeight": 46,
+      "booleanOperation": -1,
+      "points": [
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0,
+            "y": 0
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0,
+            "y": 0
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": 0
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": 0
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": 1,
+            "y": 0
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": 1
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": 1
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": 1,
+            "y": 1
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0,
+            "y": 1
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0,
+            "y": 1
+          },
+          "cornerRadius": 8,
+          "point": {
+            "x": 0,
+            "y": 1
+          }
+        }
+      ],
+      "borderOptions": {
+        "dashPattern": [],
+        "lineCapStyle": 0,
+        "lineJoinStyle": 0,
+        "isEnabled": true
+      },
+      "top": 591,
+      "hasFixedWidth": false,
+      "left": 16,
+      "type": "shape",
+      "ddsOriginFrame": {
+        "height": 46,
+        "x": 16,
+        "y": 591,
+        "width": 324
+      },
+      "hasFixedBottom": false,
+      "blendMode": 0,
+      "hasClippingMask": true,
+      "rotation": 0,
+      "isLocked": false,
+      "fills": [
+        {
+          "gradient": {
+            "colorStops": [
+              {
+                "position": 0,
+                "color": {
+                  "a": 1,
+                  "b": 255,
+                  "value": "rgba(60,142,255,1)",
+                  "g": 142,
+                  "r": 60
+                }
+              },
+              {
+                "position": 0.4553619708453501,
+                "color": {
+                  "a": 1,
+                  "b": 255,
+                  "value": "rgba(0,199,255,1)",
+                  "g": 199,
+                  "r": 0
+                }
+              },
+              {
+                "position": 1,
+                "color": {
+                  "a": 1,
+                  "b": 255,
+                  "value": "rgba(0,164,255,1)",
+                  "g": 164,
+                  "r": 0
+                }
+              }
+            ],
+            "type": "linear",
+            "gradientType": 0,
+            "to": {
+              "x": 1,
+              "y": 1
+            },
+            "elipseLength": 0,
+            "from": {
+              "x": 4.0245584642661925e-16,
+              "y": 1.6237011735142914e-15
+            }
+          },
+          "patternTileScale": 1,
+          "noiseIntensity": 0,
+          "type": "gradient",
+          "blendMode": 0,
+          "noiseIndex": 0,
+          "opacity": 1,
+          "patternFillType": 1,
+          "isEnabled": true,
+          "fillType": 1
+        }
+      ],
+      "opacity": 100,
+      "startMarkerType": 0,
+      "name": "矩形",
+      "hasFixedRight": false,
+      "exportable": false,
+      "height": 46,
+      "windingRule": 1,
+      "hasFixedTop": false,
+      "ddsImage": {
+        "isNew": false,
+        "size": {
+          "height": 46,
+          "width": 324
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPng014e7fb9c635342fd67f0818ece5f4bf6eef1d67edc13cb1e75ee4912429c2c8",
+        "point": {
+          "x": 5893,
+          "y": -902
+        }
+      },
+      "isAutolayout": false,
+      "ddsType": "rectangle",
+      "miterLimit": 10,
+      "influenceWidth": 324,
+      "layerOriginFrame": {
+        "height": 46,
+        "x": 16,
+        "y": 591,
+        "width": 324
+      },
+      "isClosed": true,
+      "pointRadiusBehaviour": 1,
+      "parentID": "A798524B-7DCC-4285-ADA9-69C4D02152F3",
+      "endMarkerType": 0,
+      "shouldBreakMaskChain": false,
+      "index": 1,
+      "hasFixedHeight": false,
+      "influenceLeft": 16,
+      "sharedStyleID": "",
+      "width": 324,
+      "influenceTop": 591,
+      "layers": [],
+      "clippingMaskMode": 0
+    },
+    {
+      "id": "BAFA3DFA-2E13-4D2F-8309-C092A6D55C95",
+      "hasExportDDSImage": true,
+      "isFlippedHorizontal": false,
+      "hasFixedLeft": false,
+      "isFlippedVertical": false,
+      "isVisible": true,
+      "influenceHeight": 32,
+      "booleanOperation": 0,
+      "top": 598,
+      "hasFixedWidth": false,
+      "left": 125,
+      "type": "layer-group",
+      "ddsOriginFrame": {
+        "height": 32,
+        "x": 125,
+        "y": 598,
+        "width": 32
+      },
+      "hasFixedBottom": false,
+      "blendMode": 0,
+      "hasClippingMask": false,
+      "rotation": 0,
+      "image": {
+        "svgUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchSVGa90922304acacd3fbdb14189facf052f508d51fe98a9891be324334eec0bb529",
+        "isNew": true,
+        "size": {
+          "height": 32,
+          "width": 32
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPng0b59d73025fdac9d9c29c5782c4de7f01e2f641daa047851fb2cf630ad0e7f34",
+        "point": {
+          "x": 6002,
+          "y": -895
+        }
+      },
+      "opacity": 100,
+      "startMarkerType": 0,
+      "name": "编组 2",
+      "hasFixedRight": false,
+      "exportable": true,
+      "height": 32,
+      "windingRule": 0,
+      "hasFixedTop": false,
+      "ddsImage": {
+        "isNew": false,
+        "size": {
+          "height": 32,
+          "width": 32
+        },
+        "imageUrl": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPng025d1e3982408936f0aa655970016d8bec8f11b8080c58ec26f7d3e91f3c0e77",
+        "point": {
+          "x": 6002,
+          "y": -895
+        }
+      },
+      "isAutolayout": false,
+      "miterLimit": 0,
+      "influenceWidth": 32,
+      "layerOriginFrame": {
+        "height": 32,
+        "x": 125,
+        "y": 598,
+        "width": 32
+      },
+      "pointRadiusBehaviour": 0,
+      "parentID": "A798524B-7DCC-4285-ADA9-69C4D02152F3",
+      "endMarkerType": 0,
+      "shouldBreakMaskChain": false,
+      "index": 1,
+      "hasFixedHeight": false,
+      "influenceLeft": 125,
+      "sharedStyleID": "",
+      "isCopy": false,
+      "width": 32,
+      "influenceTop": 598,
+      "layers": [],
+      "clippingMaskMode": 0
+    },
+    {
+      "id": "6EE8B592-199E-4A0D-8021-8D71D8E40B8D",
+      "hasExportDDSImage": false,
+      "isFlippedHorizontal": false,
+      "hasFixedLeft": false,
+      "isFlippedVertical": false,
+      "dontSynchroniseWithSymbol": false,
+      "isVisible": true,
+      "influenceHeight": 30,
+      "kerning": 0,
+      "top": 603,
+      "hasFixedWidth": true,
+      "left": 161,
+      "type": "text",
+      "lineSpacingBehaviour": 3,
+      "automaticallyDrawOnUnderlyingPath": false,
+      "ddsOriginFrame": {
+        "height": 22,
+        "x": 161,
+        "y": 603,
+        "width": 47
+      },
+      "hasFixedBottom": false,
+      "blendMode": 0,
+      "hasClippingMask": false,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 100,
+      "name": "AI识别",
+      "hasFixedRight": false,
+      "exportable": false,
+      "height": 22,
+      "hasFixedTop": false,
+      "isAutolayout": false,
+      "characterSpacing": 0,
+      "influenceWidth": 55,
+      "layerOriginFrame": {
+        "height": 22,
+        "x": 161,
+        "y": 603,
+        "width": 47
+      },
+      "parentID": "A798524B-7DCC-4285-ADA9-69C4D02152F3",
+      "textBehaviour": 0,
+      "shouldBreakMaskChain": false,
+      "index": 1,
+      "hasFixedHeight": true,
+      "influenceLeft": 157,
+      "sharedStyleID": "",
+      "font": {
+        "align": "left",
+        "kerning": 0,
+        "line": 22,
+        "size": 16,
+        "verticalAlignment": 0,
+        "styles": [
+          {
+            "fontWeight": 500,
+            "tailIndent": 0,
+            "baseWritingDirection": -1,
+            "line": 22,
+            "location": "0",
+            "minimumLineHeight": 0,
+            "length": "4",
+            "size": "16",
+            "color": {
+              "a": 0,
+              "b": 0,
+              "value": "rgba(255,255,255,1.000000)",
+              "g": 0,
+              "r": 0
+            },
+            "lineHeightMultiple": 0,
+            "defaultTabInterval": 0,
+            "firstLineHeadIndent": 0,
+            "hyphenationFactor": 0,
+            "lineBreakMode": 0,
+            "paragraphSpacing": "0",
+            "kern": 0,
+            "alignment": 0,
+            "maximumLineHeight": 0,
+            "displayName": "苹方-简 中黑体",
+            "content": "AI识别",
+            "headerLevel": 0,
+            "lineSpacing": 0,
+            "headIndent": 0,
+            "tighteningFactorForTruncation": false,
+            "spacing": "0",
+            "font": "PingFangSC-Medium",
+            "decorationLine": "none",
+            "paragraphSpacingBefore": 0
+          }
+        ],
+        "color": {
+          "a": 1,
+          "b": 255,
+          "value": "rgba(255,255,255,1)",
+          "g": 255,
+          "r": 255
+        },
+        "displayName": "苹方-简 中黑体",
+        "content": "AI识别",
+        "textAlignment": 0,
+        "spacing": 0,
+        "font": "PingFangSC-Medium"
+      },
+      "shadow": [
+        {
+          "blurRadius": 4,
+          "offsetX": 0,
+          "offsetY": 2,
+          "type": "外阴影",
+          "blendMode": 0,
+          "opacity": 1,
+          "color": {
+            "a": 0.5,
+            "b": 255,
+            "value": "rgba(63,143,255,0.5)",
+            "g": 143,
+            "r": 63
+          },
+          "isEnabled": true,
+          "spread": 0
+        }
+      ],
+      "width": 47,
+      "influenceTop": 601,
+      "layers": [],
+      "ddsAdaptiveFrame": {
+        "top": 603,
+        "left": 161,
+        "height": 22,
+        "width": 47
+      },
+      "clippingMaskMode": 0
+    }
+  ]
+}

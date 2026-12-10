@@ -1,0 +1,42 @@
+{
+  "style": {
+    "zIndex": 14,
+    "position": "static",
+    "left": 0,
+    "top": 44,
+    "width": 375,
+    "height": 44,
+    "marginLeft": 0,
+    "marginRight": 0,
+    "marginTop": 9
+  },
+  "rowDims": {
+    "left": 0,
+    "top": 44,
+    "width": 375,
+    "height": 44
+  },
+  "eleName": "Image__555_33813",
+  "id": "Image__555_33813",
+  "layerId": "05234ED8-58A9-472A-95AE-1E850D389F6F",
+  "type": "lanhuimage",
+  "data": {
+    "value": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPnge82c5017c3ebb27c506eea79beb356e9f857d2abb3a840ca950a0d933f2b3c53"
+  },
+  "uiType": "",
+  "uiTypeProb": {},
+  "heightAuto": true,
+  "widthAuto": true,
+  "parentCol": true,
+  "componentName": "lanhuimage",
+  "children": [],
+  "props": {
+    "className": "image_3",
+    "src": "https://lanhu-oss-2537-2.lanhuapp.com/SketchPnge82c5017c3ebb27c506eea79beb356e9f857d2abb3a840ca950a0d933f2b3c53",
+    "style": {
+      "width": 375,
+      "height": 44,
+      "marginTop": 9
+    }
+  }
+}

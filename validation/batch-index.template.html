@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>{{PAGE_TITLE}}</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:#1d2939;background:#f5f7fa;color-scheme:light}
+*{box-sizing:border-box}body{margin:0}main{max-width:1600px;margin:0 auto;padding:32px 24px 48px}
+h1{margin:0 0 12px;font-size:28px;line-height:1.4}p{line-height:1.7;margin:8px 0}.muted,small{color:#667085}
+a{color:#175cd3;text-decoration:none}a:hover{text-decoration:underline}a:focus-visible{outline:3px solid #84adff;outline-offset:3px}
+.top-links{display:flex;gap:20px;margin:14px 0 22px}.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:20px 0}
+.card{background:white;border:1px solid #e4e7ec;border-radius:10px;padding:16px}.card strong{display:block;font-size:30px;margin-bottom:4px}.card span{font-size:14px;color:#475467}
+.note{background:#eff4ff;border:1px solid #c7d7fe;border-radius:8px;padding:12px 16px;font-size:14px;margin-bottom:18px}
+.table-wrap{overflow:auto;background:white;border:1px solid #e4e7ec;border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}caption{text-align:left;padding:16px;color:#475467}
+thead{background:#f9fafb}thead th{font-weight:600;white-space:nowrap}th,td{padding:13px 14px;text-align:left;border-top:1px solid #eaecf0;vertical-align:middle}
+tbody tr:hover{background:#f9fbff}.design{min-width:270px;font-weight:500;line-height:1.6}.design small{display:block;font-size:11px;font-weight:400;overflow-wrap:anywhere}
+.preview{width:172px}.preview a{display:block;width:144px;border:1px solid #e4e7ec;border-radius:6px;overflow:hidden;background:#fff}.preview a:hover{border-color:#84adff}.preview img{display:block;width:144px;height:112px;object-fit:contain}
+.number{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.badge{display:inline-block;padding:4px 9px;border-radius:6px;white-space:nowrap;font-size:12px;font-weight:600}
+.passed{color:#067647;background:#ecfdf3}.reviewed{color:#93370d;background:#fffaeb}.failed{color:#b42318;background:#fef3f2}
+.pending,.blocked,.unrecorded{color:#475467;background:#f2f4f7}
+.numeric{white-space:nowrap;font-size:13px}.ok{color:#067647}.bad{color:#b42318}
+.links{min-width:175px}.links a{display:inline-block;margin:3px 12px 3px 0;white-space:nowrap}
+footer{font-size:12px;color:#667085;margin-top:18px;line-height:1.8;overflow-wrap:anywhere}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:760px){main{padding:20px 12px}h1{font-size:23px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card strong{font-size:26px}}
+</style>
+</head>
+<body>
+<!-- 批次导航模板：先展开案例行块，再填充全局占位符；规则见 validation/README.md。 -->
+<!-- 行级入口链接建议使用中文标签，并在 title 中保留原文件名，例如：查看结果（results.html）、查看渲染（render.html）、复测报告（report.md）、问题记录（issues.md）；顶部导航同理（批次报告 / 冻结计划）。占位符 PREVIEW_HTML、CASE_LINKS_HTML、REPORT_ENTRY_HTML、PLAN_ENTRY_HTML 只注入受控静态标签。状态列只展示当前判级，不与历史状态并列。 -->
+<main>
+<header>
+<h1>{{PAGE_TITLE}}</h1>
+<p class="muted">批次：{{BATCH_NAME}} · 案例日期：{{CASE_DATES}}</p>
+<p class="muted">{{SCOPE_TEXT}}</p>
+<nav class="top-links" aria-label="批次资料">{{REPORT_ENTRY_HTML}}{{PLAN_ENTRY_HTML}}</nav>
+</header>
+<section class="cards" aria-label="批次统计">
+<div class="card"><strong>{{TARGET_COUNT}}</strong><span>目标设计稿</span></div>
+<div class="card"><strong>{{NUMERIC_PASS_COUNT}} / {{TARGET_COUNT}}</strong><span>数值达标</span></div>
+<div class="card"><strong>{{PASSED_COUNT}}</strong><span>passed · 通过</span></div>
+<div class="card"><strong>{{REVIEWED_COUNT}}</strong><span>reviewed · 待解决</span></div>
+<div class="card"><strong>{{FAILED_COUNT}}</strong><span>failed · 硬失败</span></div>
+</section>
+<p class="muted">主比较完成 {{COMPARED_COUNT}} / {{TARGET_COUNT}} · pending {{PENDING_COUNT}} · blocked {{BLOCKED_COUNT}} · 状态未记录 {{UNRECORDED_COUNT}} · 未尝试 {{UNATTEMPTED_COUNT}}</p>
+<aside class="note">数值条件：{{RULE_TEXT}}；数值达标不等于人工验收通过。状态列给出各案例当前判级，历史记录与逐步对比见对应 report.md / issues.md。mini 图使用已归档的实际渲染截图，等比展示完整画布，点击可打开渲染页面；仅用于导航预览，不是实时渲染，不代替原尺寸核验。所有案例入口均在新标签页打开，可用 Ctrl+F 查找设计名称。</aside>
+<div class="table-wrap">
+<table>
+<caption>全部 {{TARGET_COUNT}} 稿 · 查看结果（results.html）包含对比证据，查看渲染（render.html）展示 JSON 机械渲染页面，复测报告（report.md）与问题记录（issues.md）提供逐稿结论与缺陷记录。未完成及缺失入口保留说明。</caption>
+<thead><tr><th scope="col" class="number">序号</th><th scope="col">渲染预览</th><th scope="col">设计稿 / 案例日期</th><th scope="col">案例状态</th><th scope="col" class="number">T4 超差比例</th><th scope="col" class="number">RGB MAE</th><th scope="col">数值筛选</th><th scope="col">案例入口 ↗</th></tr></thead>
+<tbody>
+<!-- CASE_ROW_START -->
+<tr>
+<td class="number">{{SEQ}}</td>
+<td class="preview">{{PREVIEW_HTML}}</td>
+<th scope="row" class="design">{{CASE_NAME}}<small>{{CASE_DATE}} · {{IMAGE_ID}}</small></th>
+<td><span class="badge {{STATUS_CLASS}}">{{STATUS_TEXT}}</span></td>
+<td class="number">{{T4_TEXT}}</td>
+<td class="number">{{MAE_TEXT}}</td>
+<td><span class="numeric {{NUMERIC_CLASS}}">{{NUMERIC_TEXT}}</span></td>
+<td class="links">{{CASE_LINKS_HTML}}</td>
+</tr>
+<!-- CASE_ROW_END -->
+</tbody>
+</table>
+</div>
+<footer>数据来源：{{SOURCE_TEXT}}。仅汇总既有归档，不修改输入 JSON、渲染页、截图、指标或历史状态。<br>本页为静态快照，使用相对路径链接，可直接通过 file:/// 打开；案例更新后本页不会自动同步。</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,1440 @@
+{
+  "info": [
+    {
+      "id": "5EB12D8C-BF11-4F67-B648-479F754CAD16",
+      "parentID": "3C3BCE87-AAF2-4E57-888D-5703A2B97F6B",
+      "name": "Rectangle 346241038",
+      "type": "shape",
+      "ddsImage": {
+        "isNew": false,
+        "size": {
+          "height": 771,
+          "width": 216
+        },
+        "imageUrl": "https://lanhu-oss-proxy.lanhuapp.com/SketchPng5c1ca0e063bf3b8fac9d49d5983f1ba8130db1163eb16ad71fc912c0943c46c4",
+        "point": {
+          "x": -690,
+          "y": -422
+        }
+      },
+      "layerOriginFrame": {
+        "height": 1092,
+        "x": 271,
+        "y": 91,
+        "width": 216
+      },
+      "ddsOriginFrame": {
+        "height": 771,
+        "x": 271,
+        "y": 91,
+        "width": 216
+      },
+      "points": [
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": 0
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": 0
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1,
+            "y": 0
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 1,
+            "y": 1
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 1,
+            "y": 1
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 1,
+            "y": 1
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0,
+            "y": 1
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0,
+            "y": 1
+          },
+          "cornerRadius": 0,
+          "point": {
+            "x": 0,
+            "y": 1
+          }
+        },
+        {
+          "hasCurveTo": false,
+          "curveTo": {
+            "x": 0,
+            "y": 0
+          },
+          "curveMode": 1,
+          "hasCurveFrom": false,
+          "curveFrom": {
+            "x": 0,
+            "y": 0
+          },
+          "cornerRadius": 45,
+          "point": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ],
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "fills": [
+        {
+          "patternTileScale": 1,
+          "noiseIntensity": 0,
+          "type": "color",
+          "blendMode": 0,
+          "noiseIndex": 0,
+          "opacity": 0.600000023841858,
+          "color": {
+            "a": 1,
+            "b": 255,
+            "value": "rgba(255,255,255,1)",
+            "g": 255,
+            "r": 255
+          },
+          "patternFillType": 1,
+          "isEnabled": true,
+          "fillType": 0
+        }
+      ],
+      "shadow": [
+        {
+          "blurRadius": 0,
+          "offsetX": -1,
+          "offsetY": 0,
+          "type": "内阴影",
+          "blendMode": 0,
+          "opacity": 1,
+          "color": {
+            "a": 1,
+            "b": 245,
+            "value": "rgba(245,245,245,1)",
+            "g": 245,
+            "r": 245
+          },
+          "isEnabled": true,
+          "spread": 0
+        }
+      ],
+      "booleanOperation": -1,
+      "isClosed": true,
+      "layers": [],
+      "isVisible": true
+    }
+  ],
+  "schema": {
+    "style": {
+      "zIndex": 95,
+      "position": "static",
+      "left": 271,
+      "top": 91,
+      "width": 216,
+      "height": 771,
+      "background": "url(https://lanhu-oss-proxy.lanhuapp.com/SketchPng5c1ca0e063bf3b8fac9d49d5983f1ba8130db1163eb16ad71fc912c0943c46c4) 100% no-repeat",
+      "backgroundSize": "100% 100%",
+      "marginLeft": 0
+    },
+    "rowDims": {
+      "left": 271,
+      "top": 91,
+      "width": 216,
+      "height": 771
+    },
+    "eleName": "col_Rectangle346241038_62089",
+    "id": "col_Rectangle346241038_62089",
+    "layerId": "5EB12D8C-BF11-4F67-B648-479F754CAD16",
+    "type": "lanhublock",
+    "data": {
+      "value": ""
+    },
+    "uiType": "",
+    "uiTypeProb": {},
+    "alignJustify": {},
+    "componentName": "lanhublock",
+    "children": [
+      {
+        "style": {
+          "zIndex": "auto",
+          "position": "static",
+          "left": 281,
+          "top": 115,
+          "width": 198,
+          "height": 16,
+          "marginLeft": 10,
+          "marginTop": 24
+        },
+        "rowDims": {
+          "left": 281,
+          "top": 115,
+          "width": 198,
+          "height": 16
+        },
+        "eleName": "row___58975",
+        "id": "row___58975",
+        "layerId": "row_281_115_198_16_166235",
+        "type": "lanhublock",
+        "data": {
+          "value": ""
+        },
+        "uiType": "",
+        "uiTypeProb": {},
+        "loopType": false,
+        "alignJustify": {},
+        "componentName": "lanhublock",
+        "children": [
+          {
+            "style": {
+              "zIndex": 134,
+              "position": "static",
+              "left": 281,
+              "top": 116,
+              "width": 13,
+              "height": 13,
+              "marginTop": 1,
+              "marginLeft": 0
+            },
+            "rowDims": {
+              "left": 281,
+              "top": 116,
+              "width": 13,
+              "height": 13
+            },
+            "eleName": "Image_Frame1456763679_38631",
+            "id": "Image_Frame1456763679_38631",
+            "layerId": "6537C4A7-F5BC-4DCC-AE9C-09637685013B",
+            "type": "lanhuimage",
+            "data": {
+              "value": "https://lanhu-oss-proxy.lanhuapp.com/SketchPng059851d21ed45a38873e1b170ee7162380ca46f4c26b271d77bd5314641735c1"
+            },
+            "uiType": "",
+            "uiTypeProb": {},
+            "componentName": "lanhuimage",
+            "children": [],
+            "props": {
+              "className": "thumbnail_1",
+              "src": "https://lanhu-oss-proxy.lanhuapp.com/SketchPng059851d21ed45a38873e1b170ee7162380ca46f4c26b271d77bd5314641735c1",
+              "style": {
+                "width": 13,
+                "height": 13,
+                "marginTop": 1
+              }
+            }
+          },
+          {
+            "style": {
+              "zIndex": 135,
+              "position": "static",
+              "left": 303,
+              "top": 115,
+              "width": 80,
+              "height": 16,
+              "overflowWrap": "break-word",
+              "color": "rgba(39,122,255,1)",
+              "fontSize": 16,
+              "fontFamily": "PingFangSC-Medium",
+              "fontWeight": "500",
+              "textAlign": "left",
+              "whiteSpace": "nowrap",
+              "lineHeight": 16,
+              "marginLeft": 9
+            },
+            "rowDims": {
+              "left": 303,
+              "top": 115,
+              "width": 80,
+              "height": 16
+            },
+            "eleName": "Text__33333_66837",
+            "id": "Text__33333_66837",
+            "layerId": "66CE95C5-97EA-4FBB-9C26-359E976801D9",
+            "type": "lanhutext",
+            "data": {
+              "value": "组织结构树"
+            },
+            "uiType": "",
+            "uiTypeProb": {},
+            "componentName": "lanhutext",
+            "children": [],
+            "props": {
+              "className": "text_1",
+              "text": "组织结构树",
+              "lines": 1,
+              "style": {
+                "width": 80,
+                "height": 16,
+                "overflowWrap": "break-word",
+                "color": "rgba(39,122,255,1)",
+                "fontSize": 16,
+                "fontFamily": "PingFangSC-Medium",
+                "fontWeight": "500",
+                "textAlign": "left",
+                "whiteSpace": "nowrap",
+                "lineHeight": 16,
+                "marginLeft": 9
+              }
+            }
+          },
+          {
+            "style": {
+              "zIndex": 136,
+              "position": "static",
+              "left": 463,
+              "top": 115,
+              "width": 16,
+              "height": 16,
+              "marginLeft": 80,
+              "marginRight": 0
+            },
+            "rowDims": {
+              "left": 463,
+              "top": 115,
+              "width": 16,
+              "height": 16
+            },
+            "eleName": "Image__12px88888888_76962",
+            "id": "Image__12px88888888_76962",
+            "layerId": "AF81AD65-C489-4C47-B9B7-7FF272778FDA",
+            "type": "lanhuimage",
+            "data": {
+              "value": "https://lanhu-oss-proxy.lanhuapp.com/SketchPng09c2287c1da82132a8c47f28c880a960b2f4a4740bd687560bec3cafedfdb45f"
+            },
+            "uiType": "",
+            "uiTypeProb": {},
+            "componentName": "lanhuimage",
+            "children": [],
+            "props": {
+              "className": "thumbnail_2",
+              "src": "https://lanhu-oss-proxy.lanhuapp.com/SketchPng09c2287c1da82132a8c47f28c880a960b2f4a4740bd687560bec3cafedfdb45f",
+              "style": {
+                "width": 16,
+                "height": 16,
+                "marginLeft": 80
+              }
+            }
+          }
+        ],
+        "props": {
+          "className": "group_3",
+          "style": {
+            "width": 198,
+            "height": 16,
+            "flexDirection": "row",
+            "display": "flex",
+            "margin": "24px 0 0 10px"
+          }
+        }
+      },
+      {
+        "style": {
+          "backgroundColor": "rgba(245,245,245,1.000000)",
+          "borderRadius": "2px 2px 2px 2px",
+          "zIndex": 128,
+          "position": "static",
+          "left": 279,
+          "top": 143,
+          "width": 200,
+          "height": 32,
+          "marginLeft": 8,
+          "marginTop": 12
+        },
+        "rowDims": {
+          "left": 279,
+          "top": 143,
+          "width": 200,
+          "height": 32
+        },
+        "eleName": "row_Frame30128Background8_96566",
+        "id": "row_Frame30128Background8_96566",
+        "layerId": "5A87BD89-3A3B-4574-B9B2-B91FB1E29C34",
+        "type": "lanhublock",
+        "data": {
+          "value": ""
+        },
+        "uiType": "",
+        "uiTypeProb": {},
+        "alignJustify": {},
+        "componentName": "lanhublock",
+        "children": [
+          {
+            "style": {
+              "backgroundColor": "rgba(242,243,245,1.000000)",
+              "borderRadius": "2px 2px 2px 2px",
+              "zIndex": 130,
+              "position": "static",
+              "left": 299,
+              "top": 148,
+              "width": 136,
+              "height": 22,
+              "marginTop": 5,
+              "marginLeft": 20,
+              "display": "flex",
+              "flexDirection": "column"
+            },
+            "rowDims": {
+              "left": 299,
+              "top": 148,
+              "width": 136,
+              "height": 22
+            },
+            "eleName": "Block_Rectangle1016_69641",
+            "id": "Block_Rectangle1016_69641",
+            "layerId": "AB514673-531F-44FD-BF8D-D74769A88F27",
+            "type": "lanhublock",
+            "data": {
+              "value": ""
+            },
+            "uiType": "",
+            "uiTypeProb": {},
+            "alignJustify": {},
+            "componentName": "lanhublock",
+            "children": [
+              {
+                "style": {
+                  "zIndex": 131,
+                  "position": "static",
+                  "left": 299,
+                  "top": 148,
+                  "width": 84,
+                  "height": 22,
+                  "overflowWrap": "break-word",
+                  "color": "rgba(156,156,156,1.000000)",
+                  "fontSize": 14,
+                  "fontFamily": "PingFangSC-Regular",
+                  "fontWeight": "normal",
+                  "textAlign": "left",
+                  "whiteSpace": "nowrap",
+                  "lineHeight": 22,
+                  "marginTop": 0,
+                  "marginLeft": 0
+                },
+                "rowDims": {
+                  "left": 299,
+                  "top": 148,
+                  "width": 84,
+                  "height": 22
+                },
+                "eleName": "Text__333_5905",
+                "id": "Text__333_5905",
+                "layerId": "B294ABC3-DB2B-45C8-B661-A377DBA7622E",
+                "type": "lanhutext",
+                "data": {
+                  "value": "输入组织名称"
+                },
+                "uiType": "",
+                "uiTypeProb": {},
+                "componentName": "lanhutext",
+                "children": [],
+                "props": {
+                  "className": "text_2",
+                  "text": "输入组织名称",
+                  "lines": 1,
+                  "style": {
+                    "width": 84,
+                    "height": 22,
+                    "overflowWrap": "break-word",
+                    "color": "rgba(156,156,156,1.000000)",
+                    "fontSize": 14,
+                    "fontFamily": "PingFangSC-Regular",
+                    "fontWeight": "normal",
+                    "textAlign": "left",
+                    "whiteSpace": "nowrap",
+                    "lineHeight": 22
+                  }
+                }
+              }
+            ],
+            "props": {
+              "className": "text-wrapper_1",
+              "style": {
+                "backgroundColor": "rgba(242,243,245,1.000000)",
+                "borderRadius": "2px",
+                "height": 22,
+                "display": "flex",
+                "flexDirection": "column",
+                "width": 136,
+                "margin": "5px 0 0 20px"
+              }
+            }
+          },
+          {
+            "style": {
+              "zIndex": 132,
+              "position": "static",
+              "left": 445,
+              "top": 143,
+              "width": 22,
+              "height": 32,
+              "marginLeft": 10,
+              "marginRight": 12
+            },
+            "rowDims": {
+              "left": 445,
+              "top": 143,
+              "width": 22,
+              "height": 32
+            },
+            "eleName": "Image_Frame301177_91650",
+            "id": "Image_Frame301177_91650",
+            "layerId": "29781D06-8167-4C44-BA04-573F330F33DA",
+            "type": "lanhuimage",
+            "data": {
+              "value": "https://lanhu-oss-proxy.lanhuapp.com/SketchPng0bdd7ecd8d2593f7506bfdbd9d085637cf169ab2443cf3e592c06c25d02d8258"
+            },
+            "uiType": "",
+            "uiTypeProb": {},
+            "componentName": "lanhuimage",
+            "children": [],
+            "props": {
+              "className": "label_1",
+              "src": "https://lanhu-oss-proxy.lanhuapp.com/SketchPng0bdd7ecd8d2593f7506bfdbd9d085637cf169ab2443cf3e592c06c25d02d8258",
+              "style": {
+                "width": 22,
+                "height": 32,
+                "margin": "0 12px 0 10px"
+              }
+            }
+          }
+        ],
+        "props": {
+          "className": "group_4",
+          "style": {
+            "backgroundColor": "rgba(245,245,245,1.000000)",
+            "borderRadius": "2px",
+            "width": 200,
+            "height": 32,
+            "flexDirection": "row",
+            "display": "flex",
+            "margin": "12px 0 0 8px"
+          }
+        }
+      },
+      {
+        "style": {
+          "zIndex": 124,
+          "position": "static",
+          "left": 272,
+          "top": 187,
+          "width": 216,
+          "height": 1,
+          "marginLeft": 1,
+          "marginTop": 12
+        },
+        "rowDims": {
+          "left": 272,
+          "top": 187,
+          "width": 216,
+          "height": 1
+        },
+        "eleName": "Image_Vector660_54914",
+        "id": "Image_Vector660_54914",
+        "layerId": "1617BE94-FF34-4551-92EE-E990615D5366",
+        "type": "lanhuimage",
+        "data": {
+          "value": "https://lanhu-oss-proxy.lanhuapp.com/SketchPngc3d43deca8968519a3d7111f11cded40a43d06784720cb141be8c0658768f96f"
+        },
+        "uiType": "",
+        "uiTypeProb": {},
+        "componentName": "lanhuimage",
+        "children": [],
+        "props": {
+          "className": "image_1",
+          "src": "https://lanhu-oss-proxy.lanhuapp.com/SketchPngc3d43deca8968519a3d7111f11cded40a43d06784720cb141be8c0658768f96f",
+          "style": {
+            "width": 216,
+            "height": 1,
+            "margin": "12px 0 0 1px"
+          }
+        }
+      },
+      {
+        "style": {
+          "zIndex": "auto",
+          "position": "static",
+          "left": 279,
+          "top": 203,
+          "width": 205,
+          "height": 76,
+          "marginLeft": 8,
+          "marginTop": 15
+        },
+        "rowDims": {
+          "left": 279,
+          "top": 203,
+          "width": 205,
+          "height": 76
+        },
+        "eleName": "row___70683",
+        "id": "row___70683",
+        "layerId": "row_279_203_205_76_332155",
+        "type": "lanhublock",
+        "data": {
+          "value": ""
+        },
+        "uiType": "",
+        "uiTypeProb": {},
+        "loopType": false,
+        "alignJustify": {
+          "justifyContent": "space-between"
+        },
+        "componentName": "lanhublock",
+        "children": [
+          {
+            "style": {
+              "zIndex": "auto",
+              "position": "static",
+              "left": 279,
+              "top": 203,
+              "width": 200,
+              "height": 76,
+              "marginTop": 0,
+              "marginLeft": 0
+            },
+            "rowDims": {
+              "left": 279,
+              "top": 203,
+              "width": 200,
+              "height": 76
+            },
+            "eleName": "col___20993",
+            "id": "col___20993",
+            "layerId": "col_279_203_200_76_846575",
+            "type": "lanhublock",
+            "data": {
+              "value": ""
+            },
+            "uiType": "",
+            "uiTypeProb": {},
+            "loopType": false,
+            "alignJustify": {
+              "justifyContent": "space-between"
+            },
+            "componentName": "lanhublock",
+            "children": [
+              {
+                "style": {
+                  "borderRadius": "4px 4px 4px 4px",
+                  "zIndex": 99,
+                  "position": "static",
+                  "left": 279,
+                  "top": 203,
+                  "width": 200,
+                  "height": 38,
+                  "marginTop": 0,
+                  "marginLeft": 0
+                },
+                "rowDims": {
+                  "left": 279,
+                  "top": 203,
+                  "width": 200,
+                  "height": 38
+                },
+                "eleName": "row_Frame4273187416Background6_22020",
+                "id": "row_Frame4273187416Background6_22020",
+                "layerId": "FF78F47E-FA32-439C-AD6D-E7793F83A006",
+                "type": "lanhublock",
+                "data": {
+                  "value": ""
+                },
+                "uiType": "",
+                "uiTypeProb": {},
+                "alignJustify": {},
+                "componentName": "lanhublock",
+                "children": [
+                  {
+                    "style": {
+                      "zIndex": 102,
+                      "position": "static",
+                      "left": 284,
+                      "top": 221,
+                      "width": 6,
+                      "height": 5,
+                      "marginTop": 18,
+                      "marginLeft": 5
+                    },
+                    "rowDims": {
+                      "left": 284,
+                      "top": 221,
+                      "width": 6,
+                      "height": 5
+                    },
+                    "eleName": "Image__44444_62442",
+                    "id": "Image__44444_62442",
+                    "layerId": "5881F88F-CEDA-4E0D-A192-421798F6B1EE",
+                    "type": "lanhuimage",
+                    "data": {
+                      "value": "https://lanhu-oss-proxy.lanhuapp.com/SketchPng41599fdd5ea25c4d833d2402a8127e7018a9fb86859f0aff40d0b91982772cd9"
+                    },
+                    "uiType": "",
+                    "uiTypeProb": {},
+                    "componentName": "lanhuimage",
+                    "children": [],
+                    "props": {
+                      "className": "thumbnail_3",
+                      "src": "https://lanhu-oss-proxy.lanhuapp.com/SketchPng41599fdd5ea25c4d833d2402a8127e7018a9fb86859f0aff40d0b91982772cd9",
+                      "style": {
+                        "width": 6,
+                        "height": 5,
+                        "margin": "18px 0 0 5px"
+                      }
+                    }
+                  },
+                  {
+                    "style": {
+                      "zIndex": 103,
+                      "position": "static",
+                      "left": 299,
+                      "top": 211,
+                      "width": 112,
+                      "height": 22,
+                      "overflowWrap": "break-word",
+                      "color": "rgba(25,25,25,1)",
+                      "fontSize": 14,
+                      "fontFamily": "PingFangSC-Medium",
+                      "fontWeight": "500",
+                      "textAlign": "left",
+                      "whiteSpace": "nowrap",
+                      "lineHeight": 22,
+                      "marginTop": 8,
+                      "marginLeft": 9,
+                      "marginRight": 68
+                    },
+                    "rowDims": {
+                      "left": 299,
+                      "top": 211,
+                      "width": 112,
+                      "height": 22
+                    },
+                    "eleName": "Text__33333333_69666",
+                    "id": "Text__33333333_69666",
+                    "layerId": "D54CF6DD-88A2-46BD-A9BE-C5C620BCD84D",
+                    "type": "lanhutext",
+                    "data": {
+                      "value": "中共鹰潭市委员会"
+                    },
+                    "uiType": "",
+                    "uiTypeProb": {},
+                    "componentName": "lanhutext",
+                    "children": [],
+                    "props": {
+                      "className": "text_3",
+                      "text": "中共鹰潭市委员会",
+                      "lines": 1,
+                      "style": {
+                        "width": 112,
+                        "height": 22,
+                        "overflowWrap": "break-word",
+                        "color": "rgba(25,25,25,1)",
+                        "fontSize": 14,
+                        "fontFamily": "PingFangSC-Medium",
+                        "fontWeight": "500",
+                        "textAlign": "left",
+                        "whiteSpace": "nowrap",
+                        "lineHeight": 22,
+                        "margin": "8px 68px 0 9px"
+                      }
+                    }
+                  }
+                ],
+                "props": {
+                  "className": "box_2",
+                  "style": {
+                    "borderRadius": "4px",
+                    "width": 200,
+                    "height": 38,
+                    "flexDirection": "row",
+                    "display": "flex"
+                  }
+                }
+              },
+              {
+                "style": {
+                  "borderRadius": "4px 4px 4px 4px",
+                  "zIndex": 105,
+                  "position": "static",
+                  "left": 279,
+                  "top": 241,
+                  "width": 200,
+                  "height": 38,
+                  "marginTop": 0,
+                  "marginBottom": 0,
+                  "marginLeft": 0
+                },
+                "rowDims": {
+                  "left": 279,
+                  "top": 241,
+                  "width": 200,
+                  "height": 38
+                },
+                "eleName": "row__77_69320",
+                "id": "row__77_69320",
+                "layerId": "F0C1000F-3EC0-4005-9746-3CD6DE55BFFB",
+                "type": "lanhublock",
+                "data": {
+                  "value": ""
+                },
+                "uiType": "",
+                "uiTypeProb": {},
+                "alignJustify": {},
+                "componentName": "lanhublock",
+                "children": [
+                  {
+                    "style": {
+                      "zIndex": 109,
+                      "position": "static",
+                      "left": 292,
+                      "top": 258,
+                      "width": 6,
+                      "height": 5,
+                      "marginTop": 17,
+                      "marginLeft": 13
+                    },
+                    "rowDims": {
+                      "left": 292,
+                      "top": 258,
+                      "width": 6,
+                      "height": 5
+                    },
+                    "eleName": "Image__666_48173",
+                    "id": "Image__666_48173",
+                    "layerId": "EA2FCCD2-3812-4AEE-8814-DC02B8F7FBAC",
+                    "type": "lanhuimage",
+                    "data": {
+                      "value": "https://lanhu-oss-proxy.lanhuapp.com/SketchPngc109dbffb2dfbcd0ce644af5aa10ec4c24676a5def92ffbbb0819789a3c71c94"
+                    },
+                    "uiType": "",
+                    "uiTypeProb": {},
+                    "componentName": "lanhuimage",
+                    "children": [],
+                    "props": {
+                      "className": "thumbnail_4",
+                      "src": "https://lanhu-oss-proxy.lanhuapp.com/SketchPngc109dbffb2dfbcd0ce644af5aa10ec4c24676a5def92ffbbb0819789a3c71c94",
+                      "style": {
+                        "width": 6,
+                        "height": 5,
+                        "margin": "17px 0 0 13px"
+                      }
+                    }
+                  },
+                  {
+                    "style": {
+                      "zIndex": 108,
+                      "position": "static",
+                      "left": 307,
+                      "top": 249,
+                      "width": 196,
+                      "height": 22,
+                      "overflowWrap": "break-word",
+                      "color": "rgba(25,25,25,1)",
+                      "fontSize": 14,
+                      "fontFamily": "PingFangSC-Regular",
+                      "fontWeight": "normal",
+                      "textAlign": "left",
+                      "whiteSpace": "nowrap",
+                      "lineHeight": 22,
+                      "marginTop": 8,
+                      "marginLeft": 9,
+                      "marginRight": -24
+                    },
+                    "rowDims": {
+                      "left": 307,
+                      "top": 249,
+                      "width": 196,
+                      "height": 22
+                    },
+                    "eleName": "Text__77777777777777_49747",
+                    "id": "Text__77777777777777_49747",
+                    "layerId": "74127754-F9A4-424B-BB32-E8315F04FD0C",
+                    "type": "lanhutext",
+                    "data": {
+                      "value": "中共鹰潭市信江新区工作委员会"
+                    },
+                    "uiType": "",
+                    "uiTypeProb": {},
+                    "componentName": "lanhutext",
+                    "children": [],
+                    "props": {
+                      "className": "text_4",
+                      "text": "中共鹰潭市信江新区工作委员会",
+                      "lines": 1,
+                      "style": {
+                        "width": 196,
+                        "height": 22,
+                        "overflowWrap": "break-word",
+                        "color": "rgba(25,25,25,1)",
+                        "fontSize": 14,
+                        "fontFamily": "PingFangSC-Regular",
+                        "fontWeight": "normal",
+                        "textAlign": "left",
+                        "whiteSpace": "nowrap",
+                        "lineHeight": 22,
+                        "margin": "8px -24px 0 9px"
+                      }
+                    }
+                  }
+                ],
+                "props": {
+                  "className": "box_3",
+                  "style": {
+                    "borderRadius": "4px",
+                    "width": 200,
+                    "height": 38,
+                    "flexDirection": "row",
+                    "display": "flex"
+                  }
+                }
+              }
+            ],
+            "props": {
+              "className": "group_6",
+              "style": {
+                "width": 200,
+                "height": 76,
+                "display": "flex",
+                "flexDirection": "column",
+                "justifyContent": "space-between"
+              }
+            }
+          },
+          {
+            "style": {
+              "backgroundColor": "rgba(212,212,212,1.000000)",
+              "borderRadius": "3px 3px 3px 3px",
+              "zIndex": 137,
+              "position": "static",
+              "left": 480,
+              "top": 203,
+              "width": 4,
+              "height": 40,
+              "marginTop": 0,
+              "marginRight": 0
+            },
+            "rowDims": {
+              "left": 480,
+              "top": 203,
+              "width": 4,
+              "height": 40
+            },
+            "eleName": "Block__77_25865",
+            "id": "Block__77_25865",
+            "layerId": "1496F5AA-12C9-4638-9F84-2716CC3553CC",
+            "type": "lanhublock",
+            "data": {
+              "value": ""
+            },
+            "uiType": "",
+            "uiTypeProb": {},
+            "componentName": "lanhublock",
+            "children": [],
+            "props": {
+              "className": "group_7",
+              "style": {
+                "backgroundColor": "rgba(212,212,212,1.000000)",
+                "borderRadius": "3px",
+                "width": 4,
+                "height": 40,
+                "display": "flex",
+                "flexDirection": "column"
+              }
+            }
+          }
+        ],
+        "props": {
+          "className": "group_5",
+          "style": {
+            "width": 205,
+            "height": 76,
+            "flexDirection": "row",
+            "display": "flex",
+            "justifyContent": "space-between",
+            "margin": "15px 0 0 8px"
+          }
+        }
+      },
+      {
+        "style": {
+          "backgroundColor": "rgba(245,245,245,1.000000)",
+          "borderRadius": "4px 4px 4px 4px",
+          "zIndex": 111,
+          "position": "static",
+          "left": 279,
+          "top": 279,
+          "width": 200,
+          "height": 38,
+          "marginLeft": 8,
+          "marginTop": 0
+        },
+        "rowDims": {
+          "left": 279,
+          "top": 279,
+          "width": 200,
+          "height": 38
+        },
+        "eleName": "row_Frame4273187429Background9_34543",
+        "id": "row_Frame4273187429Background9_34543",
+        "layerId": "A3ECDEAE-6B99-42BD-988B-4BFFC208892C",
+        "type": "lanhublock",
+        "data": {
+          "value": ""
+        },
+        "uiType": "",
+        "uiTypeProb": {},
+        "alignJustify": {},
+        "componentName": "lanhublock",
+        "children": [
+          {
+            "style": {
+              "zIndex": 123,
+              "position": "static",
+              "left": 300,
+              "top": 296,
+              "width": 6,
+              "height": 5,
+              "marginTop": 17,
+              "marginLeft": 21
+            },
+            "rowDims": {
+              "left": 300,
+              "top": 296,
+              "width": 6,
+              "height": 5
+            },
+            "eleName": "Image__000002_29427",
+            "id": "Image__000002_29427",
+            "layerId": "FE08477E-5EFE-483E-BE4D-BE97C7099E37",
+            "type": "lanhuimage",
+            "data": {
+              "value": "https://lanhu-oss-proxy.lanhuapp.com/SketchPngc109dbffb2dfbcd0ce644af5aa10ec4c24676a5def92ffbbb0819789a3c71c94"
+            },
+            "uiType": "",
+            "uiTypeProb": {},
+            "componentName": "lanhuimage",
+            "children": [],
+            "props": {
+              "className": "thumbnail_5",
+              "src": "https://lanhu-oss-proxy.lanhuapp.com/SketchPngc109dbffb2dfbcd0ce644af5aa10ec4c24676a5def92ffbbb0819789a3c71c94",
+              "style": {
+                "width": 6,
+                "height": 5,
+                "margin": "17px 0 0 21px"
+              }
+            }
+          },
+          {
+            "style": {
+              "zIndex": 113,
+              "position": "static",
+              "left": 315,
+              "top": 287,
+              "width": 196,
+              "height": 22,
+              "overflowWrap": "break-word",
+              "color": "rgba(105,105,105,1)",
+              "fontSize": 14,
+              "fontFamily": "PingFangSC-Regular",
+              "fontWeight": "normal",
+              "textAlign": "left",
+              "whiteSpace": "nowrap",
+              "lineHeight": 22,
+              "marginTop": 8,
+              "marginLeft": 9,
+              "marginRight": -32
+            },
+            "rowDims": {
+              "left": 315,
+              "top": 287,
+              "width": 196,
+              "height": 22
+            },
+            "eleName": "Text__44444444444444_11378",
+            "id": "Text__44444444444444_11378",
+            "layerId": "8BD15FFF-8905-495A-99DA-E84AD372A196",
+            "type": "lanhutext",
+            "data": {
+              "value": "中共鹰潭市新江新区机关委员会"
+            },
+            "uiType": "",
+            "uiTypeProb": {},
+            "componentName": "lanhutext",
+            "children": [],
+            "props": {
+              "className": "text_5",
+              "text": "中共鹰潭市新江新区机关委员会",
+              "lines": 1,
+              "style": {
+                "width": 196,
+                "height": 22,
+                "overflowWrap": "break-word",
+                "color": "rgba(105,105,105,1)",
+                "fontSize": 14,
+                "fontFamily": "PingFangSC-Regular",
+                "fontWeight": "normal",
+                "textAlign": "left",
+                "whiteSpace": "nowrap",
+                "lineHeight": 22,
+                "margin": "8px -32px 0 9px"
+              }
+            }
+          }
+        ],
+        "props": {
+          "className": "group_8",
+          "style": {
+            "backgroundColor": "rgba(245,245,245,1.000000)",
+            "borderRadius": "4px",
+            "width": 200,
+            "height": 38,
+            "marginLeft": 8,
+            "flexDirection": "row",
+            "display": "flex"
+          }
+        }
+      },
+      {
+        "style": {
+          "borderRadius": "4px 4px 4px 4px",
+          "zIndex": 115,
+          "position": "static",
+          "left": 279,
+          "top": 317,
+          "width": 200,
+          "height": 38,
+          "marginLeft": 8,
+          "marginTop": 0,
+          "display": "flex",
+          "flexDirection": "column"
+        },
+        "rowDims": {
+          "left": 279,
+          "top": 317,
+          "width": 200,
+          "height": 38
+        },
+        "eleName": "Block_Frame4273187420Background0002_70676",
+        "id": "Block_Frame4273187420Background0002_70676",
+        "layerId": "173C9ACB-81BE-4531-8DD0-60D419632EDD",
+        "type": "lanhublock",
+        "data": {
+          "value": ""
+        },
+        "uiType": "",
+        "uiTypeProb": {},
+        "alignJustify": {},
+        "componentName": "lanhublock",
+        "children": [
+          {
+            "style": {
+              "zIndex": 116,
+              "position": "static",
+              "left": 315,
+              "top": 325,
+              "width": 164,
+              "height": 22,
+              "overflowWrap": "break-word",
+              "color": "rgba(105,105,105,1)",
+              "fontSize": 14,
+              "fontFamily": "PingFangSC-Regular",
+              "fontWeight": "normal",
+              "textAlign": "left",
+              "whiteSpace": "nowrap",
+              "lineHeight": 22,
+              "marginTop": 8,
+              "marginLeft": 36
+            },
+            "rowDims": {
+              "left": 315,
+              "top": 325,
+              "width": 164,
+              "height": 22
+            },
+            "eleName": "Text__8888888888888888888_80250",
+            "id": "Text__8888888888888888888_80250",
+            "layerId": "2817A747-3384-4371-93DE-2417D3C7880B",
+            "type": "lanhutext",
+            "data": {
+              "value": "中共鹰潭市信江新区党政办公室支部委员会"
+            },
+            "uiType": "",
+            "uiTypeProb": {},
+            "componentName": "lanhutext",
+            "children": [],
+            "props": {
+              "className": "text_6",
+              "text": "中共鹰潭市信江新区党政办公室支部委员会",
+              "lines": 1,
+              "style": {
+                "width": 164,
+                "height": 22,
+                "overflowWrap": "break-word",
+                "color": "rgba(105,105,105,1)",
+                "fontSize": 14,
+                "fontFamily": "PingFangSC-Regular",
+                "fontWeight": "normal",
+                "textAlign": "left",
+                "whiteSpace": "nowrap",
+                "lineHeight": 22,
+                "margin": "8px 0 0 36px"
+              }
+            }
+          }
+        ],
+        "props": {
+          "className": "text-wrapper_2",
+          "style": {
+            "borderRadius": "4px",
+            "height": 38,
+            "marginLeft": 8,
+            "display": "flex",
+            "flexDirection": "column",
+            "width": 200
+          }
+        }
+      },
+      {
+        "style": {
+          "borderRadius": "4px 4px 4px 4px",
+          "zIndex": 118,
+          "position": "static",
+          "left": 279,
+          "top": 355,
+          "width": 200,
+          "height": 38,
+          "marginLeft": 8,
+          "marginTop": 0,
+          "display": "flex",
+          "flexDirection": "column"
+        },
+        "rowDims": {
+          "left": 279,
+          "top": 355,
+          "width": 200,
+          "height": 38
+        },
+        "eleName": "Block_Frame4273187422Background2222_37073",
+        "id": "Block_Frame4273187422Background2222_37073",
+        "layerId": "9467570B-0172-4196-A571-6E4AEBB5D73F",
+        "type": "lanhublock",
+        "data": {
+          "value": ""
+        },
+        "uiType": "",
+        "uiTypeProb": {},
+        "alignJustify": {},
+        "componentName": "lanhublock",
+        "children": [
+          {
+            "style": {
+              "zIndex": 119,
+              "position": "static",
+              "left": 315,
+              "top": 363,
+              "width": 164,
+              "height": 22,
+              "overflowWrap": "break-word",
+              "color": "rgba(39,122,255,1)",
+              "fontSize": 14,
+              "fontFamily": "PingFangSC-Medium",
+              "fontWeight": "500",
+              "textAlign": "left",
+              "whiteSpace": "nowrap",
+              "lineHeight": 22,
+              "marginTop": 8,
+              "marginLeft": 36
+            },
+            "rowDims": {
+              "left": 315,
+              "top": 363,
+              "width": 164,
+              "height": 22
+            },
+            "eleName": "Text__66666666666666666_36964",
+            "id": "Text__66666666666666666_36964",
+            "layerId": "F39A8D87-6737-47BC-88F9-B32642EA55A8",
+            "type": "lanhutext",
+            "data": {
+              "value": "中共鹰潭市信江新区党群工作部委员会"
+            },
+            "uiType": "",
+            "uiTypeProb": {},
+            "componentName": "lanhutext",
+            "children": [],
+            "props": {
+              "className": "text_7",
+              "text": "中共鹰潭市信江新区党群工作部委员会",
+              "lines": 1,
+              "style": {
+                "width": 164,
+                "height": 22,
+                "overflowWrap": "break-word",
+                "color": "rgba(39,122,255,1)",
+                "fontSize": 14,
+                "fontFamily": "PingFangSC-Medium",
+                "fontWeight": "500",
+                "textAlign": "left",
+                "whiteSpace": "nowrap",
+                "lineHeight": 22,
+                "margin": "8px 0 0 36px"
+              }
+            }
+          }
+        ],
+        "props": {
+          "className": "text-wrapper_3",
+          "style": {
+            "borderRadius": "4px",
+            "height": 38,
+            "marginLeft": 8,
+            "display": "flex",
+            "flexDirection": "column",
+            "width": 200
+          }
+        }
+      },
+      {
+        "style": {
+          "borderRadius": "4px 4px 4px 4px",
+          "zIndex": 121,
+          "position": "static",
+          "left": 279,
+          "top": 393,
+          "width": 200,
+          "height": 38,
+          "marginLeft": 8,
+          "marginTop": 0,
+          "marginBottom": 431,
+          "display": "flex",
+          "flexDirection": "column"
+        },
+        "rowDims": {
+          "left": 279,
+          "top": 393,
+          "width": 200,
+          "height": 38
+        },
+        "eleName": "Block_Frame4273187420Background0002_81781",
+        "id": "Block_Frame4273187420Background0002_81781",
+        "layerId": "0CBB705A-A32A-41CB-BA7A-8C0F9BA8306F",
+        "type": "lanhublock",
+        "data": {
+          "value": ""
+        },
+        "uiType": "",
+        "uiTypeProb": {},
+        "alignJustify": {},
+        "componentName": "lanhublock",
+        "children": [
+          {
+            "style": {
+              "zIndex": 122,
+              "position": "static",
+              "left": 315,
+              "top": 401,
+              "width": 164,
+              "height": 22,
+              "overflowWrap": "break-word",
+              "color": "rgba(105,105,105,1)",
+              "fontSize": 14,
+              "fontFamily": "PingFangSC-Regular",
+              "fontWeight": "normal",
+              "textAlign": "left",
+              "whiteSpace": "nowrap",
+              "lineHeight": 22,
+              "marginTop": 8,
+              "marginLeft": 36
+            },
+            "rowDims": {
+              "left": 315,
+              "top": 401,
+              "width": 164,
+              "height": 22
+            },
+            "eleName": "Text__2222222222222222222_34105",
+            "id": "Text__2222222222222222222_34105",
+            "layerId": "2CD8959F-50D2-49AC-B5F6-1BAD1223B9C5",
+            "type": "lanhutext",
+            "data": {
+              "value": "中共鹰潭市信江新区社会事业局支部委员会"
+            },
+            "uiType": "",
+            "uiTypeProb": {},
+            "componentName": "lanhutext",
+            "children": [],
+            "props": {
+              "className": "text_8",
+              "text": "中共鹰潭市信江新区社会事业局支部委员会",
+              "lines": 1,
+              "style": {
+                "width": 164,
+                "height": 22,
+                "overflowWrap": "break-word",
+                "color": "rgba(105,105,105,1)",
+                "fontSize": 14,
+                "fontFamily": "PingFangSC-Regular",
+                "fontWeight": "normal",
+                "textAlign": "left",
+                "whiteSpace": "nowrap",
+                "lineHeight": 22,
+                "margin": "8px 0 0 36px"
+              }
+            }
+          }
+        ],
+        "props": {
+          "className": "text-wrapper_4",
+          "style": {
+            "borderRadius": "4px",
+            "height": 38,
+            "display": "flex",
+            "flexDirection": "column",
+            "width": 200,
+            "margin": "0 0 431px 8px"
+          }
+        }
+      }
+    ],
+    "props": {
+      "className": "block_1",
+      "style": {
+        "width": 216,
+        "height": 771,
+        "background": "url(https://lanhu-oss-proxy.lanhuapp.com/SketchPng5c1ca0e063bf3b8fac9d49d5983f1ba8130db1163eb16ad71fc912c0943c46c4) 100% no-repeat",
+        "backgroundSize": "100% 100%",
+        "display": "flex",
+        "flexDirection": "column"
+      }
+    }
+  }
+}

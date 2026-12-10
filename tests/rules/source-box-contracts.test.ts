@@ -1,0 +1,107 @@
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import { resolveSourceBox } from '../../src/core/conversion/rules/layout/match-source-box.mts';
+import { compileSourceBox, type SourceBoxEvidence } from '../../src/core/source/box-evidence.mts';
+import { isRectangle } from '../../src/core/source/rectangle.mts';
+import type { VectorFactIndex } from '../../src/core/source/vector-index.mts';
+
+type BoxIndex = NonNullable<Parameters<typeof resolveSourceBox>[1]>;
+
+const frame = () => ({ x: 10, y: 20, width: 80, height: 40 });
+const shape = (overrides: Record<string, unknown> = {}) => ({
+  type: 'shape',
+  ddsType: 'rectangle',
+  layerOriginFrame: frame(),
+  ...overrides,
+});
+const node = (style: Record<string, unknown>) => ({
+  layerId: 'box',
+  type: 'block',
+  style: { boxSizing: 'border-box', width: 80, height: 40, ...style },
+  bounds: { left: 10, top: 20, width: 80, height: 40 },
+});
+const square = (cornerRadius: number) => ({
+  isClosed: true,
+  points: [
+    { point: { x: 1, y: 0 }, hasCurveFrom: false, hasCurveTo: false, curveMode: 1, cornerRadius },
+    { point: { x: 1, y: 1 }, hasCurveFrom: false, hasCurveTo: false, curveMode: 1, cornerRadius },
+    { point: { x: 0, y: 1 }, hasCurveFrom: false, hasCurveTo: false, curveMode: 1, cornerRadius },
+    { point: { x: 0, y: 0 }, hasCurveFrom: false, hasCurveTo: false, curveMode: 1, cornerRadius },
+  ],
+});
+
+describe('source box evidence view', () => {
+  it('accepts the producer record in the consumer index', () => {
+    expectTypeOf<BoxIndex>().toEqualTypeOf<VectorFactIndex<'box'>>();
+    const proof = compileSourceBox(
+      shape({ borders: [{ type: 'color', position: 'outside', thickness: 2, color: { r: 1, g: 2, b: 3, a: 1 } }] }),
+      isRectangle
+    );
+    expectTypeOf(proof).toEqualTypeOf<SourceBoxEvidence | null>();
+    const index: BoxIndex = { 'box:box': proof };
+    expect(index['box:box']).toBe(proof);
+  });
+
+  it('proves an outside stroke from the producer record without copying it', () => {
+    const layer = shape({
+      borders: [{ type: 'color', position: 'outside', thickness: 2, color: { r: 1, g: 2, b: 3, a: 1 } }],
+    });
+    const proof = compileSourceBox(layer, isRectangle);
+    // The published frame is a copy; the consumer must read values, not identity.
+    expect(proof?.frame).toEqual(frame());
+    expect(proof?.frame).not.toBe(layer.layerOriginFrame);
+    expect(proof?.outside).toEqual({ width: 2, color: [1, 2, 3, 1] });
+    const result = resolveSourceBox(node({ border: '2px solid rgba(1,2,3,1)' }), { 'box:box': proof });
+    expect(result).toEqual({ outline: '2px solid rgba(1,2,3,1)' });
+  });
+
+  it('proves a clipped radius from the producer record', () => {
+    const proof = compileSourceBox(shape({ hasClippingMask: true, radius: 4 }), isRectangle);
+    expect(proof?.clip).toBe(4);
+    expect(proof?.outside).toBeNull();
+    expect(resolveSourceBox(node({ borderRadius: '4px' }), { 'box:box': proof })).toEqual({ clip: true });
+    // A different declared radius keeps the original style.
+    expect(resolveSourceBox(node({ borderRadius: '5px' }), { 'box:box': proof })).toBeNull();
+  });
+
+  it('reads a uniform mask radius from the rectangle points', () => {
+    const proof = compileSourceBox(shape({ hasClippingMask: true, ...square(4) }), isRectangle);
+    expect(proof?.clip).toBe(4);
+    // Square masks stay unclipped rather than gaining a zero-radius proof.
+    expect(compileSourceBox(shape({ hasClippingMask: true, ...square(0) }), isRectangle)).toBeNull();
+  });
+
+  it('adds the proven mask radius only when a covering image supplies the paint', () => {
+    const proof = compileSourceBox(shape({ hasClippingMask: true, ...square(4) }), isRectangle);
+    const overflowing = { bounds: { left: 12, top: 22, width: 78, height: 44 } };
+    const covering = {
+      ...node({
+        background: 'url(https://example.invalid/mask.png) 100% no-repeat',
+        backgroundSize: '100% 100%',
+      }),
+      children: [overflowing],
+    };
+    expect(resolveSourceBox(covering, { 'box:box': proof })).toEqual({ clip: true, radius: 4 });
+    // A plate whose children stay inside gains no visible clip and keeps its style.
+    expect(
+      resolveSourceBox(
+        { ...covering, children: [{ bounds: { left: 20, top: 25, width: 10, height: 10 } }] },
+        {
+          'box:box': proof,
+        }
+      )
+    ).toBeNull();
+    // A declared radius must still match the source; no implicit fallback.
+    expect(
+      resolveSourceBox({ ...covering, ...node({ ...covering.style, borderRadius: '5px' }) }, { 'box:box': proof })
+    ).toBeNull();
+    expect(
+      resolveSourceBox(
+        {
+          ...node({ background: 'url(https://example.invalid/mask.png) 100% no-repeat', backgroundSize: '50% 50%' }),
+          children: [overflowing],
+        },
+        { 'box:box': proof }
+      )
+    ).toBeNull();
+  });
+});
