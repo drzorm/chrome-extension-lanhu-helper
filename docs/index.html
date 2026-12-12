@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蓝湖设计结构助手（非官方）</title>
+<meta name="description" content="查看蓝湖设计稿结构树并复制节点 JSON，用于 AI 辅助生成前端代码的 Chrome 扩展。非蓝湖官方产品。">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1f2328;
+  --muted: #57606a;
+  --border: #d8dee4;
+  --accent: #2457d6;
+  --accent-contrast: #ffffff;
+  --shadow: 0 12px 32px rgba(31, 35, 40, 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --text: #e6edf3;
+    --muted: #9da7b3;
+    --border: #30363d;
+    --accent: #7aa2ff;
+    --accent-contrast: #0d1117;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+}
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+.site-header { border-bottom: 1px solid var(--border); background: var(--surface); }
+.site-header .wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.brand { font-weight: 600; color: var(--text); text-decoration: none; }
+.site-header nav { display: flex; gap: 18px; }
+.site-header nav a { color: var(--muted); text-decoration: none; font-size: 14px; }
+.site-header nav a:hover { color: var(--accent); }
+main { max-width: 960px; margin: 0 auto; padding: 56px 24px 64px; }
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 48px 48px 40px;
+  box-shadow: var(--shadow);
+}
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+h1 { margin: 0; font-size: 2.4rem; line-height: 1.2; letter-spacing: -0.01em; }
+h1 .unofficial { font-size: 1rem; font-weight: 500; color: var(--muted); margin-left: 10px; letter-spacing: 0; }
+.lead { margin: 18px 0 0; max-width: 42em; font-size: 1.1rem; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  background: transparent;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+.btn.primary:hover { opacity: 0.9; color: var(--accent-contrast); }
+.hint { margin: 16px 0 0; color: var(--muted); font-size: 0.875rem; }
+section { margin-top: 40px; }
+h2 { font-size: 1.25rem; margin: 0 0 14px; }
+.features ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.features li {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin: 0;
+}
+.features strong { display: block; margin-bottom: 4px; }
+.features span { color: var(--muted); font-size: 0.95rem; }
+.notice {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 26px;
+}
+.notice p { margin: 8px 0; color: var(--muted); }
+.notice p:first-of-type { margin-top: 0; }
+footer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+footer .links { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; }
+footer a { color: inherit; }
+@media (max-width: 720px) {
+  .hero { padding: 32px 22px; border-radius: 12px; }
+  h1 { font-size: 1.9rem; }
+  h1 .unofficial { display: block; margin: 6px 0 0; }
+  .features ul { grid-template-columns: 1fr; }
+  main { padding: 28px 16px 48px; }
+  .site-header .wrap { padding: 12px 16px; }
+  .brand { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">蓝湖设计结构助手（非官方）</a>
+    <nav>
+      <a href="https://github.com/drzorm/chrome-extension-lanhu-helper">GitHub</a>
+      <a href="privacy.html">隐私政策</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <p class="eyebrow">Chrome 扩展 · Manifest V3</p>
+    <h1>蓝湖设计结构助手<span class="unofficial">非官方第三方工具</span></h1>
+    <p class="lead">在蓝湖标注页与 DDS 代码页查看设计结构树，复制节点及子树 JSON，交给 AI 编程工具辅助生成前端代码。</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/drzorm/chrome-extension-lanhu-helper/releases/latest">下载发布版</a>
+      <a class="btn" href="https://github.com/drzorm/chrome-extension-lanhu-helper">查看源码</a>
+      <a class="btn" href="privacy.html">隐私政策</a>
+    </div>
+    <p class="hint">需要 Chrome 102+。请按 README 使用发布 ZIP 或本地构建产物，不要直接加载仓库根目录的构建模板。</p>
+  </section>
+
+  <section class="features">
+    <h2>功能</h2>
+    <ul>
+      <li><strong>结构树与定位</strong><span>标注页和代码页展示可折叠设计结构；代码页可与页面元素双向定位，支持键盘操作。</span></li>
+      <li><strong>复制 JSON</strong><span>复制节点及子树，支持备注；发布版不输出节点 ID，便于交给 AI 工具消费。</span></li>
+      <li><strong>图片参数</strong><span>按 1/2/3 倍选择图片，输出 PNG、JPG、WebP 或 SVG，并尽量保持 CSS 尺寸不变。</span></li>
+      <li><strong>样式还原</strong><span>可验证的简单背景、边框、渐变、阴影及组合装饰转换为 CSS 或内联 SVG；无法确认外观时保留图片。</span></li>
+    </ul>
+  </section>
+
+  <section class="notice">
+    <h2>请先了解</h2>
+    <p>扩展本身不调用 AI 服务、不自动上传设计数据，也不直接生成代码。向外部 AI 提交 JSON 前，请确认设计数据允许外传；生成结果仍需人工检查。</p>
+    <p>本工具仅处理你有权访问的设计。请遵守蓝湖服务条款及所在组织的数据保密要求。</p>
+  </section>
+</main>
+<footer>
+  <div class="links">
+    <a href="https://github.com/drzorm/chrome-extension-lanhu-helper">GitHub</a>
+    <a href="https://github.com/drzorm/chrome-extension-lanhu-helper/releases">Releases</a>
+    <a href="privacy.html">隐私政策</a>
+    <a href="https://github.com/drzorm/chrome-extension-lanhu-helper/blob/main/LICENSE">MIT License</a>
+  </div>
+  <p>蓝湖设计结构助手（非官方）· 独立开发的第三方工具，与蓝湖不存在官方隶属或背书关系。</p>
+</footer>
+</body>
+</html>

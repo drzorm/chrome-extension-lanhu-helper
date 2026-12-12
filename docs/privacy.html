@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隐私政策 · 蓝湖设计结构助手（非官方）</title>
+<meta name="description" content="蓝湖设计结构助手（非官方）Chrome 扩展隐私政策：处理的数据及用途、网络请求和数据传输、保存位置和期限、用户控制与安全提示。">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1f2328;
+  --muted: #57606a;
+  --border: #d8dee4;
+  --accent: #2457d6;
+  --code-bg: #eff2f5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --text: #e6edf3;
+    --muted: #9da7b3;
+    --border: #30363d;
+    --accent: #7aa2ff;
+    --code-bg: #21262d;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+}
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+.site-header { border-bottom: 1px solid var(--border); background: var(--surface); }
+.site-header .wrap {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.brand { font-weight: 600; color: var(--text); text-decoration: none; }
+.site-header nav { display: flex; gap: 18px; }
+.site-header nav a { color: var(--muted); text-decoration: none; font-size: 14px; }
+.site-header nav a:hover { color: var(--accent); }
+main { max-width: 820px; margin: 0 auto; padding: 40px 24px 64px; }
+article {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 40px 44px;
+}
+h1 { font-size: 1.75rem; line-height: 1.35; margin: 0 0 12px; }
+h2 { font-size: 1.2rem; margin: 36px 0 10px; }
+p, li { margin: 10px 0; }
+ul { padding-left: 1.4em; }
+code {
+  background: var(--code-bg);
+  border-radius: 4px;
+  padding: 0.15em 0.35em;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+.meta { color: var(--muted); font-size: 0.95rem; }
+.source {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+footer {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+@media (max-width: 640px) {
+  article { padding: 28px 20px; border-radius: 10px; }
+  main { padding: 24px 16px 48px; }
+  .site-header .wrap { padding: 12px 16px; }
+  .brand { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">蓝湖设计结构助手（非官方）</a>
+    <nav>
+      <a href="./">首页</a>
+      <a href="https://github.com/drzorm/chrome-extension-lanhu-helper">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main>
+<article>
+  <h1>设计结构助手隐私政策</h1>
+  <p class="meta">适用产品：蓝湖设计结构助手（非官方）</p>
+  <p>本扩展是独立开发的第三方工具，非蓝湖官方产品。本政策适用于本扩展，不代替蓝湖及其资源服务商的隐私政策。</p>
+
+  <h2>处理的数据及用途</h2>
+  <p>扩展在蓝湖设计详情页（标注）及 DDS 设计页面运行，为展示设计结构、定位节点及复制 JSON，处理当前标签页相关的设计 schema、图层信息、设计文字、节点标识、样式、图片及矢量素材、资源链接和相关请求 URL。资源链接可能含访问参数，请将复制结果视为潜在敏感数据。内容脚本注入蓝湖 Web 应用（<code>lanhuapp.com/web</code>）与 DDS 页面；Web 应用内只有设计详情路由（<code>detailDetach</code> 且带 <code>image_id</code>）会创建面板、读取设计数据，其他路由不发起接口请求。</p>
+  <p>扩展仅监听与上述功能相关的 schema 和项目图片接口请求，并在标注页未取得 schema 时按设计版本查询同一份 code schema 的资源地址；不建立浏览历史档案，不读取密码，不主动读取剪贴板内容。用户点击复制时，扩展将所选节点 JSON 写入系统剪贴板；复制内容可能包含设计文字、备注及资源链接。剪贴板内容之后的使用和系统剪贴板同步由用户、操作系统及其他应用控制。</p>
+
+  <h2>网络请求和数据传输</h2>
+  <p>扩展会向蓝湖 API、蓝湖资源子域名及指定的蓝湖 OSS schema 资源域名请求设计数据和素材。项目图片接口及按设计版本查询 code schema 地址的 DDS 接口会使用浏览器已有的蓝湖登录会话进行鉴权；扩展不直接读取或保存登录 Cookie 的值，不申请 Cookie 读取权限。其他后台资源请求不主动携带登录凭据。</p>
+  <p>这些请求为读取、解析、预览及验证设计素材所必需，相关服务商会接收到常规网络请求信息，例如 IP 地址、资源 URL 和必要的鉴权信息。页面图片预览也可能请求设计数据中引用的资源地址；此类请求受浏览器和资源服务的策略约束。</p>
+  <p>扩展未设置开发者运营的数据接收服务器，不将设计数据上传给开发者，不包含广告、分析统计、遥测或向 AI 服务发送数据的功能，不出售用户数据，也不将数据用于与本扩展功能无关的用途。所有可执行代码随扩展打包；远程设计 JSON、图片和 SVG 仅作为数据处理，不作为远程脚本执行。</p>
+
+  <h2>保存位置和期限</h2>
+  <ul>
+    <li>设计 schema、图层及相关资源信息：保存在扩展内存和 <code>chrome.storage.session</code> 中，按标签页缓存。标签页关闭时请求清理对应缓存；浏览器会话结束、扩展禁用、重载或更新时会话缓存会被清除。存储配额不足时可能提前丢弃部分缓存。</li>
+    <li>图片倍率、格式、图标位置（面板每次贴着它选角打开；源码开发版还包括是否包含节点 ID；发布版不读取或写入该调试偏好）：保存在对应页面来源（标注页 <code>lanhuapp.com</code>、代码页 <code>dds.lanhuapp.com</code>）的 localStorage 中，直到用户清理该站点数据。它不是扩展隔离存储，同来源页面可访问；卸载扩展不保证清除此站点设置。</li>
+    <li>备注、展开、选中等面板操作状态：保存在当前页面内存中；刷新页面后不保留，不作为独立备注记录上传。</li>
+    <li>复制结果：写入系统剪贴板后不由扩展自动清除。</li>
+  </ul>
+  <p>扩展开发者不通过扩展接收上述数据，无法远程查询、恢复或删除用户本机设计缓存。</p>
+
+  <h2>用户控制与安全提示</h2>
+  <p>可通过 Chrome 扩展管理页限制站点访问、禁用或卸载扩展；限制访问可能使功能不可用。关闭相关标签页可清理对应会话缓存；禁用扩展或退出浏览器可清理会话缓存。要移除面板偏好设置，请分别清理 <code>lanhuapp.com</code>（标注页）与 <code>dds.lanhuapp.com</code>（代码页）的站点数据（此操作也可能影响这些站点的其他数据）。系统剪贴板需通过操作系统自行清理。</p>
+  <p>只在有访问授权的设计上使用扩展。复制后交给其他工具、AI 服务或第三方之前，请核对所在组织的数据政策，并移除敏感文字、标识和带鉴权参数的链接。扩展不保证所有来源数据安全，也不提供对复制内容的自动脱敏。</p>
+
+  <h2>联系与政策更新</h2>
+  <p>如有隐私问题，请通过本扩展 Chrome Web Store 详情页中列出的开发者支持联系方式联系发布者。请勿在公开反馈中附上私有设计、登录信息或带鉴权参数的链接。</p>
+  <p>数据处理方式发生变化时，发布者将同步更新本政策及商店相关披露。发布者应确保商店中的支持联系方式和本政策链接持续可用。</p>
+
+  <p class="source">本页面由 GitHub Pages 托管，内容与仓库中的 <a href="https://github.com/drzorm/chrome-extension-lanhu-helper/blob/main/PRIVACY.md">PRIVACY.md</a> 一致；如两者不一致，以 PRIVACY.md 为准。</p>
+</article>
+</main>
+<footer>
+  <p>蓝湖设计结构助手（非官方）· 独立开发的第三方工具，与蓝湖不存在官方隶属或背书关系。</p>
+</footer>
+</body>
+</html>
