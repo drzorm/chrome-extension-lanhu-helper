@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <title>蓝湖设计结构助手</title>
+  <desc>蓝底圆角方块内是白色大括号夹住终端提示符“&gt;_”：括号沿用 JSON Schema 标志的构图语言，提示符表示命令行与 AI 生成代码；三个形状之间留足深蓝间隙，保证 16px 工具栏下仍能分辨“括号 + 提示符”。</desc>
+  <rect width="128" height="128" rx="28" fill="#5975f2"/>
+  <g stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 18C28 18 22 28 22 34V50C22 59 19 63 7 64 19 65 22 69 22 78V94C22 100 28 110 34 110"/>
+    <g transform="translate(128 0) scale(-1 1)">
+      <path d="M34 18C28 18 22 28 22 34V50C22 59 19 63 7 64 19 65 22 69 22 78V94C22 100 28 110 34 110"/>
+    </g>
+  </g>
+  <path d="M47 48L62 64 47 80" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="miter"/>
+  <rect x="66" y="78" width="24" height="12" rx="6" fill="#43E0C0"/>
+</svg>
