@@ -5,177 +5,186 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>蓝湖设计结构助手（非官方）</title>
 <meta name="description" content="查看蓝湖设计稿结构树并复制节点 JSON，用于 AI 辅助生成前端代码的 Chrome 扩展。非蓝湖官方产品。">
-<style>
-:root {
-  color-scheme: light dark;
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --text: #1f2328;
-  --muted: #57606a;
-  --border: #d8dee4;
-  --accent: #2457d6;
-  --accent-contrast: #ffffff;
-  --shadow: 0 12px 32px rgba(31, 35, 40, 0.08);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0d1117;
-    --surface: #161b22;
-    --text: #e6edf3;
-    --muted: #9da7b3;
-    --border: #30363d;
-    --accent: #7aa2ff;
-    --accent-contrast: #0d1117;
-    --shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-  }
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
-  font-size: 16px;
-  line-height: 1.75;
-}
-a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-a:hover { text-decoration-thickness: 2px; }
-.site-header { border-bottom: 1px solid var(--border); background: var(--surface); }
-.site-header .wrap {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 14px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.brand { font-weight: 600; color: var(--text); text-decoration: none; }
-.site-header nav { display: flex; gap: 18px; }
-.site-header nav a { color: var(--muted); text-decoration: none; font-size: 14px; }
-.site-header nav a:hover { color: var(--accent); }
-main { max-width: 960px; margin: 0 auto; padding: 56px 24px 64px; }
-.hero {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 48px 48px 40px;
-  box-shadow: var(--shadow);
-}
-.eyebrow {
-  margin: 0 0 12px;
-  color: var(--accent);
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-h1 { margin: 0; font-size: 2.4rem; line-height: 1.2; letter-spacing: -0.01em; }
-h1 .unofficial { font-size: 1rem; font-weight: 500; color: var(--muted); margin-left: 10px; letter-spacing: 0; }
-.lead { margin: 18px 0 0; max-width: 42em; font-size: 1.1rem; color: var(--muted); }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.btn {
-  display: inline-block;
-  padding: 10px 20px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: 500;
-  background: transparent;
-}
-.btn:hover { border-color: var(--accent); color: var(--accent); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
-.btn.primary:hover { opacity: 0.9; color: var(--accent-contrast); }
-.hint { margin: 16px 0 0; color: var(--muted); font-size: 0.875rem; }
-section { margin-top: 40px; }
-h2 { font-size: 1.25rem; margin: 0 0 14px; }
-.features ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.features li {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px 22px;
-  margin: 0;
-}
-.features strong { display: block; margin-bottom: 4px; }
-.features span { color: var(--muted); font-size: 0.95rem; }
-.notice {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px 26px;
-}
-.notice p { margin: 8px 0; color: var(--muted); }
-.notice p:first-of-type { margin-top: 0; }
-footer {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 0 24px 48px;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-footer .links { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; }
-footer a { color: inherit; }
-@media (max-width: 720px) {
-  .hero { padding: 32px 22px; border-radius: 12px; }
-  h1 { font-size: 1.9rem; }
-  h1 .unofficial { display: block; margin: 6px 0 0; }
-  .features ul { grid-template-columns: 1fr; }
-  main { padding: 28px 16px 48px; }
-  .site-header .wrap { padding: 12px 16px; }
-  .brand { font-size: 14px; }
-}
-</style>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
+<a class="skip-link" href="#main">跳到主要内容</a>
 <header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="./">蓝湖设计结构助手（非官方）</a>
-    <nav>
-      <a href="https://github.com/drzorm/chrome-extension-lanhu-helper">GitHub</a>
+  <div class="shell header-inner">
+    <a class="brand" href="./" aria-label="蓝湖设计结构助手首页">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3 21 7.5 12 12 3 7.5 12 3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="m3 12 9 4.5 9-4.5" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="m3 16.5 9 4.5 9-4.5" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">蓝湖设计结构助手</span>
+      <span class="brand-tag">非官方</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a class="nav-section" href="#capabilities">功能</a>
+      <a class="nav-section" href="#workflow">工作流</a>
       <a href="privacy.html">隐私政策</a>
+      <a class="nav-github" href="https://github.com/drzorm/chrome-extension-lanhu-helper">GitHub</a>
     </nav>
   </div>
 </header>
-<main>
+
+<main id="main">
   <section class="hero">
-    <p class="eyebrow">Chrome 扩展 · Manifest V3</p>
-    <h1>蓝湖设计结构助手<span class="unofficial">非官方第三方工具</span></h1>
-    <p class="lead">在蓝湖标注页与 DDS 代码页查看设计结构树，复制节点及子树 JSON，交给 AI 编程工具辅助生成前端代码。</p>
-    <div class="actions">
-      <a class="btn primary" href="https://github.com/drzorm/chrome-extension-lanhu-helper/releases/latest">下载发布版</a>
-      <a class="btn" href="https://github.com/drzorm/chrome-extension-lanhu-helper">查看源码</a>
-      <a class="btn" href="privacy.html">隐私政策</a>
+    <div class="shell hero-grid">
+      <div class="hero-copy">
+        <h1>先看清结构，<br>再写代码。</h1>
+        <p class="lead">在蓝湖标注页与 DDS 代码页查看可折叠的图层结构，复制节点及子树 JSON，交给 AI 编程工具生成前端代码。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="https://github.com/drzorm/chrome-extension-lanhu-helper/releases/latest">下载发布版</a>
+          <a class="button" href="https://github.com/drzorm/chrome-extension-lanhu-helper">查看源码</a>
+        </div>
+        <p class="hero-note">需要 Chrome 102+。发布版不输出节点 ID。处理方式见<a href="privacy.html">隐私政策</a>。</p>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage" aria-hidden="true">
+          <div class="panel-head">
+            <span class="panel-title">设计稿结构</span>
+            <span class="panel-meta">7 个节点</span>
+          </div>
+          <div class="panel-body">
+            <div class="ruler"></div>
+            <ul class="tree">
+              <li class="d0"><span class="caret"></span><span class="kind page">page</span><span class="name">首页</span></li>
+              <li class="d1"><span class="caret"></span><span class="kind">block</span><span class="name">顶部导航</span></li>
+              <li class="d2"><span class="caret leaf"></span><span class="kind">text</span><span class="name">运营总览</span></li>
+              <li class="d2 selected"><span class="caret leaf"></span><span class="kind">image</span><span class="name">banner@2x</span><span class="copy-chip">已选中</span></li>
+              <li class="d1"><span class="caret"></span><span class="kind">block</span><span class="name">卡片列表</span></li>
+              <li class="d2"><span class="caret leaf"></span><span class="kind">text</span><span class="name">指标卡片</span></li>
+              <li class="d3"><span class="caret leaf"></span><span class="kind">text</span><span class="name">环比 12.4%</span></li>
+            </ul>
+          </div>
+          <div class="json">
+            <div class="json-head"><span>JSON</span><span>复制结果</span></div>
+            <pre><code><span class="p">{</span>
+  <span class="k">"type"</span><span class="p">:</span> <span class="s">"block"</span><span class="p">,</span>
+  <span class="k">"style"</span><span class="p">:</span> <span class="p">{</span>
+    <span class="k">"display"</span><span class="p">:</span> <span class="s">"flex"</span><span class="p">,</span>
+    <span class="k">"gap"</span><span class="p">:</span> <span class="n">16</span><span class="p">,</span>
+    <span class="k">"padding"</span><span class="p">:</span> <span class="s">"24px 32px"</span>
+  <span class="p">},</span>
+  <span class="k">"children"</span><span class="p">:</span> <span class="p">[</span>
+    <span class="p">{</span> <span class="k">"type"</span><span class="p">:</span> <span class="s">"text"</span><span class="p">,</span> <span class="k">"text"</span><span class="p">:</span> <span class="s">"运营总览"</span> <span class="p">},</span>
+    <span class="p">{</span> <span class="k">"type"</span><span class="p">:</span> <span class="s">"image"</span><span class="p">,</span> <span class="k">"src"</span><span class="p">:</span> <span class="s">"banner@2x"</span> <span class="p">}</span>
+  <span class="p">]</span>
+<span class="p">}</span></code></pre>
+          </div>
+        </div>
+        <p class="stage-note">结构树与复制结果示意</p>
+      </div>
     </div>
-    <p class="hint">需要 Chrome 102+。请按 README 使用发布 ZIP 或本地构建产物，不要直接加载仓库根目录的构建模板。</p>
   </section>
 
-  <section class="features">
-    <h2>功能</h2>
-    <ul>
-      <li><strong>结构树与定位</strong><span>标注页和代码页展示可折叠设计结构；代码页可与页面元素双向定位，支持键盘操作。</span></li>
-      <li><strong>复制 JSON</strong><span>复制节点及子树，支持备注；发布版不输出节点 ID，便于交给 AI 工具消费。</span></li>
-      <li><strong>图片参数</strong><span>按 1/2/3 倍选择图片，输出 PNG、JPG、WebP 或 SVG，并尽量保持 CSS 尺寸不变。</span></li>
-      <li><strong>样式还原</strong><span>可验证的简单背景、边框、渐变、阴影及组合装饰转换为 CSS 或内联 SVG；无法确认外观时保留图片。</span></li>
-    </ul>
+  <section class="section" id="capabilities">
+    <div class="shell">
+      <div class="section-head">
+        <h2>它做什么</h2>
+        <p>只围绕设计结构的查看、定位与复制；转换和图片处理都在浏览器里完成。</p>
+      </div>
+      <dl class="cap-list">
+        <div class="cap">
+          <dt>结构树与页面定位</dt>
+          <dd>标注页和代码页展示可折叠的图层结构；代码页可与页面元素双向定位，支持键盘操作。</dd>
+        </div>
+        <div class="cap">
+          <dt>复制与备注</dt>
+          <dd>复制节点及子树 JSON，可附加当前页面的备注；发布版固定不输出节点 ID。</dd>
+        </div>
+        <div class="cap">
+          <dt>图片参数</dt>
+          <dd>按 1/2/3 倍选择图片，输出 PNG、JPG、WebP 或 SVG；优先使用可确认的完整切图。</dd>
+        </div>
+        <div class="cap">
+          <dt>样式还原</dt>
+          <dd>可验证的简单背景、边框、渐变、阴影及组合装饰转换为 CSS 或内联 SVG；无法确认外观时保留图片。</dd>
+        </div>
+      </dl>
+    </div>
   </section>
 
-  <section class="notice">
-    <h2>请先了解</h2>
-    <p>扩展本身不调用 AI 服务、不自动上传设计数据，也不直接生成代码。向外部 AI 提交 JSON 前，请确认设计数据允许外传；生成结果仍需人工检查。</p>
-    <p>本工具仅处理你有权访问的设计。请遵守蓝湖服务条款及所在组织的数据保密要求。</p>
+  <section class="section" id="workflow">
+    <div class="shell">
+      <div class="section-head">
+        <h2>怎么用</h2>
+        <p>四步完成；标注页不必先切到“代码”。</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="step-no">1</span>
+          <h3>打开设计详情</h3>
+          <p>从蓝湖项目详情页进入“标注”或“代码”，等待结构面板加载。</p>
+        </li>
+        <li>
+          <span class="step-no">2</span>
+          <h3>查看结构树</h3>
+          <p>展开图层、选中节点；代码页可同时定位页面元素。</p>
+        </li>
+        <li>
+          <span class="step-no">3</span>
+          <h3>复制 JSON</h3>
+          <p>复制节点及子树，按需添加备注和图片参数。</p>
+        </li>
+        <li>
+          <span class="step-no">4</span>
+          <h3>交给 AI 工具</h3>
+          <p>手动粘贴到 AI 编程工具，说明技术栈与组件边界。</p>
+        </li>
+      </ol>
+      <p class="workflow-note">标注页会自动补取同一设计的 code schema；页面定位仅在代码页可用。直接打开 DDS 链接可能缺少完整图片和图层数据。</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="boundary-title">
+    <div class="shell">
+      <div class="boundary-box">
+        <div class="boundary-copy">
+          <h2 id="boundary-title">边界</h2>
+          <p>扩展不调用 AI 服务、不自动上传设计数据，也不直接生成代码。</p>
+          <p>复制内容可能包含设计文字、备注和带鉴权参数的资源链接。交给外部 AI 前，请确认数据允许外传，并按需脱敏。</p>
+        </div>
+        <ol class="flow">
+          <li>
+            <span class="flow-dot"></span>
+            <div><strong>蓝湖页面</strong><small>读取当前标签页的设计结构</small></div>
+          </li>
+          <li>
+            <span class="flow-dot"></span>
+            <div><strong>浏览器内解析</strong><small>转换、验证与图片处理在本地完成</small></div>
+          </li>
+          <li>
+            <span class="flow-dot"></span>
+            <div><strong>系统剪贴板</strong><small>由你点击复制后写入</small></div>
+          </li>
+          <li>
+            <span class="flow-dot"></span>
+            <div><strong>你的 AI 工具</strong><small>手动粘贴，生成结果仍需人工检查</small></div>
+          </li>
+        </ol>
+      </div>
+    </div>
   </section>
 </main>
-<footer>
-  <div class="links">
-    <a href="https://github.com/drzorm/chrome-extension-lanhu-helper">GitHub</a>
-    <a href="https://github.com/drzorm/chrome-extension-lanhu-helper/releases">Releases</a>
-    <a href="privacy.html">隐私政策</a>
-    <a href="https://github.com/drzorm/chrome-extension-lanhu-helper/blob/main/LICENSE">MIT License</a>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div class="footer-brand">
+      <strong>蓝湖设计结构助手</strong>
+      <span>非官方第三方工具</span>
+    </div>
+    <nav class="footer-links" aria-label="页脚导航">
+      <a href="https://github.com/drzorm/chrome-extension-lanhu-helper">GitHub</a>
+      <a href="https://github.com/drzorm/chrome-extension-lanhu-helper/releases">Releases</a>
+      <a href="privacy.html">隐私政策</a>
+      <a href="https://github.com/drzorm/chrome-extension-lanhu-helper/blob/main/LICENSE">MIT License</a>
+    </nav>
+    <p class="footer-note">与蓝湖不存在官方隶属或背书关系。仅处理你有权访问的设计；请遵守蓝湖服务条款及所在组织的数据保密要求。</p>
   </div>
-  <p>蓝湖设计结构助手（非官方）· 独立开发的第三方工具，与蓝湖不存在官方隶属或背书关系。</p>
 </footer>
 </body>
 </html>
