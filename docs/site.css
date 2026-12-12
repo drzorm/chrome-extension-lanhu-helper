@@ -171,6 +171,14 @@ a:hover {
   color: var(--ink);
 }
 
+.site-nav a[aria-current="page"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
 /* Hero */
 
 .hero {
