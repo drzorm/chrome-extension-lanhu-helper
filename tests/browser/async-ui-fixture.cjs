@@ -13,7 +13,7 @@ const build = (entry, extra = {}) => esbuild.buildSync({
 // dev define (open root); ui_mount/runtime_bundle also freeze release=closed.
 const css = esbuild.buildSync({ absWorkingDir: root,
   entryPoints: ['src/extension/content/ui/styles/content.css'], bundle: true,
-  write: false, minify: true, target: 'chrome102',
+  write: false, minify: true, target: 'chrome102', loader: { '.svg': 'dataurl' },
 }).outputFiles[0].text;
 const content = build('src/extension/content/entry.mts', {
   minify: true, define: { __LANHU_DEBUG__: 'true', __LANHU_UI_CSS__: JSON.stringify(css) },
@@ -42,10 +42,10 @@ const push = async (page, input, notify = true, imageData = null) => {
   }, { input, notify, imageData });
 };
 const remount = async page => {
-  const host = await page.locator('#lanhu-helper-host').elementHandle();
+  const host = await page.locator('lanhu-helper').elementHandle();
   await host.evaluate(element => element.remove());
-  await expect(page.locator('#lanhu-helper-host')).toHaveCount(1);
-  await expect.poll(() => page.locator('#lanhu-helper-host').evaluate((element, old) => element !== old, host)).toBe(true);
+  await expect(page.locator('lanhu-helper')).toHaveCount(1);
+  await expect.poll(() => page.locator('lanhu-helper').evaluate((element, old) => element !== old, host)).toBe(true);
   await expect.poll(() => page.evaluate(() => window.__asyncUI.listenerCount)).toBe(1);
   return host;
 };
@@ -56,6 +56,15 @@ const settleCopy = async (page, index, success) => {
     // have run before asserting the absence of stale UI effects.
     await new Promise(resolve => setTimeout(resolve, 0));
   }, { index, success });
+};
+const initializePage = async page => {
+  await page.addScriptTag({ content: harness });
+  await push(page, schema(), false);
+  await page.addScriptTag({ content });
+  const [initial] = await pending(page);
+  expect(initial).toMatchObject({ type: 'CONVERT_TREE', imageScale: 1, imageFormat: 'png' });
+  await deliver(page, initial.requestId);
+  await expect(row(page, 'text')).toContainText('applied text');
 };
 const test = base.extend({
   page: async ({ page }, use) => {
@@ -71,15 +80,9 @@ const test = base.extend({
       return route.abort('blockedbyclient');
     });
     await page.goto(pageUrl);
-    await page.addScriptTag({ content: harness });
-    await push(page, schema(), false);
-    await page.addScriptTag({ content });
-    const [initial] = await pending(page);
-    expect(initial).toMatchObject({ type: 'CONVERT_TREE', imageScale: 1, imageFormat: 'png' });
-    await deliver(page, initial.requestId);
-    await expect(row(page, 'text')).toContainText('applied text');
+    await initializePage(page);
     await use(page);
     expect(errors).toEqual([]);
   },
 });
-module.exports = { test, expect, schema, item, row, pending, deliver, push, remount, settleCopy };
+module.exports = { test, expect, schema, item, row, pending, deliver, push, remount, settleCopy, initializePage };

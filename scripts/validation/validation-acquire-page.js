@@ -11,7 +11,8 @@
     catch { return null; }
   };
   // Extension UI lives only in its owned open root; Lanhu content stays in doc.
-  const uiRoot = doc.querySelector('#lanhu-helper-host[data-lanhu-owned="ui"]')?.shadowRoot;
+  const uiRoot = [...doc.querySelectorAll('lanhu-helper')]
+    .map(host => host.shadowRoot).find(root => root?.querySelector('[data-lanhu-overlays]'));
   const panel = uiRoot?.querySelector('.lanhu-helper-panel');
   const items = panel ? [...panel.querySelectorAll('.lanhu-helper-tree-item')] : [];
   const rootId = items[0]?.dataset.id || '';

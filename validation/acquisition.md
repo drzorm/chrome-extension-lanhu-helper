@@ -43,7 +43,7 @@ MCP `evaluate_script` 使用：
 - DDS：`args: ["当前快照中 DDS iframe 内元素的 uid"]`（传内部元素，不是外层 iframe 元素），返回值保存为 `<案例>/evidence/dds.json`。直接在 DDS 顶层页执行时不传 args。
 - 保存返回的快照对象，不保存 MCP 外层包装。
 
-摘要只读公开 DOM，不读扩展对象、Cookie、令牌或 localStorage。扩展 UI 只从当前文档 `#lanhu-helper-host[data-lanhu-owned="ui"]` 的 open ShadowRoot 读取（验证使用开发包；正式包为 closed，不能用同一查询），面板与 Toast 不在 Light DOM 搜索；蓝湖根节点、原图、iframe 和页面图片仍从 document 读取。宿主/root 缺失时报告面板不可用，不回退到页面同名元素。包含目标 image/project、实际 iframe version、原图 URL/自然尺寸、面板参数、根尺寸、图片失败数等。
+摘要只读公开 DOM，不读扩展对象、Cookie、令牌或 localStorage。扩展 UI 只从当前文档 含 `[data-lanhu-overlays]` 阴影节点的 `lanhu-helper` 的 open ShadowRoot 读取（验证使用开发包；正式包为 closed，不能用同一查询），面板与 Toast 不在 Light DOM 搜索；蓝湖根节点、原图、iframe 和页面图片仍从 document 读取。宿主/root 缺失时报告面板不可用，不回退到页面同名元素。包含目标 image/project、实际 iframe version、原图 URL/自然尺寸、面板参数、根尺寸、图片失败数等。
 
 DDS 检查最多等待 10 秒、每 500ms 取样，连续三次稳定才返回 `domReady:true`。这仅证明 DOM 稳定，不证明后台 imageData 完整，也不保证图像成功加载；lazy 面板缩略图不纳入等待。看见缺图/缺矢量警示必须披露。当前插件若未暴露相关 DOM 状态，`imageDataVerified:false`；无法取得的未改写引用数等字段应写“未知”，不能猜测为零。
 

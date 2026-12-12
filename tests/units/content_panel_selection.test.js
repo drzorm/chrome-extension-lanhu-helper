@@ -27,7 +27,7 @@ test('include IDs bug button defaults to inactive, persists toggles and preserve
   });
   const storage = new Map();
   const context = {
-    window: { localStorage: {
+    window: { location: { hostname: 'dds.lanhuapp.com', hash: '' }, localStorage: {
       getItem: key => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, value)
     } },
@@ -35,7 +35,7 @@ test('include IDs bug button defaults to inactive, persists toggles and preserve
       createElementNS: (namespace, tagName) => ({ ...createElement(tagName), namespace }) }
   };
   const source = fs.readFileSync(require.resolve('../../src/extension/content/entry.mts'), 'utf8')
-    .replace('  new LanhuHelper();', '  globalThis.Helper = LanhuHelper;');
+    .replace('new LanhuHelper(false);', 'globalThis.Helper = LanhuHelper;');
   require('../helpers/test-module').runContentFixture(source, context);
   context.Helper.prototype.init = () => {};
   const helper = new context.Helper();
@@ -118,6 +118,10 @@ const create_class_list = (initial = []) => {
 const create_tree_item = (id, options = {}) => {
   const node_element = {
     classList: create_class_list(options.selected ? ['selected'] : []),
+    attributes: {},
+    setAttribute(name, value) {
+      this.attributes[name] = String(value);
+    },
     scroll_calls: [],
     scrollIntoView(args) {
       this.scroll_calls.push(args);
@@ -125,7 +129,11 @@ const create_tree_item = (id, options = {}) => {
   };
 
   const toggle_element = {
-    classList: create_class_list(options.leaf ? ['leaf'] : ['collapsed'])
+    classList: create_class_list(options.leaf ? ['leaf'] : ['collapsed']),
+    attributes: {},
+    setAttribute(name, value) {
+      this.attributes[name] = String(value);
+    }
   };
 
   const child_list = options.leaf
@@ -194,6 +202,7 @@ test('sync_tree_selection expands ancestors and selects target node', () => {
 
   assert.equal(changed, true);
   assert.equal(previously_selected.node_element.classList.contains('selected'), false);
+  assert.equal(previously_selected.node_element.attributes['aria-selected'], 'false');
   assert.equal(root.toggle_element.classList.contains('expanded'), true);
   assert.equal(root.toggle_element.classList.contains('collapsed'), false);
   assert.equal(root.child_list.style.display, '');

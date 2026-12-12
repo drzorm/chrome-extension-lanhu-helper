@@ -21,7 +21,7 @@ interface TreeViewOwner {
 export const renderTree = (
   owner: TreeViewOwner,
   doc: Document,
-  tree: ConvertedNode[] | { error: Error },
+  tree: ConvertedNode[] | { error: Error } | null,
   restoringScroll = false
 ) => {
   const content = (owner.panel as HTMLDivElement).querySelector('.lanhu-helper-content') as HTMLElement;
@@ -30,6 +30,18 @@ export const renderTree = (
   owner.closeDescriptionPopover();
 
   try {
+    if (tree === null) {
+      owner.treeState.replace([], owner.designKey);
+      owner.treeData = null;
+      owner.treeItems.clear();
+      owner.treeRoot = null;
+      const loading = doc.createElement('div');
+      loading.className = 'lanhu-helper-loading';
+      loading.textContent = '等待加载schema';
+      content.replaceChildren(loading);
+      owner.updateImageRewriteWarning();
+      return;
+    }
     if (!Array.isArray(tree)) throw tree.error;
     owner.treeData = owner.treeState.replace(tree, owner.designKey);
     if (!sameDesign || !owner.treeRoot) {

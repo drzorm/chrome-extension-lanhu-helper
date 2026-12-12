@@ -202,6 +202,88 @@ test('reverse page selection uses indexed paths and expands ancestors', () => {
   assert.equal(rowFor(helper, 'text').classList.contains('selected'), true);
 });
 
+test('the tree keeps one Tab stop with roving arrows and Escape closes remarks', () => {
+  const { helper, document } = createHelper();
+  helper.handleSchemaData(schema());
+  const rootRow = rowFor(helper, 'root');
+  const groupRow = rowFor(helper, 'group');
+  const textRow = rowFor(helper, 'text');
+  const toggle = groupRow.children[0];
+  const groupKey = keyFor(helper, 'group');
+  const childList = helper.treeItems.get(groupKey).children[1];
+  const keydown = (target, key) => {
+    target.dispatchEvent({ type: 'keydown', key, bubbles: true, preventDefault() {} });
+  };
+
+  // One Tab stop for the whole tree; the disclosure stays out of the tab order.
+  assert.equal(rootRow.tabIndex, 0);
+  assert.equal(groupRow.tabIndex, -1);
+  assert.equal(textRow.tabIndex, -1);
+  assert.equal(toggle.tabIndex, -1);
+  assert.equal(rootRow.attributes.role, 'treeitem');
+  assert.equal(rootRow.attributes['aria-expanded'], 'true');
+  assert.equal(toggle.attributes.role, 'button');
+  assert.equal(toggle.attributes['aria-expanded'], 'true');
+  assert.equal(toggle.attributes['aria-label'], '折叠子节点');
+  assert.equal(textRow.attributes['aria-expanded'], undefined);
+
+  // ArrowDown/ArrowUp move focus between visible rows and carry the Tab stop.
+  rootRow.focus();
+  keydown(rootRow, 'ArrowDown');
+  assert.equal(document.activeElement, groupRow);
+  assert.equal(groupRow.tabIndex, 0);
+  assert.equal(rootRow.tabIndex, -1);
+  keydown(groupRow, 'ArrowUp');
+  assert.equal(document.activeElement, rootRow);
+  assert.equal(rootRow.tabIndex, 0);
+  keydown(rootRow, 'End');
+  assert.equal(document.activeElement, helper.treeItems.get(keyFor(helper, 'image')).children[0]);
+  keydown(document.activeElement, 'Home');
+  assert.equal(document.activeElement, rootRow);
+
+  // Left collapses the focused branch and keeps focus; Right expands it and, on
+  // an expanded row, moves into its first child.
+  groupRow.focus();
+  keydown(groupRow, 'ArrowLeft');
+  assert.equal(childList.style.display, 'none');
+  assert.equal(toggle.attributes['aria-expanded'], 'false');
+  assert.equal(groupRow.attributes['aria-expanded'], 'false');
+  assert.equal(helper.treeState.collapsed.has(groupKey), true);
+  assert.equal(document.activeElement, groupRow);
+  keydown(groupRow, 'ArrowDown');
+  assert.equal(document.activeElement, groupRow, 'collapsed children are skipped and the last row keeps focus');
+  keydown(groupRow, 'ArrowRight');
+  assert.equal(childList.style.display, '');
+  assert.equal(helper.treeState.collapsed.has(groupKey), false);
+  keydown(groupRow, 'ArrowRight');
+  assert.equal(document.activeElement, textRow, 'Right on an expanded row enters its first child');
+  keydown(textRow, 'ArrowLeft');
+  assert.equal(document.activeElement, groupRow, 'Left on a leaf returns to its parent row');
+
+  // Enter/Space still selects; the roving row follows the selection.
+  keydown(textRow, ' ');
+  assert.equal(textRow.classList.contains('selected'), true);
+  assert.equal(textRow.attributes['aria-selected'], 'true');
+  assert.equal(helper.treeState.selectedKey, keyFor(helper, 'text'));
+  assert.equal(textRow.tabIndex, 0);
+  assert.equal(rootRow.tabIndex, -1);
+  keydown(toggle, 'Enter');
+  assert.equal(toggle.attributes['aria-expanded'], 'false');
+
+  // Escape closes the remark popover and returns focus to the owning row.
+  textRow.children[3].click();
+  const popover = helper.ui.root.querySelector('.lanhu-helper-description-popover');
+  assert.ok(popover);
+  popover.querySelector('.lanhu-helper-description-textarea').dispatchEvent({
+    type: 'keydown',
+    key: 'Escape',
+    bubbles: true,
+    preventDefault() {},
+  });
+  assert.equal(helper.ui.root.querySelector('.lanhu-helper-description-popover'), null);
+  assert.equal(document.activeElement, textRow);
+});
+
 test('an empty response keeps the current tree, edits and loading state instead of resetting them', () => {
   const { helper, document } = createHelper();
   helper.handleSchemaData(schema());
@@ -436,8 +518,11 @@ test('a delayed initial cache response cannot overwrite a newer schema push', ()
   let respond;
   const fs = require('node:fs');
   const source = fs.readFileSync(require.resolve('../../src/extension/content/entry.mts'), 'utf8')
-    .replace('  new LanhuHelper();', '  globalThis.Helper = LanhuHelper;');
-  const context = { window: {}, chrome: { runtime: { sendMessage: (message, callback) => { respond = callback; } } } };
+    .replace('new LanhuHelper(false);', 'globalThis.Helper = LanhuHelper;');
+  const context = {
+    window: { location: { hostname: 'dds.lanhuapp.com', hash: '' } },
+    chrome: { runtime: { sendMessage: (message, callback) => { respond = callback; } } }
+  };
   require('../helpers/test-module').runContentFixture(source, context);
   const instance = Object.create(context.Helper.prototype);
   instance.schemaRevision = 0;
@@ -467,6 +552,7 @@ test('remount keeps in-memory settings and never re-reads storage', () => {
     assert.equal(helper.imageScale, 2);
     assert.equal(helper.imageFormat, 'webp');
     assert.deepEqual(reads, [
+      'lanhu-helper-panel-position',
       'lanhu-helper-image-scale',
       'lanhu-helper-image-format',
       'lanhu-helper-include-ids',
@@ -510,9 +596,14 @@ test('remount keeps in-memory settings and never re-reads storage', () => {
   });
 });
 
-test('panel drag and remark overlay stay in the active shadow mount and follow scroll/resize', () => {
-  withRealMount((create) => {
-    const { helper, document, window } = create();
+test('panel and collapsed button drag stay in the active shadow mount and follow scroll/resize', async () => {
+  await withRealMount(async (create) => {
+    const values = new Map();
+    const localStorage = {
+      getItem: (key) => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, value),
+    };
+    const { helper, document, window } = create({ localStorage });
     helper.handleSchemaData(schema());
     // UI is shadow-only; the panel is not queryable from the design document.
     assert.equal(document.querySelector('.lanhu-helper-panel'), null);
@@ -565,13 +656,125 @@ test('panel drag and remark overlay stay in the active shadow mount and follow s
     document.dispatchEvent({ type: 'mousemove', clientX: 300, clientY: 300 });
     assert.equal(panel.style.left, '20px');
 
-    assert.equal(document.listeners.get('mousemove').length, 1);
+    // The panel cannot be dragged out of the viewport, so it is never lost.
+    panel.offsetWidth = 320;
+    panel.offsetHeight = 480;
+    header.dispatchEvent({ type: 'mousedown', clientX: 25, clientY: 45 });
+    document.dispatchEvent({ type: 'mousemove', clientX: 900, clientY: 700 });
+    assert.equal(panel.style.left, '680px');
+    assert.equal(panel.style.top, '320px');
+    // The layout now reports the clamped placement to the next reader.
+    panel.offsetLeft = 680;
+    panel.offsetTop = 320;
+    document.dispatchEvent({ type: 'mouseup' });
+    // A top corner keeps the drag's top edge pinned.
+    assert.equal(panel.style.top, '320px');
+    assert.equal(panel.style.bottom, 'auto');
+    assert.equal(values.get('lanhu-helper-panel-position'), '{"left":680,"top":320}');
+
+    // Closing puts the collapsed button on the panel's corner; opening over
+    // it must not leave the button anywhere else.
+    const open = helper.openButton;
+    open.offsetLeft = 900;
+    open.offsetTop = 700;
+    open.offsetWidth = 32;
+    open.offsetHeight = 32;
+    helper.hidePanel();
+    assert.equal(panel.hidden, true);
+    assert.equal(open.hidden, false);
+    assert.equal(open.style.left, '680px');
+    assert.equal(open.style.top, '320px');
+    assert.equal(open.style.bottom, 'auto');
+    assert.equal(values.get('lanhu-helper-panel-position'), '{"left":680,"top":320}');
+
+    // Dragging the button moves the anchor and stays in view.
+    open.offsetLeft = 680;
+    open.offsetTop = 320;
+    open.dispatchEvent({ type: 'mousedown', clientX: 690, clientY: 330 });
+    document.dispatchEvent({ type: 'mousemove', clientX: 990, clientY: 790 });
+    assert.equal(open.style.left, '968px');
+    assert.equal(open.style.top, '768px');
+    document.dispatchEvent({ type: 'mouseup' });
+    assert.equal(values.get('lanhu-helper-panel-position'), '{"left":968,"top":768}');
+    assert.equal(helper.openButtonDragged, true);
+
+    // The drag ends in a click on the button; it must not reopen the panel.
+    open.dispatchEvent({ type: 'click', detail: 1, bubbles: true });
+    assert.equal(helper.openButtonDragged, false);
+    await new Promise((resolve) => setTimeout(resolve, 320));
+    assert.equal(panel.hidden, true);
+
+    // Pointer jitter below the drag threshold stays the open click. The panel
+    // shares the button’s bottom-right corner (expanding up and left
+    // here) and the button keeps its own position.
+    open.offsetLeft = 968;
+    open.offsetTop = 768;
+    open.dispatchEvent({ type: 'mousedown', clientX: 976, clientY: 776 });
+    document.dispatchEvent({ type: 'mousemove', clientX: 977, clientY: 776 });
+    document.dispatchEvent({ type: 'mouseup' });
+    assert.equal(open.style.left, '968px');
+    assert.equal(helper.openButtonDragged, false);
+    open.dispatchEvent({ type: 'click', detail: 0, bubbles: true });
+    assert.equal(panel.hidden, false);
+    assert.equal(open.hidden, true);
+    assert.equal(panel.style.left, '680px');
+    assert.equal(panel.style.top, 'auto');
+    assert.equal(panel.style.bottom, '0px');
+    // The layout now reports the placed panel corner to the next close.
+    panel.offsetLeft = 680;
+    panel.offsetTop = 320;
+
+    // Opening and closing at the same place keeps the button where it was, and
+    // a deliberate panel drop is the only thing that moves it.
+    helper.hidePanel();
+    assert.equal(open.style.left, '968px');
+    assert.equal(open.style.top, '768px');
+    helper.showPanel();
+    assert.equal(panel.style.left, '680px');
+    assert.equal(panel.style.bottom, '0px');
+    helper.hidePanel();
+    assert.equal(open.style.left, '968px');
+    assert.equal(open.style.top, '768px');
+
+    // A dropped panel is the corner the button returns to.
+    helper.showPanel();
+    panel.offsetLeft = 680;
+    panel.offsetTop = 320;
+    header.dispatchEvent({ type: 'mousedown', clientX: 690, clientY: 332 });
+    document.dispatchEvent({ type: 'mousemove', clientX: 500, clientY: 200 });
+    assert.equal(panel.style.left, '490px');
+    assert.equal(panel.style.top, '188px');
+    panel.offsetLeft = 490;
+    panel.offsetTop = 188;
+    document.dispatchEvent({ type: 'mouseup' });
+    assert.equal(panel.style.top, 'auto');
+    assert.equal(panel.style.bottom, '132px');
+    helper.hidePanel();
+    // The button lands on the panel's closest corner that reopens this drop.
+    assert.equal(open.style.left, '778px');
+    assert.equal(open.style.top, '636px');
+
+    // A shrunken viewport pulls the visible button back inside.
+    open.offsetLeft = 778;
+    open.offsetTop = 668;
+    window.innerWidth = 400;
+    window.innerHeight = 300;
+    window.dispatchEvent({ type: 'resize' });
+    assert.equal(open.style.left, '368px');
+    assert.equal(open.style.top, '268px');
+
+    // Both drags own one document listener pair each and release with the mount.
+    assert.equal(document.listeners.get('mousemove').length, 2);
+    assert.equal(document.listeners.get('mouseup').length, 2);
     assert.equal(window.listeners.get('resize').length, 1);
     assert.equal(header.listeners.get('mousedown').length, 1);
+    assert.equal(open.listeners.get('mousedown').length, 1);
     helper.ui.dispose();
     assert.equal(document.listeners.get('mousemove').length, 0);
+    assert.equal(document.listeners.get('mouseup').length, 0);
     assert.equal(window.listeners.get('resize').length, 0);
     assert.equal(header.listeners.get('mousedown').length, 0);
+    assert.equal(open.listeners.get('mousedown').length, 0);
   });
 });
 
@@ -611,4 +814,142 @@ test('copy settlements stay with the originating mount', async () => {
     assert.deepEqual(toasts, ['复制失败: denied', '已复制到剪贴板']);
     helper.ui.dispose();
   });
+});
+
+test('annotation navigation drops old rows, copy data and replies before the next schema arrives', () => {
+  const location = { hostname: 'lanhuapp.com', hash: '#/item/project/detailDetach?image_id=a' };
+  const replies = [];
+  let current = 'a';
+  const { helper, window, copied } = createHelper({
+    location, deferTreeResponses: replies,
+    getSnapshot: (_, id) => id === current ? {
+      data: { ...schema(), id }, imageData: null, layerDataIndex: null, url: 'schema-' + current,
+    } : null,
+  });
+  replies.shift()();
+  const root = keyFor(helper, 'a');
+  helper.treeState.describe(root, 'keep on same image');
+  location.hash += '&extra=1';
+  window.dispatchEvent({ type: 'hashchange' });
+  assert.equal(helper.treeState.descriptions.get(root), 'keep on same image');
+  helper.renderTree();
+  location.hash = '#/item/project/detailDetach?image_id=b';
+  helper.copyNodeAndChildren(root);
+  window.dispatchEvent({ type: 'hashchange' });
+  assert.equal(helper.treeState.nodes.size, 0);
+  assert.equal(helper.treeState.descriptions.size, 0);
+  assert.equal(helper.panel.querySelector('.lanhu-helper-tree'), null);
+  helper.openButton.dispatchEvent({ type: 'dblclick' });
+  helper.copyNodeAndChildren(root);
+  assert.deepEqual(copied, []);
+  helper.renderTree();
+  assert.equal(replies.length, 3);
+  replies.reverse().forEach(reply => reply());
+  replies.length = 0;
+  assert.ok(helper.panel.querySelector('.lanhu-helper-loading'));
+  assert.equal(helper.treeState.tree.length, 0);
+  current = 'b';
+  helper.handleSchemaData();
+  replies.shift()();
+  assert.ok(helper.treeState.byId.has('b'));
+  assert.equal(helper.panel.querySelector('.lanhu-helper-loading'), null);
+});
+
+test('annotation page ensures its source even when the worker has a previous code design cached', () => {
+  const { helper, schemaRequests } = createHelper({
+    location: { hostname: 'lanhuapp.com', hash: '#/item/project/detailDetach?image_id=image-b' },
+    initialSnapshot: { data: schema(), url: 'schema-a', imageDataMissing: true },
+  });
+  assert.ok(helper.treeState.byId.has('text'), 'the initial tree response was non-empty');
+  assert.deepEqual(schemaRequests, [{ type: 'ENSURE_SCHEMA', versionId: '' }]);
+  helper.acceptTree({ status: 'empty', requestId: 42 });
+  assert.equal(schemaRequests.length, 1, 'an empty response does not duplicate the initial request');
+});
+
+for (const initiallyClosed of [false, true]) {
+  test(`annotation suppression survives host removal with the panel initially ${initiallyClosed ? 'closed' : 'open'}`, () => {
+    withRealMount((create) => {
+      const { startAnnotationPanel } = require('../../src/extension/content/page/annotation-panel.mts');
+      const { helper, document, window } = create();
+      helper.handleSchemaData(schema());
+      const key = keyFor(helper, 'text');
+      helper.treeState.describe(key, 'keep across suppressed remount');
+      helper.showPanel();
+      if (initiallyClosed) helper.hidePanel();
+      let dds = false;
+      const controller = startAnnotationPanel({
+        window, document, create: () => helper,
+        isRouteActive: () => true, ddsFrameState: () => (dds ? 'visible' : 'absent'),
+      });
+      dds = true;
+      controller.refresh();
+      const previous = helper.ui;
+      previous.host.remove();
+      assert.equal(previous.signal.aborted, true);
+      assert.notEqual(helper.ui, previous, 'host removal remounts the same owner');
+      assert.equal(helper.panel.hidden, true);
+      assert.equal(helper.openButton.hidden, true, 'no duplicate entry while DDS owns the panel');
+      controller.refresh();
+      assert.equal(helper.openButton.hidden, true);
+      dds = false;
+      controller.refresh();
+      assert.equal(helper.panel.hidden, initiallyClosed);
+      assert.equal(helper.openButton.hidden, !initiallyClosed);
+      assert.equal(helper.treeState.nodes.get(key).description, 'keep across suppressed remount');
+      controller.dispose();
+    });
+  });
+}
+
+test('annotation suppression closes the real remark overlay and preserves saved notes', () => {
+  const { startAnnotationPanel } = require('../../src/extension/content/page/annotation-panel.mts');
+  const { helper, document, window } = createHelper();
+  helper.handleSchemaData(schema());
+  const key = keyFor(helper, 'text');
+  helper.treeState.describe(key, 'saved note');
+  rowFor(helper, 'text').children[3].click();
+  assert.ok(helper.ui.root.querySelector('.lanhu-helper-description-popover'));
+  helper.showPanel();
+  let dds = false;
+  const controller = startAnnotationPanel({
+    window, document, create: () => helper,
+    isRouteActive: () => true, ddsFrameState: () => (dds ? 'visible' : 'hidden'),
+  });
+  dds = true;
+  controller.refresh();
+  assert.equal(helper.ui.root.querySelector('.lanhu-helper-description-popover'), null);
+  assert.equal(helper.descriptionPopoverAnchor, null);
+  assert.equal(rowFor(helper, 'text').classList.contains('remark-active'), false);
+  assert.equal(helper.panel.hidden, true);
+  dds = false;
+  controller.refresh();
+  assert.equal(helper.panel.hidden, false);
+  assert.equal(helper.treeState.nodes.get(key).description, 'saved note');
+  controller.dispose();
+});
+
+test('annotation page mounts the tree, copies nodes and refuses page linking with a hint', async () => {
+  const { helper, document, copied, toasts, schemaRequests } = createHelper({
+    location: { hostname: 'lanhuapp.com', hash: '#/item/project/detailDetach?tid=t&pid=p&image_id=image-1' },
+  });
+  assert.equal(helper.pageMode, 'annotation');
+  assert.equal(helper.pageLinkDisabled, true);
+  assert.deepEqual(schemaRequests, [{ type: 'ENSURE_SCHEMA', versionId: '' }]);
+
+  helper.handleSchemaData(schema(), imageData);
+  const key = keyFor(helper, 'text');
+  const pageNode = addPageNode(document, 'text');
+  let pageClicks = 0;
+  pageNode.click = () => { pageClicks += 1; };
+
+  helper.selectTreeItem(key, rowFor(helper, 'text'));
+  assert.equal(pageClicks, 0);
+  assert.equal(helper.getPageTarget(key), null);
+  assert.equal(helper.treeState.selectedKey, key);
+  assert.deepEqual(toasts, ['标注页不支持页面定位，请切换到“代码”页']);
+
+  helper.copyNodeAndChildren(key);
+  await Promise.resolve();
+  assert.equal(copied.length, 1);
+  assert.equal(copied[0].text, 'Hello');
 });

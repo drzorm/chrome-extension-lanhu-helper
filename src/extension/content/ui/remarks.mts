@@ -48,7 +48,19 @@ export const openDescriptionPopover = (state: RemarkState, button: HTMLElement, 
   textarea.addEventListener(
     'keydown',
     (event) => {
-      if (['Backspace', 'Delete', 'Enter', 'Escape'].includes(event.key)) event.stopPropagation();
+      if (['Backspace', 'Delete', 'Enter'].includes(event.key)) event.stopPropagation();
+    },
+    { signal: state.ui.signal }
+  );
+  // Escape closes the popover from the textarea or its buttons and returns the
+  // focus to the row that owns the remark.
+  popover.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeRemarkFromKeyboard(state);
     },
     { signal: state.ui.signal }
   );
@@ -140,4 +152,10 @@ export const closeDescriptionPopover = (state: RemarkState): void => {
   state.descriptionPopoverNode?.classList.remove('remark-active');
   state.descriptionPopoverAnchor = null;
   state.descriptionPopoverNode = null;
+};
+
+const closeRemarkFromKeyboard = (state: RemarkState): void => {
+  const row = state.descriptionPopoverNode as HTMLElement | null;
+  state.closeDescriptionPopover();
+  row?.focus();
 };

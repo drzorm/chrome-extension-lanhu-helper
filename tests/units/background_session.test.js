@@ -122,6 +122,7 @@ test('background runtime awaits session restore and does not reply to GET_SCHEMA
   const listeners = {};
   const context = {
     URL,
+    structuredClone,
     console: { log() {}, error() {}, warn() {} },
     fetch: async () => assert.fail('runtime recovery must not refetch'),
     chrome: {
@@ -147,6 +148,13 @@ test('background runtime awaits session restore and does not reply to GET_SCHEMA
   assert.equal(listeners.message({ type: 'GET_SCHEMA' }, { tab: { id: 1 } }, () => {
     assert.fail('GET_SCHEMA must not be answered');
   }), false);
+  // Detail pages can request a source without a version; with no image version
+  // yet the Worker answers pending and does not invent a schema URL.
+  const ensured = await new Promise((resolve) => {
+    const asynchronous = listeners.message({ type: 'ENSURE_SCHEMA' }, { tab: { id: 1 } }, resolve);
+    assert.equal(asynchronous, true);
+  });
+  assert.equal(ensured.status, 'pending');
   assert.equal(converted.status, 'ok');
   assert.equal(converted.requestId, 5);
   assert.equal(converted.tree[0].id, 'schema-a');

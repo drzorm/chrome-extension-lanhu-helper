@@ -8,6 +8,7 @@ import { buildTreeData, getImageRewriteStats, normalizeImageData } from '../desi
 
 export interface TreeConversionRequest {
   type: 'CONVERT_TREE';
+  annotationImageId?: unknown;
   requestId: number;
   imageScale: number;
   imageFormat: string;
@@ -64,7 +65,9 @@ type SnapshotCache = { d: unknown; i: unknown; u: unknown; e: Record<string, Cac
 
 // Select the source by sender tab, never by a caller-supplied tab ID or index.
 // Keep this synchronous after relay.ready: one conversion sees one snapshot.
-export const createTreeConversionHandler = (getSnapshot: (tabId: unknown) => TreeConversionSnapshot | null) => {
+export const createTreeConversionHandler = (
+  getSnapshot: (tabId: unknown, annotationImageId?: unknown) => TreeConversionSnapshot | null
+) => {
   // Matching frames in one tab carry the same source. Reuse the converted tree
   // across frames; a request without frame identity always validates.
   const cache = new WeakMap<object, SnapshotCache>();
@@ -74,7 +77,7 @@ export const createTreeConversionHandler = (getSnapshot: (tabId: unknown) => Tre
   ): TreeConversionResponse => {
     if (!isTreeConversionRequest(message)) return { status: 'error', requestId: null };
     const { requestId, imageScale, imageFormat } = message;
-    const snapshot = getSnapshot(sender?.tab?.id);
+    const snapshot = getSnapshot(sender?.tab?.id, message.annotationImageId);
     if (!snapshot) return { status: 'empty', requestId };
     try {
       // Validate the external wire without a JSON round-trip or a projection.

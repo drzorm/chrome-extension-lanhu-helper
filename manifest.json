@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "minimum_chrome_version": "102",
   "name": "蓝湖设计结构助手（非官方）",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "复制蓝湖设计节点 JSON，用于 AI 辅助生成前端代码；支持结构树查看与节点定位。扩展不调用 AI 服务，非蓝湖官方产品。",
   "permissions": [
     "webRequest",
@@ -25,6 +25,15 @@
       ],
       "run_at": "document_idle",
       "all_frames": true
+    },
+    {
+      "matches": [
+        "https://lanhuapp.com/web/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "icons": {

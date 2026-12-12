@@ -7,7 +7,7 @@
 - `type === 'CONVERT_TREE'`。
 - `requestId`：非负安全整数。
 - `imageScale`：数字 1/2/3；`imageFormat`：png/jpg/webp/svg。
-- 选择源快照只使用 Chrome 的 sender.tab.id，不使用调用者传入的 tab/index。
+- 选择源快照只使用 Chrome 的 sender.tab.id，不使用调用者传入的 tab/index。标注页另传 `annotationImageId`（当前路由的 `image_id`）用于限制该标签的快照：须与项目图片接口的 ID 一致且该接口版本与 schema 已绑定版本一致，否则返回 `empty`。DDS 不传该字段。
 
 ## 回复公共条件
 

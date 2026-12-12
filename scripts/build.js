@@ -14,7 +14,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json')));
 // shared bundle, importScripts scanning, or order inferred from the Manifest.
 // CSS bundling expands @import before injecting the text into a constructable sheet.
 const css = esbuild.buildSync({ absWorkingDir: root, entryPoints: ['src/extension/content/ui/styles/content.css'],
-  bundle: true, write: false, outdir: dist, minify: !dev, target: 'chrome102',
+  bundle: true, write: false, outdir: dist, minify: !dev, target: 'chrome102', loader: { '.svg': 'dataurl' },
   legalComments: 'none', charset: 'utf8' });
 const cssText = css.outputFiles.find((file) => file.path.endsWith('.css')).text;
 const result = esbuild.buildSync({

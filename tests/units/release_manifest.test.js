@@ -20,9 +20,10 @@ test('release permissions stay within HTTPS Lanhu and its specific schema bucket
     'https://*.lanhuapp.com/*',
     'https://lanhu-dds-backend.oss-cn-beijing.aliyuncs.com/*'
   ]);
-  for (const entry of manifest.content_scripts) {
-    assert.deepEqual(entry.matches, ['https://dds.lanhuapp.com/*']);
-  }
+  assert.deepEqual(manifest.content_scripts.map(entry => entry.matches), [
+    ['https://dds.lanhuapp.com/*'],
+    ['https://lanhuapp.com/web/*'],
+  ]);
 });
 
 test('release icons have their declared PNG dimensions and exclude the official favicon', () => {

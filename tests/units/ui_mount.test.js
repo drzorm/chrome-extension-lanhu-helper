@@ -5,7 +5,7 @@ const { createDocument } = require('../helpers/dom_fixture');
 // mount.mts reads these from the global scope, exactly as the bundled content script does.
 const installBrowserGlobals = () => {
   const saved = new Map(
-    ['CSSStyleSheet', 'Event', 'MutationObserver', '__LANHU_UI_CSS__', '__LANHU_DEBUG__'].map((key) => [key, globalThis[key]])
+    ['chrome', 'CSSStyleSheet', 'Event', 'MutationObserver', '__LANHU_UI_CSS__', '__LANHU_DEBUG__'].map((key) => [key, globalThis[key]])
   );
   globalThis.CSSStyleSheet = class {
     replaceSync(text) {
@@ -37,16 +37,16 @@ test('one document keeps a single live mount and recreates it after disposal', (
   const { document, restore } = installBrowserGlobals();
   try {
     const first = mountExtensionUI(document);
-    assert.equal(document.getElementById('lanhu-helper-host'), first.host);
+    assert.equal(document.querySelector('lanhu-helper'), first.host);
     assert.equal(first.root.adoptedStyleSheets.length, 1);
     // A second mount reuses the live UI instead of stacking a second host.
     assert.equal(mountExtensionUI(document), first);
     first.dispose();
     assert.equal(first.signal.aborted, true);
-    assert.equal(document.getElementById('lanhu-helper-host'), null);
+    assert.equal(document.querySelector('lanhu-helper'), null);
     const second = mountExtensionUI(document);
     assert.notEqual(second, first);
-    assert.equal(document.getElementById('lanhu-helper-host'), second.host);
+    assert.equal(document.querySelector('lanhu-helper'), second.host);
     second.dispose();
   } finally {
     restore();
@@ -75,15 +75,29 @@ for (const mode of ['open', 'closed']) {
 test(`a stale owned ${mode} host is disposed and removed before the next mount`, () => {
   const { document, restore } = installBrowserGlobals();
   try {
+    const pageHost = document.createElement('lanhu-helper');
+    pageHost.attachShadow({ mode });
+    document.body.appendChild(pageHost);
+    const owned = document.createElement('lanhu-helper');
+    const root = owned.attachShadow({ mode });
+    const overlay = document.createElement('div');
+    overlay.dataset.lanhuOverlays = '';
+    root.appendChild(overlay);
+    document.body.appendChild(owned);
+    globalThis.chrome = { dom: { openOrClosedShadowRoot: host => host === owned ? root : null } };
     const stale = document.createElement('div');
     stale.id = 'lanhu-helper-host';
     stale.dataset.lanhuOwned = 'ui';
     stale.attachShadow({ mode });
     document.body.appendChild(stale);
     const events = [];
+    pageHost.addEventListener('lanhu-helper-dispose', () => events.push('page'));
+    owned.addEventListener('lanhu-helper-dispose', () => events.push('owned'));
     stale.addEventListener('lanhu-helper-dispose', () => events.push('dispose'));
     const ui = mountExtensionUI(document);
-    assert.deepEqual(events, ['dispose']);
+    assert.deepEqual(events, ['owned', 'dispose']);
+    assert.equal(pageHost.isConnected, true);
+    assert.equal(owned.isConnected, false);
     assert.equal(stale.parentElement, null);
     assert.notEqual(ui.host, stale);
     ui.dispose();
@@ -143,7 +157,7 @@ test('pagehide keeps a BFCache placeholder but disposes on a real unload', () =>
     assert.equal(cached.signal.aborted, false);
     document.defaultView.dispatchEvent({ type: 'pagehide', persisted: false });
     assert.equal(cached.signal.aborted, true);
-    assert.equal(document.getElementById('lanhu-helper-host'), null);
+    assert.equal(document.querySelector('lanhu-helper'), null);
   } finally {
     restore();
   }
@@ -165,7 +179,7 @@ test('disposal releases every registered cleanup even when one throws', () => {
     ui.dispose();
     assert.deepEqual(calls, ['first', 'third']);
     assert.equal(warnings.length, 1);
-    assert.equal(document.getElementById('lanhu-helper-host'), null);
+    assert.equal(document.querySelector('lanhu-helper'), null);
   } finally {
     console.warn = warn;
     restore();

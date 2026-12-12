@@ -1,3 +1,4 @@
+import type { PanelPosition } from '../platform/settings.mts';
 import { IMAGE_FORMAT_OPTIONS, IMAGE_SCALE_OPTIONS, INCLUDE_NODE_IDS_STORAGE_KEY } from '../platform/settings.mts';
 
 interface PanelState {
@@ -119,7 +120,7 @@ export const createPanel = (
   state.openButton.className = 'lanhu-helper-open';
   state.openButton.title = '打开设计稿结构';
   state.openButton.type = 'button';
-  state.openButton.textContent = '结构';
+  state.openButton.setAttribute('aria-label', '打开设计稿结构');
   state.openButton.hidden = true;
   state.ui.root.appendChild(state.openButton);
 
@@ -141,13 +142,198 @@ export const showPanel = (state: VisibilityState) => {
   (state.openButton as HTMLButtonElement).hidden = true;
 };
 
+interface Viewport {
+  innerWidth: number;
+  innerHeight: number;
+}
+
+interface ElementSize {
+  width: number;
+  height: number;
+}
+export type { ElementSize };
+
+// A stored anchor may predate a smaller viewport; the button measures itself
+// once it is shown, so the restore only keeps the anchor on this page.
+export const clampAnchorIntoViewport = (position: PanelPosition, viewport: Viewport): PanelPosition => ({
+  left: Math.max(0, Math.min(position.left, viewport.innerWidth)),
+  top: Math.max(0, Math.min(position.top, viewport.innerHeight)),
+});
+
+interface ClampState {
+  panel: HTMLDivElement | null;
+}
+
+// A viewport smaller than the element clamps it to the origin.
+const clampPositionIntoViewport = (
+  position: PanelPosition,
+  size: { width: number; height: number },
+  viewport: Viewport
+): PanelPosition => ({
+  left: Math.max(0, Math.min(position.left, viewport.innerWidth - size.width)),
+  top: Math.max(0, Math.min(position.top, viewport.innerHeight - size.height)),
+});
+
+// Drag offsets are still applied to an element the layout has not measured yet.
+const elementSize = (element: HTMLElement): ElementSize => ({
+  width: Number.isFinite(element.offsetWidth) ? element.offsetWidth : 0,
+  height: Number.isFinite(element.offsetHeight) ? element.offsetHeight : 0,
+});
+
+interface PanelPlacement {
+  left: number;
+  // The edge facing the button is pinned, so growing content never moves that
+  // edge: the top when the panel opens below the button, the bottom when above.
+  top?: number;
+  bottom?: number;
+  // Free vertical space on the chosen side; the panel is capped there so it
+  // never overflows and never has to be clamped away from the button.
+  maxHeight: number;
+}
+
+// The panel replaces the button, sharing both edges of the chosen corner,
+// preferring below/right when it fits there and the other side when it does not.
+// When neither side fits, clamp the panel without moving the button.
+export const placePanelAtOpenButton = (
+  anchor: PanelPosition,
+  button: ElementSize,
+  panel: ElementSize,
+  viewport: Viewport
+): PanelPlacement => {
+  const iconRight = anchor.left + button.width;
+  const roomRight = viewport.innerWidth - anchor.left;
+  const roomLeft = iconRight;
+  const bottom = viewport.innerHeight - anchor.top;
+  const top = anchor.top + button.height;
+  const alignLeft = roomRight >= panel.width || (roomLeft < panel.width && roomRight >= roomLeft);
+  const below = bottom >= panel.height || (top < panel.height && bottom >= top);
+  const rawLeft = alignLeft ? anchor.left : iconRight - panel.width;
+  const placement: PanelPlacement = {
+    left: Math.max(0, Math.min(rawLeft, viewport.innerWidth - panel.width)),
+    maxHeight: Math.max(0, below ? bottom : top),
+  };
+  if (below) placement.top = Math.max(0, Math.min(anchor.top, viewport.innerHeight));
+  else placement.bottom = Math.max(0, Math.min(viewport.innerHeight - top, viewport.innerHeight));
+  return placement;
+};
+
+// When clamped between the two corners, pivot around the button's centre.
+export const panelOriginX = (offset: number, width: number, buttonWidth: number): string => {
+  if (offset <= 0) return 'left';
+  if (offset + buttonWidth >= width) return 'right';
+  return `${offset + buttonWidth / 2}px`;
+};
+
+interface PanelBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+// Content changes can reverse the next opening direction without moving the anchor.
+// After a drop, prefer the closest corner that reproduces the new box.
+export const placeOpenButtonAtPanel = (
+  panel: PanelBox,
+  button: ElementSize,
+  previous: PanelPosition | null,
+  viewport: Viewport,
+  action: 'close' | 'drop' = 'close'
+): PanelPosition => {
+  const visible = (position: PanelPosition) =>
+    position.left >= 0 &&
+    position.top >= 0 &&
+    position.left + button.width <= viewport.innerWidth &&
+    position.top + button.height <= viewport.innerHeight;
+  if (action === 'close' && previous && visible(previous)) return previous;
+
+  const { left, top, width, height } = panel;
+  const right = left + width - button.width;
+  const bottom = top + height - button.height;
+  const corners: PanelPosition[] = [
+    { left, top },
+    { left: right, top },
+    { left, top: bottom },
+    { left: right, top: bottom },
+  ];
+  const distance = (position: PanelPosition) =>
+    previous ? Math.abs(position.left - previous.left) + Math.abs(position.top - previous.top) : 0;
+  const reproduces = (position: PanelPosition) => {
+    const placement = placePanelAtOpenButton(position, button, { width, height }, viewport);
+    const placedTop =
+      placement.top === undefined
+        ? viewport.innerHeight - (placement.bottom ?? 0) - Math.min(height, placement.maxHeight)
+        : placement.top;
+    return Math.abs(placement.left - left) < 1 && Math.abs(placedTop - top) < 1;
+  };
+  const ordered = [...corners].sort((a, b) => distance(a) - distance(b));
+  const reproduced = ordered.find((position) => visible(position) && reproduces(position));
+  return reproduced ?? ordered.find(visible) ?? clampPositionIntoViewport(ordered[0], button, viewport);
+};
+
+type PositionedElement = HTMLElement | null;
+
+// The panel and the collapsed button share one position: the button replaces
+// the panel in place, and opening it puts the panel back in that corner.
+// A hidden element has no box, so nothing is read from it.
+export const readVisiblePosition = (element: PositionedElement): PanelPosition | null => {
+  if (!element || element.hidden) return null;
+  const { offsetLeft: left, offsetTop: top } = element;
+  return Number.isFinite(left) && Number.isFinite(top) ? { left, top } : null;
+};
+
+// Keep a positioned panel reachable after the viewport shrinks. A hidden or
+// unmeasured panel has no usable offsets, so it is left for the next open.
+// An explicit position lets the collapsed button hand its own place over.
+export const clampPanelIntoViewport = (state: ClampState, viewport: Viewport, position?: PanelPosition): boolean => {
+  const panel = state.panel;
+  if (!panel || panel.hidden) return false;
+  const { offsetLeft: left, offsetTop: top, offsetWidth: width, offsetHeight: height } = panel;
+  if (![left, top, width, height].every(Number.isFinite)) return false;
+  const next = clampPositionIntoViewport(position ?? { left, top }, { width, height }, viewport);
+  if (next.left === left && next.top === top) return false;
+  panel.style.left = `${next.left}px`;
+  panel.style.top = `${next.top}px`;
+  panel.style.bottom = 'auto';
+  return true;
+};
+
+interface OpenButtonClampState {
+  openButton: HTMLButtonElement | null;
+}
+// The collapsed button is the only way back into the panel, so it is clamped
+// once it is visible: a hidden button cannot be measured.
+export const clampOpenButtonIntoViewport = (
+  state: OpenButtonClampState,
+  viewport: Viewport,
+  position?: PanelPosition
+): boolean => {
+  const button = state.openButton;
+  if (!button || button.hidden) return false;
+  const { offsetLeft: left, offsetTop: top, offsetWidth: width, offsetHeight: height } = button;
+  if (![left, top, width, height].every(Number.isFinite)) return false;
+  const next = clampPositionIntoViewport(position ?? { left, top }, { width, height }, viewport);
+  if (next.left === left && next.top === top) return false;
+  button.style.left = `${next.left}px`;
+  button.style.top = `${next.top}px`;
+  button.style.bottom = 'auto';
+  return true;
+};
+
 interface DragState {
   panel: HTMLDivElement | null;
   ui: { signal: AbortSignal };
   positionDescriptionPopover(): void;
 }
-export const makePanelDraggable = (state: DragState, header: HTMLDivElement, document: Document): void => {
+export const makePanelDraggable = (
+  state: DragState,
+  header: HTMLDivElement,
+  document: Document,
+  viewport: Viewport,
+  savePosition: (position: PanelPosition) => void
+): void => {
   let isDragging = false;
+  let moved = false;
   let offsetX = 0;
   let offsetY = 0;
 
@@ -163,6 +349,7 @@ export const makePanelDraggable = (state: DragState, header: HTMLDivElement, doc
       }
 
       isDragging = true;
+      moved = false;
       offsetX = event.clientX - (state.panel as HTMLDivElement).offsetLeft;
       offsetY = event.clientY - (state.panel as HTMLDivElement).offsetTop;
     },
@@ -176,9 +363,18 @@ export const makePanelDraggable = (state: DragState, header: HTMLDivElement, doc
         return;
       }
 
-      (state.panel as HTMLDivElement).style.left = `${event.clientX - offsetX}px`;
-      (state.panel as HTMLDivElement).style.top = `${event.clientY - offsetY}px`;
-      (state.panel as HTMLDivElement).style.bottom = 'auto';
+      moved = true;
+      const panel = state.panel as HTMLDivElement;
+      // Drag the full-size box even if the opening transition is still running.
+      panel.classList.remove('lanhu-helper-transition');
+      const next = clampPositionIntoViewport(
+        { left: event.clientX - offsetX, top: event.clientY - offsetY },
+        elementSize(panel),
+        viewport
+      );
+      panel.style.left = `${next.left}px`;
+      panel.style.top = `${next.top}px`;
+      panel.style.bottom = 'auto';
       state.positionDescriptionPopover();
     },
     { signal: state.ui.signal }
@@ -187,7 +383,90 @@ export const makePanelDraggable = (state: DragState, header: HTMLDivElement, doc
   document.addEventListener(
     'mouseup',
     () => {
+      if (isDragging && moved) {
+        const panel = state.panel as HTMLDivElement;
+        savePosition({ left: panel.offsetLeft, top: panel.offsetTop });
+      }
       isDragging = false;
+    },
+    { signal: state.ui.signal }
+  );
+};
+
+// Pointer jitter inside this distance stays a click on the collapsed button.
+const OPEN_BUTTON_DRAG_THRESHOLD = 3;
+
+interface OpenButtonDragState {
+  openButton: HTMLButtonElement | null;
+  openButtonDragged: boolean;
+  ui: { signal: AbortSignal };
+}
+// The collapsed button drags the shared panel position and is clamped while
+// dragging; a drag never reaches the click that reopens the panel.
+export const makeOpenButtonDraggable = (
+  state: OpenButtonDragState,
+  document: Document,
+  viewport: Viewport,
+  savePosition: (position: PanelPosition) => void
+): void => {
+  const button = state.openButton as HTMLButtonElement;
+  let isDragging = false;
+  let moved = false;
+  let startX = 0;
+  let startY = 0;
+  let offsetX = 0;
+  let offsetY = 0;
+  let position: PanelPosition = { left: 0, top: 0 };
+
+  button.addEventListener(
+    'mousedown',
+    (event) => {
+      isDragging = true;
+      moved = false;
+      state.openButtonDragged = false;
+      startX = event.clientX;
+      startY = event.clientY;
+      offsetX = event.clientX - button.offsetLeft;
+      offsetY = event.clientY - button.offsetTop;
+    },
+    { signal: state.ui.signal }
+  );
+
+  document.addEventListener(
+    'mousemove',
+    (event) => {
+      if (!isDragging) {
+        return;
+      }
+
+      if (
+        !moved &&
+        Math.abs(event.clientX - startX) <= OPEN_BUTTON_DRAG_THRESHOLD &&
+        Math.abs(event.clientY - startY) <= OPEN_BUTTON_DRAG_THRESHOLD
+      ) {
+        return;
+      }
+
+      moved = true;
+      position = clampPositionIntoViewport(
+        { left: event.clientX - offsetX, top: event.clientY - offsetY },
+        elementSize(button),
+        viewport
+      );
+      button.style.left = `${position.left}px`;
+      button.style.top = `${position.top}px`;
+      button.style.bottom = 'auto';
+    },
+    { signal: state.ui.signal }
+  );
+
+  document.addEventListener(
+    'mouseup',
+    () => {
+      state.openButtonDragged = isDragging && moved;
+      if (state.openButtonDragged) savePosition(position);
+      isDragging = false;
+      moved = false;
     },
     { signal: state.ui.signal }
   );

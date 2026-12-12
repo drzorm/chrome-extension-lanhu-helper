@@ -12,6 +12,7 @@ interface MessageHost {
 interface FeedState {
   ui: { signal: AbortSignal; onDispose(callback: () => void): void };
   schemaRevision: number;
+  annotationImageId?: string;
   treeRequestId: number;
   imageScale: number;
   imageFormat: string;
@@ -51,7 +52,9 @@ export const requestLatestTree = (state: FeedState, chrome: MessageHost, refresh
     if (current()) state.reportTransportError(message);
   };
   try {
-    chrome.runtime.sendMessage({ type: 'CONVERT_TREE', requestId, imageScale, imageFormat }, (reply) => {
+    const request: TreeConversionRequest = { type: 'CONVERT_TREE', requestId, imageScale, imageFormat };
+    if (state.annotationImageId !== undefined) request.annotationImageId = state.annotationImageId;
+    chrome.runtime.sendMessage(request, (reply) => {
       // Read lastError inside the callback even for an obsolete response.
       const transportError = chrome.runtime.lastError;
       if (!current()) return;

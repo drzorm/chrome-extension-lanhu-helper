@@ -8,6 +8,11 @@ export const IMAGE_FORMAT_OPTIONS = [
 export const IMAGE_SCALE_STORAGE_KEY = 'lanhu-helper-image-scale';
 export const IMAGE_FORMAT_STORAGE_KEY = 'lanhu-helper-image-format';
 export const INCLUDE_NODE_IDS_STORAGE_KEY = 'lanhu-helper-include-ids';
+export const PANEL_POSITION_STORAGE_KEY = 'lanhu-helper-panel-position';
+export interface PanelPosition {
+  left: number;
+  top: number;
+}
 
 export const createContentSettings = (host: Pick<Window, 'localStorage'>) => {
   // Settings are synchronous and per-origin; denied storage must not prevent
@@ -38,5 +43,16 @@ export const createContentSettings = (host: Pick<Window, 'localStorage'>) => {
     return IMAGE_FORMAT_OPTIONS.some((option) => option.value === format) ? format : 'png';
   }
 
-  return { readSetting, writeSetting, getStoredImageScale, getStoredImageFormat };
+  function getStoredPanelPosition(): PanelPosition | null {
+    try {
+      const value = JSON.parse(readSetting(PANEL_POSITION_STORAGE_KEY) || 'null');
+      return value && Number.isFinite(value.left) && Number.isFinite(value.top)
+        ? { left: value.left, top: value.top }
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  return { readSetting, writeSetting, getStoredImageScale, getStoredImageFormat, getStoredPanelPosition };
 };

@@ -63,7 +63,7 @@ node scripts/validation/validation-prepare.js $cache $url
 
 - 固定 init 新案例 → 每稿新标签页 → 固定 `validation-acquire-page.js` 核验详情/DDS 身份与就绪 → `validation-acquire.js prepare` → MCP **真实点击根复制** → 立即 `capture` → `reference` 下载/核验原图。正常一次，针对性重试至多一次。
 - 核验实际扩展已加载；需安装/重载但工具不支持时请求用户加载对应 dist，不加载根目录、不声称未加载的扩展已验证。登录请求用户配合，不读令牌/Cookie、不绕权。
-- UI 查询只走当前 `#lanhu-helper-host[data-lanhu-owned="ui"]` 的 open ShadowRoot（验证使用开发包；正式包为 closed）；蓝湖查询走 document，不用内外 DOM 万能回退。
+- UI 查询只走当前 含 `[data-lanhu-overlays]` 阴影节点的 `lanhu-helper` 的 open ShadowRoot（验证使用开发包；正式包为 closed）；蓝湖查询走 document，不用内外 DOM 万能回退。
 - 复制哨兵仅在允许覆盖剪贴板时写；不得隔离世界挂钩/读取扩展内部状态冒充复制。输入原文与 SHA 保留，不拼接、不删困难节点；不能取得复制则请求用户导出。
 - 原始缓存缺失须同次补齐 store/inspect。基准优先 design-export，DDS 截图仅次级且标 dds-screenshot；子树只对相同裁切区域。原图不可得明确降级/阻塞，不以 DDS 一致证明高保真。
 - 正常采集不保存探索性快照/截图；仅失败时保存必要 diagnostics，遵守采集预算。不把 DOM 稳定当作 imageData 完整证明。

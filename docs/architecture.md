@@ -79,7 +79,8 @@
 | core/conversion/rules/layout/inline-row-widths.mts | 文字槽和绘制槽构成的固定宽度证明，只输出局部宽度补丁；`inline:` 消费者使用 `VectorFactIndex<'inline'>`；泛型保留修正项的实际 child 源类型，直接接入源准备端口（无双重断言） |
 | core/conversion/rules/layout/loop-inline-gap.mts | 循环实例的绑定图片按源导出框校正行内间距，并为带留白的循环图片保留逻辑盒、按源绘制框绘绝对装饰；`image:` 使用 `readVectorFact`，`inline:` 使用 `scanVectorFacts` 动态前缀扫描；frame/layer 经 `isRecord` 类型守卫 |
 | core/assets/image-usage.mts | 渲染后的图片改写覆盖统计，不作为资源转换证据 |
-| extension/background/entry.mts / schema-relay.mts | MV3 注册、按标签中继及会话存储；后台索引准备与整树转换；向 Content 只推送失效通知，不应答 GET_SCHEMA 拉取。会话条目以 JSON 文本存储，避免 Chrome 按字母排序的对象字典改变恢复后的源键序；对象形式的缓存条目仍可恢复；`SchemaPayload.data`/`layerDataIndex` 使用源/索引类型视图，raw `imageData` 保持 unknown |
+| extension/background/entry.mts / schema-relay.mts | MV3 注册、按标签中继及会话存储；后台索引准备与整树转换；向 Content 只推送失效通知，不应答 GET_SCHEMA 拉取。会话条目以 JSON 文本存储，避免 Chrome 按字母排序的对象字典改变恢复后的源键序；对象形式的缓存条目仍可恢复；`SchemaPayload.data`/`layerDataIndex` 使用源/索引类型视图，raw `imageData` 保持 unknown。标注页不请求 schema.json 时，relay 从 `/api/project/image` 的 `versions[0].id`（缺失时 `latest_version`）取得图层数据版本，经注入的解析端口补取同一 code schema；代码页捕获仍是主路径，序号较旧的结果丢弃，同一版本并发请求合并，无版本且无图片版本时保持 pending |
+| extension/background/schema-source.mts | 按 DDS `store_schema_revise` 响应用浏览器会话解析当前版本 code schema 地址；只接受 HTTPS 的 schema OSS 主机且路径以 `/schema.json` 结尾，超时/登录失效/缺失版本返回 null，不跟随其它主机 |
 | extension/background/tree-conversion.mts | 后台整树转换；按 sender tab 选择 Worker 自有快照（不克隆），返回树、设计身份及逐节点图片计数；无快照返回 empty；`TreeConversionRequestView` 由请求 guard 校验；源快照在转换 try 内经 validateConversionSource 验证，非法源返回带 requestId 的 TypeError 响应，合法源按原引用转换；同一 tab 的另一匹配 frame 在 source 身份/设置不变时复用已转换树（无 frameId 请求保持逐次校验/重建，新 imageData/index/url 身份重新校验；每 snapshot 最多 3 个设置）；逐节点图片统计只读取 image/URL 背景节点 |
 | core/conversion/loop-tree.mts | 作用域、子树展开路径、nth 位置与循环元数据；递归节点编排仍在 parser |
 | core/conversion/rules/layout/flex-image-minimum.mts | 固定主尺寸下保留替换元素固有最小尺寸的门禁 |
@@ -97,17 +98,20 @@
 | core/conversion/passes/font-families.mts | 固定字体映射和占位统计，保留原字重优先级 |
 | core/conversion/passes/text-line-boxes.mts | 渐变文字/同排文字行盒、普通单行过大行距及堆叠 CJK 行距后处理 |
 | core/conversion/passes/flex-sizing.mts | 固定主尺寸、全部在流尺寸/间距可证时的溢出收缩约束 |
-| extension/content/entry.mts | strict Content 入口与挂载生命周期、树状态和事件组合接线 |
-| extension/content/tree-page-link.mts | 显式跨UI/页面integration：唯一目标定位与双向选择；页面查询只在document |
+| extension/content/entry.mts | strict Content 入口、宿主模式与挂载生命周期、树状态和事件组合接线；标注页禁用页面定位并提示切换代码页 |
+| extension/content/tree-page-link.mts | 显式跨UI/页面integration：唯一目标定位与双向选择；页面查询只在document；标注页不查询页面，仅保留选中与提示 |
 | extension/content/tree-view.mts | 后台树→可编辑状态→增量UI；同稿复用、滚动、错误回退；按存活节点汇总后台图片统计 |
 | extension/content/copy-node.mts | 复制编排：未找到节点提示、debug id/bounds 开关、同步序列化失败与按挂载归属的剪贴板回调 |
 | extension/content/ui/toast.mts | 提示节点的 overlay 归属、abort 门禁与10/2000/300定时链 |
-| extension/content/ui/panel.mts / remarks.mts | 面板/开启按钮构造、拖动、`hidePanel`/`showPanel`可见性与备注控件，作用域限定在当前挂载 |
-| extension/content/ui/events.mts | 当前挂载的panel控件委托、参数/滚动及document/resize事件绑定；保留原分支传播策略，监听归属ui.signal |
+| extension/content/ui/panel.mts / remarks.mts | 面板/开启按钮构造、面板展开时覆盖开启按钮的位置（优先共用内角，左右空间均不足时夹紧面板并保留图标锚点）并限制到可用高度、关闭时保留仍在视口内的原锚点，不因内容高度变化重新选角；拖放面板、首次定位或锚点越界时优先选择能还原面板的最近内角，拖放后固定所选角对应的顶边或底边、拖动边界（拖动及显示时按视口夹紧）、`hidePanel`/`showPanel`可见性与备注控件（Esc 关闭并回到行焦点），作用域限定在当前挂载 |
+| extension/content/ui/events.mts | 当前挂载的panel控件委托（树行 roving tabindex、↑/↓/Home/End 移动、←/→ 折叠与进入子行、Enter/空格 选中）、参数/滚动及document/resize事件绑定；拖动后的开启按钮点击不再打开面板；resize 时先重新夹紧面板和开启按钮位置再定位备注弹窗；保留原分支传播策略，监听归属ui.signal |
 | extension/content/platform/tree-response.mts | 完整树消息边界验证：JSON 数据图、状态、逐节点必需/可选字段、唯一 treeKey 及图片统计归属/计数；合法载荷原样通过，不导入转换或源分析运行时 |
 | extension/content/platform/tree-feed.mts | 后台树异步订阅/请求；请求序号、revision、设置与挂载归属门禁；消息传输失败与转换失败分开处理（不丢已应用树），无本地转换回退 |
-| extension/content/ui/tree-renderer.mts / tree-selection.mts | 面板树增量渲染、展开和选中，不查询原生 DDS 页面 |
+| extension/content/platform/schema-source.mts | 向后台发送 ENSURE_SCHEMA；DDS 帧带 hash 中的 version_id，标注页不带版本由后台按图片接口推断；只发版本身份，不传源数据，失效 runtime 静默 |
+| extension/content/ui/tree-renderer.mts / tree-selection.mts | 面板树增量渲染、展开和选中；树/行/开关的 role、每个树的单个 roving tabIndex 与 aria-selected/aria-expanded 随状态同步（选中行或首个可见行持有 Tab 停靠点，开关不进 Tab 序列）；不查询原生 DDS 页面 |
 | extension/content/page/selection.mts | DDS 祖先 ID 定位，不访问 Shadow UI |
+| extension/content/page/host-mode.mts | 区分 dds/标注/其它宿主，识别详情页 `image_id` 路由、读取 DDS version 与 DDS iframe 状态（absent/hidden/visible；按 host 过滤不依赖元素 id，absent 不做布局测量）；只有详情页且无可见 DDS 帧时允许标注页面板 |
+| extension/content/page/annotation-panel.mts | 标注页 SPA 面板生命周期：设计路由内按需创建，可见 DDS 帧时隐藏而非销毁（保留备注/滚动），离开设计路由时 dispose；不读取转换数据 |
 | extension/content/platform/settings.mts | 同源同步设置读取，保留默认值及存储拒绝回退 |
 | extension/content/platform/clipboard.mts | Clipboard API 与 execCommand 回退；回退临时 textarea 在 finally 移除 |
 | extension/content/state/tree-state.ts | 面板身份索引、备注、展开/选中/滚动状态 |
@@ -149,6 +153,16 @@ Content tree-feed → revision / 图片设置 / 挂载归属过滤 → 完整树
 源 schema、图片数据和索引留在 Worker；Content 不导入转换、源分析或资源验证链，也没有本地转换回退。成功响应只携带树、设计身份和逐节点图片计数；Content 的 tree-response 迭代验证 JSON 数据图、每个节点、唯一 treeKey 与统计归属/计数，合法回复原样传入，未知 JSON 元数据不投影。无效回复保留当前树与编辑且不递增 revision；详见 [树消息契约](tree-message-contract.md)。
 
 无快照的 `empty` 与传输失败均保留当前树；Worker 显式转换错误才进入错误占位。等待期不阻断当前树交互。同稿编辑在新树应用时重放，不同设计清空。
+
+## 源配对与会话恢复
+
+图片接口提供版本时，relay 把版本与已准备的图片/索引一起暂存为 pending；只有版本解析端口确认该版本对应当前 schema URL 后，才整体应用。请求期间发生更晚 schema 捕获的带版本图片不丢弃，同样暂存为 pending 等该版本解析；无版本图片仍按原门禁丢弃。schema 已绑定版本时，不同版本不能仅靠复用的根 ID 配对；schema 没有版本证据时沿用原有根匹配（图片显式带画板根且不匹配仍拒绝配对）。缺失版本的响应不沿用上一次图片版本。无版本捕获仍可使用原有根匹配；图片无根、无版本且当前 schema 也无版本身份时保留旧捕获路径，不把该路径升级成版本证据。
+
+代码页直接捕获的 schema 不从最新图片响应猜版本。URL 身份查询只确认当前捕获 URL，不因较旧图片的版本解析到另一 URL 就替换捕获；标注页已请求补源时，图片接口驱动完整 schema 补取。相同 URL 经解析确认用于另一版本时，重新配对该版本的图片/索引，不能保留前一版本资源。未带版本的面板补源请求只在图片证据新于已应用 schema 捕获时沿用图片版本；更晚的未绑定 schema 捕获不会被更旧的图片版本替换，改为保持 pending，DDS hash 的显式版本不受此约束。
+
+代码页对修订接口的依赖是可选的：捕获的 schema 没有版本时，图片先按画板根配对，解析端口只用于补充版本/URL 绑定；只有图片无画板根、根冲突或换稿时序缺少版本证据时才暂存 pending。解析失败不阻塞结构树，带版本图片保持 pending 等待后续图片/结构捕获或面板请求重试，不退回根猜测；该降级是预期行为，不作为缺陷回改。
+
+会话 JSON 同时保存 pending 图片、已准备索引及解析得到的版本/URL 绑定；Worker 恢复后可由匹配的 schema 捕获完成配对，无需重建索引。过期图片请求、较旧 schema 请求与已移除标签仍受序号和归属门禁约束。额度不足时仍退回 schema-only，但保留版本/URL 及补取状态，不把丢失图片误报成已有图片。这些内部身份字段不进入树消息或公开复制 JSON。
 
 ## 矢量索引
 

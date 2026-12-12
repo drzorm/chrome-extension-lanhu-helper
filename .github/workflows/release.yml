@@ -1,6 +1,6 @@
 name: release
 
-# 推 tag（v1.2.0 等）即构建并创建 GitHub Release，附件为 Chrome 可安装的 zip。
+# 推 tag（v1.2.1 等）即构建并创建 GitHub Release，附件为 Chrome 可安装的 zip。
 on:
   push:
     tags: ['v*']

@@ -8,11 +8,19 @@ const createFakeElement = (tagName) => ({
   className: '',
   dataset: {},
   style: {},
+  attributes: {},
   children: [],
   title: '',
+  tabIndex: -1,
   appendChild(node) {
     this.children.push(node);
     return node;
+  },
+  setAttribute(name, value) {
+    this.attributes[name] = String(value);
+  },
+  removeAttribute(name) {
+    delete this.attributes[name];
   },
   set textContent(value) {
     this._textContent = value;
@@ -32,6 +40,46 @@ const createFakeDocument = () => ({
       textContent
     };
   }
+});
+
+test('createTreeRoot exposes a single-tab tree with roving rows', () => {
+  const doc = createFakeDocument();
+  const root = createTreeRoot(doc, [
+    {
+      id: 'root',
+      type: 'block',
+      treeKey: 'k-root',
+      children: [
+        { id: 'mid', type: 'block', treeKey: 'k-mid', children: [{ id: 'leaf', type: 'text', text: 'x', treeKey: 'k-leaf', children: [] }] },
+        { id: 'leaf2', type: 'text', text: 'y', treeKey: 'k-leaf2', children: [] },
+      ],
+    },
+  ]);
+
+  assert.equal(root.attributes.role, 'tree');
+  const item = root.children[0];
+  assert.equal(item.attributes.role, 'none');
+  const row = item.children[0];
+  assert.equal(row.attributes.role, 'treeitem');
+  assert.equal(row.attributes['aria-selected'], 'false');
+  assert.equal(row.attributes['aria-expanded'], 'true');
+  // The tree has exactly one Tab stop: its first row.
+  assert.equal(row.tabIndex, 0);
+  const toggle = row.children[0];
+  assert.equal(toggle.attributes.role, 'button');
+  assert.equal(toggle.tabIndex, -1, 'the disclosure leaves the tab order');
+  assert.equal(toggle.attributes['aria-expanded'], 'true');
+  assert.equal(toggle.attributes['aria-label'], '折叠子节点');
+  assert.equal(item.children[1].attributes.role, 'group');
+  const childRow = item.children[1].children[0].children[0];
+  assert.equal(childRow.tabIndex, -1, 'only the roving row is tabbable');
+
+  const leafRow = item.children[1].children[1].children[0];
+  assert.equal(leafRow.attributes['aria-expanded'], undefined, 'leaf rows carry no expanded state');
+  assert.equal(leafRow.tabIndex, -1);
+  assert.equal(leafRow.children[0].tabIndex, -1, 'leaf toggles stay out of the tab order');
+  assert.equal(leafRow.children[0].attributes.role, 'presentation');
+  assert.equal(leafRow.children[0].attributes['aria-label'], undefined);
 });
 
 test('createTreeRoot writes labels through textContent', () => {

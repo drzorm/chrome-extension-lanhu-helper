@@ -3,9 +3,10 @@ import { verifySolidShapeGroups } from '../platform/verify-vector-assets.mts';
 import { buildLayerDataIndex } from '../vector-composition.mts';
 import type { RelayStorage } from './schema-relay.mts';
 import { createSchemaRelay } from './schema-relay.mts';
+import { createSchemaSource } from './schema-source.mts';
 import { createTreeConversionHandler } from './tree-conversion.mts';
 
-type RuntimeMessage = { type?: unknown } | null | undefined;
+type RuntimeMessage = { type?: unknown; versionId?: unknown } | null | undefined;
 type ConversionSender = Parameters<ReturnType<typeof createTreeConversionHandler>>[1];
 interface BrowserBackground {
   storage: { session?: RelayStorage };
@@ -39,6 +40,8 @@ const IMAGE_URL_PATTERN = 'https://lanhuapp.com/api/project/image?*';
 
 console.log('[蓝湖助手] SW启动');
 
+const schemaSource = createSchemaSource(fetch);
+
 const relay = createSchemaRelay({
   fetchImpl: fetch,
   // Conflict lists are Worker-local: the index is persisted as JSON text in session
@@ -47,6 +50,7 @@ const relay = createSchemaRelay({
     stripRuntimeIndexSlots(await verifySolidShapeGroups(buildLayerDataIndex(imageData), fetchImpl)),
   storage: chrome.storage.session,
   getOpenTabIds: async () => new Set((await chrome.tabs.query({})).map((tab) => tab.id)),
+  resolveSchemaUrl: schemaSource.resolveSchemaUrl,
   sendMessage: async (tabId) => {
     // Source data and indexes stay in the Worker. Each frame requests a tree
     // using its own image settings after receiving this invalidation.
@@ -84,6 +88,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       .catch((error) => {
         console.error('[蓝湖助手] 消息失败:', error);
         sendResponse({ status: 'error', requestId: null });
+      });
+    return true;
+  }
+  if (message?.type === 'ENSURE_SCHEMA') {
+    relay.ready
+      .then(() => relay.ensureSchema(sender?.tab?.id, message.versionId))
+      .then((result) => sendResponse({ status: result.status }))
+      .catch((error) => {
+        console.error('[蓝湖助手] 补取设计源失败:', error);
+        sendResponse({ status: 'error' });
       });
     return true;
   }

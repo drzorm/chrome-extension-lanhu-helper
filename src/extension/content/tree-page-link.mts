@@ -1,5 +1,5 @@
 import { getClosestElementId } from './page/selection.mts';
-import { syncTreeSelection } from './ui/tree-selection.mts';
+import { setRovingRow, syncTreeSelection } from './ui/tree-selection.mts';
 
 // Crosses the UI/page boundary deliberately: UI items are supplied by their
 // owner, while official targets are queried only in the supplied document.
@@ -18,6 +18,7 @@ interface TreePageLinkOwner {
     collapsed: Pick<Set<string>, 'delete'>;
   };
   isSelectingFromTree: boolean;
+  pageLinkDisabled: boolean;
   getPageTarget(treeKey: string): HTMLElement | null;
   showToast(message: string): void;
 }
@@ -28,6 +29,7 @@ export const getPageTarget = (
   doc: Document,
   escapeId: (id: string) => string
 ) => {
+  if (owner.pageLinkDisabled) return null;
   const node = owner.treeState.nodes.get(treeKey);
   // Repeated template ids do not identify a unique official DOM instance.
   if (!node?.id || owner.treeState.byId.get(node.id)?.length !== 1) return null;
@@ -37,10 +39,18 @@ export const getPageTarget = (
 
 export const selectTreeItem = (owner: TreePageLinkOwner, treeKey: string, nodeElement: HTMLElement) => {
   if (!owner.treeState.nodes.has(treeKey)) return;
-  owner.treeItems.get(owner.treeState.selectedKey)?.children[0].classList.remove('selected');
+  const previousRow = owner.treeItems.get(owner.treeState.selectedKey)?.children[0];
+  previousRow?.classList.remove('selected');
+  previousRow?.setAttribute('aria-selected', 'false');
   owner.treeState.selectedKey = treeKey;
   nodeElement.classList.add('selected');
+  nodeElement.setAttribute('aria-selected', 'true');
+  setRovingRow(nodeElement);
 
+  if (owner.pageLinkDisabled) {
+    owner.showToast('标注页不支持页面定位，请切换到“代码”页');
+    return;
+  }
   const target = owner.getPageTarget(treeKey);
   if (!target) {
     owner.showToast('该节点无法唯一定位到页面，仍可复制和备注');
@@ -56,6 +66,7 @@ export const selectTreeItem = (owner: TreePageLinkOwner, treeKey: string, nodeEl
 
 export const handleDocumentClick = (owner: TreePageLinkOwner, event: MouseEvent) => {
   if (
+    owner.pageLinkDisabled ||
     owner.isSelectingFromTree ||
     !owner.treeData ||
     !owner.panel ||

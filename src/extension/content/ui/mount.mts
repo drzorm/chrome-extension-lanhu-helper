@@ -3,8 +3,10 @@
 declare const __LANHU_UI_CSS__: string;
 declare const __LANHU_DEBUG__: boolean | undefined;
 
+declare const chrome: { dom?: { openOrClosedShadowRoot(host: Element): ShadowRoot | null } };
+
 export interface MountedUI {
-  host: HTMLDivElement;
+  host: HTMLElement;
   root: ShadowRoot;
   overlay: HTMLDivElement;
   signal: AbortSignal;
@@ -14,13 +16,30 @@ export interface MountedUI {
 }
 const mounted = new WeakMap<Document, MountedUI>();
 const isolation = `
-:host { font: initial; line-height: normal; color: initial; }
+:host {
+  all: initial !important;
+  position: fixed !important;
+  inset: 0 !important;
+  display: block !important;
+  pointer-events: none !important;
+  overflow: visible !important;
+  z-index: 2147483647 !important;
+}
 .lanhu-helper-panel, .lanhu-helper-open, .lanhu-helper-description-popover { pointer-events: auto; }
 `;
 
 export const mountExtensionUI = (doc: Document, onHostRemoved?: () => void): MountedUI => {
   const previous = mounted.get(doc);
   if (previous && !previous.signal.aborted) return previous;
+  // A page may use the same tag. Only dispose hosts with our shadow overlay.
+  const dom = typeof chrome === 'undefined' ? undefined : chrome.dom;
+  for (const candidate of doc.querySelectorAll('lanhu-helper')) {
+    const root = candidate.shadowRoot ?? dom?.openOrClosedShadowRoot(candidate);
+    if (!root?.querySelector('[data-lanhu-overlays]')) continue;
+    candidate.dispatchEvent(new Event('lanhu-helper-dispose'));
+    candidate.remove();
+  }
+  // Clean up an older injected div after an extension update.
   const stale = doc.getElementById('lanhu-helper-host');
   if (stale?.dataset.lanhuOwned === 'ui') {
     stale.dispatchEvent(new Event('lanhu-helper-dispose'));
@@ -29,11 +48,7 @@ export const mountExtensionUI = (doc: Document, onHostRemoved?: () => void): Mou
   const controller = new AbortController();
   const timers = new Set<ReturnType<typeof setTimeout>>();
   const cleanups = new Set<() => void>();
-  const host = doc.createElement('div');
-  host.id = 'lanhu-helper-host';
-  host.dataset.lanhuOwned = 'ui';
-  host.style.cssText =
-    'all:initial!important;position:fixed!important;inset:0!important;display:block!important;pointer-events:none!important;overflow:visible!important;z-index:2147483647!important;';
+  const host = doc.createElement('lanhu-helper');
   const root = host.attachShadow({
     mode: typeof __LANHU_DEBUG__ === 'undefined' || __LANHU_DEBUG__ ? 'open' : 'closed',
   });

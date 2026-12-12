@@ -36,8 +36,11 @@ function runContentFixture(source, context, options = {}) {
       };
     }
     if (file === './src/extension/content/platform/settings.mts') return require('../../src/extension/content/platform/settings.mts');
+    if (file === './src/extension/content/platform/schema-source.mts') return require('../../src/extension/content/platform/schema-source.mts');
     if (file === './src/extension/content/platform/clipboard.mts') return context.clipboard ?? require('../../src/extension/content/platform/clipboard.mts');
     if (file === './src/extension/content/page/selection.mts') return require('../../src/extension/content/page/selection.mts');
+    if (file === './src/extension/content/page/host-mode.mts') return require('../../src/extension/content/page/host-mode.mts');
+    if (file === './src/extension/content/page/annotation-panel.mts') return require('../../src/extension/content/page/annotation-panel.mts');
     if (file === './src/extension/content/tree-page-link.mts') return require('../../src/extension/content/tree-page-link.mts');
     if (file === './src/extension/content/tree-view.mts') return require('../../src/extension/content/tree-view.mts');
     if (file === './src/extension/content/copy-node.mts') return require('../../src/extension/content/copy-node.mts');

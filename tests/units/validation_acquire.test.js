@@ -191,9 +191,10 @@ test('DDS readiness waits for stable DOM without waiting for lazy panel thumbnai
   };
   const doc = { URL: 'https://dds.lanhuapp.com/#/?version_id=version-1',
     images: [{ closest: () => panel, complete: false }],
-    querySelector: (s) => s === '#lanhu-helper-host[data-lanhu-owned="ui"]'
-      ? { shadowRoot: { querySelector: (selector) => selector === '.lanhu-helper-panel' ? panel : null } } : null,
-    querySelectorAll: (s) => s === '[id]' ? [root] : [],
+    querySelector: () => null,
+    querySelectorAll: (s) => s === 'lanhu-helper'
+      ? [{ shadowRoot: { querySelector: selector => selector === '[data-lanhu-overlays]' || (selector === '.lanhu-helper-panel' ? panel : null) } }]
+      : s === '[id]' ? [root] : [],
     defaultView: { innerWidth: 1000, innerHeight: 800, devicePixelRatio: 1,
       getComputedStyle: () => ({ width: '100px', height: '200px' }) } };
   let waits = 0;
@@ -217,10 +218,10 @@ test('page summary reads extension UI only from its owned ShadowRoot in the supp
     shadowQueries.push(s);
     return s === '.lanhu-helper-panel' ? panel : { textContent: 'shadow toast' };
   } };
-  const doc = { URL: target.url, images: [], querySelectorAll: () => [],
+  const doc = { URL: target.url, images: [],
+    querySelectorAll: s => s === 'lanhu-helper' ? [{ shadowRoot: { querySelector: () => null } }, { shadowRoot }] : [],
     querySelector: (s) => {
       pageQueries.push(s);
-      if (s === '#lanhu-helper-host[data-lanhu-owned="ui"]') return { shadowRoot };
       if (s.startsWith('.lanhu-helper-')) throw new Error('UI lookup escaped ShadowRoot');
       return null;
     }, defaultView: { innerWidth: 1000, innerHeight: 800, devicePixelRatio: 1 } };
@@ -229,13 +230,13 @@ test('page summary reads extension UI only from its owned ShadowRoot in the supp
   assert.equal(result.panel.scale, '2');
   assert.equal(result.panel.format, 'webp');
   assert.equal(result.toast, 'shadow toast');
-  assert.deepEqual(shadowQueries, ['.lanhu-helper-panel', '.lanhu-helper-toast']);
+  assert.deepEqual(shadowQueries, ['[data-lanhu-overlays]', '.lanhu-helper-panel', '.lanhu-helper-toast']);
   assert.ok(pageQueries.includes('.detail-image .big-img'));
 
   // Neither a missing host nor a host without an open root may fall back to page UI lookalikes.
   for (const host of [null, { shadowRoot: null }]) {
+    doc.querySelectorAll = s => s === 'lanhu-helper' && host ? [host] : [];
     doc.querySelector = (s) => {
-      if (s === '#lanhu-helper-host[data-lanhu-owned="ui"]') return host;
       if (s.startsWith('.lanhu-helper-')) throw new Error('Unexpected Light DOM UI fallback');
       return null;
     };

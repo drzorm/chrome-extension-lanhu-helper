@@ -79,17 +79,47 @@ export const createLabel = (doc: Document, node: TreePresentation) => {
   return label;
 };
 
+// Rows are the focusable treeitems and the only Tab entry of the tree is the
+// roving row; a non-leaf toggle still exposes its state but stays out of the tab
+// order, so Tab never walks every disclosure.
+const applyRowAccessibility = (
+  row: HTMLElement,
+  toggle: HTMLElement,
+  hasChildren: boolean,
+  collapsed: boolean,
+  selected: boolean
+) => {
+  row.tabIndex = -1;
+  row.setAttribute('role', 'treeitem');
+  row.setAttribute('aria-selected', String(selected));
+  if (hasChildren) row.setAttribute('aria-expanded', String(!collapsed));
+  else row.removeAttribute('aria-expanded');
+  toggle.tabIndex = -1;
+  if (!hasChildren) {
+    toggle.setAttribute('role', 'presentation');
+    toggle.removeAttribute('aria-expanded');
+    toggle.removeAttribute('aria-label');
+    return;
+  }
+  toggle.setAttribute('role', 'button');
+  toggle.setAttribute('aria-expanded', String(!collapsed));
+  toggle.setAttribute('aria-label', collapsed ? '展开子节点' : '折叠子节点');
+};
+
 const createTreeItem = (doc: Document, node: TreePresentation, shallow = false): TreeItem => {
   const item = doc.createElement('li');
   item.className = 'lanhu-helper-tree-item';
   item.dataset.id = node.id || '';
   item.dataset.treeKey = node.treeKey || '';
+  item.setAttribute('role', 'none');
 
   const row = doc.createElement('div');
   row.className = 'lanhu-helper-tree-node';
 
   const toggle = doc.createElement('span');
   toggle.className = `lanhu-helper-tree-toggle ${node.children.length ? 'expanded' : 'leaf'}`;
+
+  applyRowAccessibility(row, toggle, node.children.length > 0, false, false);
 
   const icon = doc.createElement('span');
   icon.className = `lanhu-helper-tree-icon ${node.type || 'unknown'}`;
@@ -115,6 +145,7 @@ const createTreeItem = (doc: Document, node: TreePresentation, shallow = false):
 
   if (!shallow && node.children.length > 0) {
     const childList = doc.createElement('ul');
+    childList.setAttribute('role', 'group');
     for (const child of node.children) {
       childList.appendChild(createTreeItem(doc, child));
     }
@@ -127,10 +158,15 @@ const createTreeItem = (doc: Document, node: TreePresentation, shallow = false):
 export const createTreeRoot = (doc: Document, nodes: readonly TreePresentation[]) => {
   const root = doc.createElement('ul');
   root.className = 'lanhu-helper-tree';
+  root.setAttribute('role', 'tree');
 
   for (const node of nodes) {
     root.appendChild(createTreeItem(doc, node));
   }
+
+  // A fresh tree keeps one Tab stop on its first row; reconcile moves it.
+  const firstRow = root.children[0]?.children[0] as HTMLElement | undefined;
+  if (firstRow) firstRow.tabIndex = 0;
 
   return root;
 };
@@ -144,6 +180,7 @@ export const reconcileTreeRoot = (
   previousItems: ReadonlyMap<TreeKey, TreeItem> = new Map()
 ) => {
   const items = new Map<TreeKey, TreeItem>();
+  const rows: { row: HTMLElement; selected: boolean; visible: boolean }[] = [];
   const replaceIfChanged = (parent: HTMLElement, children: TreeItem[]) => {
     if (
       parent.children.length !== children.length ||
@@ -152,7 +189,7 @@ export const reconcileTreeRoot = (
       parent.replaceChildren(...children);
     }
   };
-  const visit = (node: TreePresentation): TreeItem => {
+  const visit = (node: TreePresentation, hidden = false): TreeItem => {
     const item = previousItems.get(node.treeKey) || createTreeItem(doc, node, true);
     item.dataset.id = node.id || '';
     const row = item.children[0];
@@ -174,6 +211,14 @@ export const reconcileTreeRoot = (
     row.children[0].className = `lanhu-helper-tree-toggle ${
       node.children.length ? (collapsed ? 'collapsed' : 'expanded') : 'leaf'
     }`;
+    applyRowAccessibility(
+      row as HTMLElement,
+      row.children[0] as HTMLElement,
+      node.children.length > 0,
+      collapsed,
+      state.selectedKey === node.treeKey
+    );
+    rows.push({ row: row as HTMLElement, selected: state.selectedKey === node.treeKey, visible: !hidden });
     const remark = row.children[3] as HTMLSpanElement;
     remark.classList.toggle('has-description', Boolean(node.description?.trim()));
     remark.title = node.description || '备注';
@@ -181,16 +226,26 @@ export const reconcileTreeRoot = (
     if (node.children.length) {
       if (!childList) {
         childList = doc.createElement('ul');
+        childList.setAttribute('role', 'group');
         item.appendChild(childList);
       }
       childList.style.display = collapsed ? 'none' : '';
-      replaceIfChanged(childList, node.children.map(visit));
+      replaceIfChanged(
+        childList,
+        node.children.map((child) => visit(child, hidden || collapsed))
+      );
     } else {
       childList?.remove();
     }
     items.set(node.treeKey, item);
     return item;
   };
-  replaceIfChanged(root, nodes.map(visit));
+  replaceIfChanged(
+    root,
+    nodes.map((node) => visit(node))
+  );
+  // Single Tab entry: the selected row, otherwise the first visible row.
+  const roving = rows.find((row) => row.selected && row.visible) ?? rows.find((row) => row.visible);
+  for (const row of rows) row.row.tabIndex = row === roving ? 0 : -1;
   return items;
 };

@@ -8,6 +8,7 @@ const createDocument = () => {
   const notify = () => { for (const observer of [...observers]) observer.callback(); };
   const matches = (node, selector) => {
     if (selector.startsWith('[id="')) return node.id === selector.slice(5, -2);
+    if (selector === '[data-lanhu-overlays]') return 'lanhuOverlays' in node.dataset;
     if (selector.startsWith('.')) return selector.slice(1).split('.').every(value => node.classList.contains(value));
     return node.tagName === selector.toLowerCase();
   };
@@ -69,6 +70,7 @@ const createDocument = () => {
       notify();
     }
     setAttribute(name, value) { this.attributes[name] = value; }
+    removeAttribute(name) { delete this.attributes[name]; }
     addEventListener(type, listener, options) {
       if (options?.signal?.aborted) return;
       if (!this.listeners.has(type)) this.listeners.set(type, []);
@@ -169,16 +171,18 @@ const createHelper = (options = {}) => {
   const toasts = [];
   const runtimeListeners = [];
   const listenerWrappers = new Map();
-  let snapshot = null;
+  const schemaRequests = [];
+  let snapshot = options.initialSnapshot ?? null;
   let helper;
   const convert = require('../../src/extension/background/tree-conversion.mts')
-    .createTreeConversionHandler(() => snapshot);
+    .createTreeConversionHandler(options.getSnapshot || (() => snapshot));
   const receiveSource = (schema, imageData, layerDataIndex, imageDataMissing, url = '') => {
     snapshot = { data: schema, imageData, layerDataIndex, imageDataMissing: imageDataMissing ?? imageData == null, url };
   };
   const window = {
     ...document.defaultView,
     innerWidth: 1000, innerHeight: 800,
+    location: options.location || { hostname: 'dds.lanhuapp.com', hash: '' },
     // Window listeners share the document view registry so page-level events
     // (resize/pagehide) can be dispatched and released through the same signal.
     listeners: document.defaultView.listeners,
@@ -208,6 +212,11 @@ const createHelper = (options = {}) => {
         }
       },
       sendMessage: (message, callback) => {
+        if (message.type === 'ENSURE_SCHEMA') {
+          schemaRequests.push(message);
+          callback({ status: 'ignored' });
+          return undefined;
+        }
         if (message.type !== 'CONVERT_TREE') return callback({ status: 'empty' });
         if (options.treeError) {
           const response = { status: 'error', requestId: message.requestId, error: options.treeError };
@@ -228,7 +237,8 @@ const createHelper = (options = {}) => {
   };
   const entry = require.resolve('../../src/extension/content/entry.mts');
   const source = fs.readFileSync(entry, 'utf8')
-    .replace('  new LanhuHelper();', '  globalThis.helper = new LanhuHelper();');
+    .replace('new LanhuHelper(false);', 'globalThis.helper = new LanhuHelper(false);')
+    .replace('new LanhuHelper(true);', 'globalThis.helper = new LanhuHelper(true);');
   if (options.idDebug !== undefined) {
     context.__LANHU_DEBUG__ = options.idDebug;
   }
@@ -239,7 +249,7 @@ const createHelper = (options = {}) => {
     helper.handleSchemaData = (...args) => { if (args.length) receiveSource(...args); notify(); };
   }
   context.helper.showToast = message => toasts.push(message);
-  return { helper: context.helper, document, window, copied, toasts, runtimeListeners, options };
+  return { helper: context.helper, document, window, copied, toasts, runtimeListeners, schemaRequests, options };
 };
 
 module.exports = { createDocument, createHelper };

@@ -18,9 +18,15 @@ interface ImageMetadata {
   info?: { ddsType?: unknown; id?: unknown }[];
 }
 interface ImageResponse {
-  result?: { versions?: { json_url?: string }[] };
+  result?: { latest_version?: unknown; versions?: { json_url?: string; id?: unknown }[] };
+}
+interface SchemaSource {
+  versionId: string;
+  url: string;
 }
 interface PendingImage {
+  // Missing on legacy layer-only captures and older session entries.
+  versionId?: string;
   rootId: unknown;
   data: unknown;
   url: string;
@@ -31,8 +37,19 @@ interface TabEntry {
   hasSchema: boolean;
   schema: unknown;
   schemaUrl: string;
+  schemaVersion: string;
+  // Only the revision resolver establishes a version -> schema URL binding.
+  resolvedSchema: SchemaSource | null;
   schemaRequestSequence: number;
   schemaGeneration: number;
+  // The version of the image data (versions[0]) identifies the schema to load;
+  // latest_version is only a fallback when the entry omits its id. Annotation
+  // pages carry no version_id in their own URL.
+  imageVersion: string;
+  // Identity from the same project/image response, even if layer JSON fails.
+  imageId: string;
+  // Set when the panel asked for a source but no schema is cached yet.
+  schemaRequested: boolean;
   hasImage: boolean;
   image: unknown;
   imageUrl: string;
@@ -70,6 +87,9 @@ interface RelayOptions {
   sendMessage?: (tabId: number, payload: SchemaPayload) => Promise<void>;
   warn?: (error: unknown) => void;
   prepareLayerIndex: (imageData: unknown, fetchImpl: RelayFetch) => Promise<unknown>;
+  // Returns the current code schema URL for a design version. Annotation pages
+  // use it when neither the image data nor a code tab exposed the schema URL.
+  resolveSchemaUrl?: (versionId: string) => Promise<string | null | undefined> | string | null | undefined;
 }
 
 export const createSchemaRelay = (options: RelayOptions) => {
@@ -82,6 +102,13 @@ export const createSchemaRelay = (options: RelayOptions) => {
   const warn = options.warn || ((error) => console.warn('[蓝湖助手] 缓存不可用:', error));
   let storageQueue = Promise.resolve();
   let requestSequence = 0;
+  // In-flight fallback lookups per tab: concurrent requests for the same
+  // version share one revision call. Null/failed results are not cached, so a
+  // later image or panel request retries them.
+  const schemaLookups = new Map<
+    number,
+    { versionId: string; expectedSchemaUrl?: string; promise: Promise<RelayResult> }
+  >();
 
   const getValidTabId = (tabId: unknown): number | null =>
     typeof tabId === 'number' && Number.isInteger(tabId) && tabId >= 0 ? tabId : null;
@@ -90,8 +117,13 @@ export const createSchemaRelay = (options: RelayOptions) => {
     hasSchema: false,
     schema: null,
     schemaUrl: '',
+    schemaVersion: '',
+    resolvedSchema: null,
     schemaRequestSequence: 0,
     schemaGeneration: 0,
+    imageVersion: '',
+    imageId: '',
+    schemaRequested: false,
     hasImage: false,
     image: null,
     imageUrl: '',
@@ -174,6 +206,11 @@ export const createSchemaRelay = (options: RelayOptions) => {
               hasSchema: true,
               schema: snapshot.schema,
               schemaUrl: snapshot.schemaUrl,
+              schemaVersion: snapshot.schemaVersion,
+              resolvedSchema: snapshot.resolvedSchema,
+              imageVersion: snapshot.imageVersion,
+              imageId: snapshot.imageId,
+              schemaRequested: snapshot.schemaRequested,
               schemaGeneration: snapshot.schemaGeneration,
               schemaRequestSequence: snapshot.schemaRequestSequence,
             }),
@@ -214,10 +251,21 @@ export const createSchemaRelay = (options: RelayOptions) => {
     return entry?.hasSchema ? entry.schema : null;
   };
 
-  const getDataForTab = (tabId: unknown) => {
+  const getDataForTab = (tabId: unknown, annotationImageId?: unknown) => {
     const validTabId = getValidTabId(tabId);
     const entry = validTabId === null ? null : dataByTab.get(validTabId);
-    return isEntryReady(entry) ? createPayload(entry) : null;
+    if (!isEntryReady(entry)) return null;
+    // An annotation route cannot use a tab cache until the image API and
+    // resolved schema agree. DDS captures keep their existing fallback.
+    if (
+      annotationImageId !== undefined &&
+      (!entry.imageId ||
+        entry.imageId !== annotationImageId ||
+        !entry.schemaVersion ||
+        entry.schemaVersion !== entry.imageVersion)
+    )
+      return null;
+    return createPayload(entry);
   };
 
   const clearTab = (tabId: unknown) => {
@@ -225,6 +273,7 @@ export const createSchemaRelay = (options: RelayOptions) => {
     if (validTabId !== null) {
       removedTabs.add(validTabId);
       dataByTab.delete(validTabId);
+      schemaLookups.delete(validTabId);
       if (storage) return ready.then(() => enqueueStorage(() => storage.remove(`${storagePrefix}${validTabId}`)));
     }
     return Promise.resolve();
@@ -289,9 +338,24 @@ export const createSchemaRelay = (options: RelayOptions) => {
       ? image.ArtboardID
       : image?.info?.find((layer) => layer.ddsType === 'artboard-group')?.id;
   };
-  const matchesSchema = (image: PendingImage | null, value: unknown): image is PendingImage => {
-    const schema = value as { layerId?: unknown } | null | undefined;
-    return Boolean(image?.rootId && schema?.layerId && image.rootId === schema.layerId);
+  const imageVersion = (value: unknown): string => {
+    const result = (value as ImageResponse | null | undefined)?.result;
+    const version = result?.versions?.[0]?.id;
+    if (typeof version === 'string' && version) return version;
+    return typeof result?.latest_version === 'string' ? result.latest_version : '';
+  };
+  const matchesSchema = (image: PendingImage | null, entry: TabEntry): image is PendingImage => {
+    if (!image || !entry.hasSchema || image.sequence !== entry.latestImageRequestSequence) return false;
+    const schema = entry.schema as { layerId?: unknown } | null | undefined;
+    const matchesRoot = Boolean(image.rootId && schema?.layerId && image.rootId === schema.layerId);
+    // A versioned schema pairs only its own image version, even when a reused
+    // artboard root happens to agree. A capture without version evidence keeps
+    // the root rule, so an unavailable revision cannot withhold its layers; an
+    // explicit conflicting root still blocks pairing.
+    if (image.versionId && entry.schemaVersion) {
+      return image.versionId === entry.schemaVersion && (!image.rootId || matchesRoot);
+    }
+    return matchesRoot;
   };
   const applyImage = (entry: TabEntry, image: PendingImage) => {
     entry.hasImage = true;
@@ -300,6 +364,153 @@ export const createSchemaRelay = (options: RelayOptions) => {
     entry.imageUrl = image.url;
     entry.imageRequestSequence = image.sequence;
     entry.pendingImage = null;
+  };
+
+  const applySchema = (entry: TabEntry, url: string, data: unknown, sequence: number, versionId: string | null) => {
+    const version = versionId ?? (entry.resolvedSchema?.url === url ? entry.resolvedSchema.versionId : '');
+    const changedSchema =
+      entry.hasSchema &&
+      (entry.schemaUrl !== url || Boolean(version && entry.schemaVersion && entry.schemaVersion !== version));
+    // A first URL/version binding cannot retroactively identify a rootless
+    // image applied by the legacy unversioned path (including restored data).
+    const unboundImage = Boolean(version && !entry.schemaVersion && entry.hasImage && !imageRootId(entry.image));
+    if (!entry.hasSchema || changedSchema) entry.schemaGeneration += 1;
+    entry.hasSchema = true;
+    entry.schema = data;
+    entry.schemaUrl = url;
+    entry.schemaRequestSequence = sequence;
+    const newlyIdentified = Boolean(version && !entry.schemaVersion && entry.imageId && version === entry.imageVersion);
+    entry.schemaVersion = version || (changedSchema ? '' : entry.schemaVersion);
+
+    if (changedSchema || unboundImage) {
+      entry.hasImage = false;
+      entry.image = null;
+      entry.imageUrl = '';
+      entry.imageRequestSequence = 0;
+      entry.layerDataIndex = null;
+    }
+    const image = entry.pendingImage;
+    const pairedImage = matchesSchema(image, entry);
+    if (pairedImage) applyImage(entry, image);
+    return changedSchema || unboundImage || pairedImage || newlyIdentified;
+  };
+
+  // The panel can ask for a source before the project image API exposed the
+  // design version; the image branch then retries with that version. Detail
+  // pages carry no version_id in their own URL, while DDS frames do.
+  const ensureSchema = async (tabId: unknown, versionId: unknown, expectedSchemaUrl?: string): Promise<RelayResult> => {
+    const validTabId = getValidTabId(tabId);
+    const resolveSchemaUrl = options.resolveSchemaUrl;
+    if (validTabId === null || !resolveSchemaUrl) return { status: 'ignored' };
+    if (versionId !== undefined && versionId !== null && typeof versionId !== 'string') {
+      return { status: 'ignored' };
+    }
+    const explicitVersion = typeof versionId === 'string' ? versionId : '';
+    if (explicitVersion.length > 128) return { status: 'ignored' };
+
+    if (storage) await ready;
+    if (removedTabs.has(validTabId)) return { status: 'stale' };
+    const entry = getEntryForTab(validTabId);
+    if (expectedSchemaUrl && entry.schemaUrl !== expectedSchemaUrl) return { status: 'stale' };
+    if (!expectedSchemaUrl) entry.schemaRequested = true;
+    // A versionless panel request may reuse the image API version only while
+    // that capture is newer than the applied schema. A later unversioned code
+    // capture is newer evidence, and resolving an older image version would
+    // replace that schema; explicit DDS hash versions stay authoritative.
+    const imageVersionIsCurrent = !entry.hasSchema || entry.latestImageRequestSequence > entry.schemaRequestSequence;
+    const version = explicitVersion || (imageVersionIsCurrent ? entry.imageVersion : '');
+    const inFlight = schemaLookups.get(validTabId);
+    // A cache hit is still a new design choice. Revoke the previous lookup
+    // even when this request won't start another fetch.
+    if (version && inFlight && inFlight.versionId !== version) {
+      if (expectedSchemaUrl && !inFlight.expectedSchemaUrl) return { status: 'stale' };
+      schemaLookups.delete(validTabId);
+    }
+    if (!version || (entry.hasSchema && entry.schemaVersion === version)) {
+      if (version && matchesSchema(entry.pendingImage, entry)) {
+        applyImage(entry, entry.pendingImage);
+        return pushIfReady(validTabId, entry);
+      }
+      await persistEntry(validTabId, entry);
+      if (dataByTab.get(validTabId) !== entry) return { status: 'stale' };
+      return version ? { status: 'ok', data: entry.schema, imageData: entry.image } : { status: 'pending' };
+    }
+
+    if (
+      inFlight?.versionId === version &&
+      (!inFlight.expectedSchemaUrl || inFlight.expectedSchemaUrl === expectedSchemaUrl)
+    ) {
+      return inFlight.promise;
+    }
+
+    const currentRequestSequence = ++requestSequence;
+    const ownsLookup = (): boolean => schemaLookups.get(validTabId)?.promise === promise;
+    const promise = (async (): Promise<RelayResult> => {
+      const url = await resolveSchemaUrl(version);
+      if (!ownsLookup()) return { status: 'stale' };
+      if (typeof url !== 'string' || !url) return { status: 'pending' };
+      if (expectedSchemaUrl && entry.schemaUrl !== expectedSchemaUrl) return { status: 'stale' };
+
+      if (
+        currentRequestSequence < entry.schemaRequestSequence &&
+        entry.schemaVersion &&
+        entry.schemaVersion !== version
+      ) {
+        return { status: 'stale' };
+      }
+      entry.resolvedSchema = { versionId: version, url };
+      if (expectedSchemaUrl && url !== expectedSchemaUrl) {
+        // An older image response may still be the latest image seen when a
+        // different code schema arrives. Learn its URL, but never replace that
+        // capture merely to assign it the image response's version.
+        await persistEntry(validTabId, entry);
+        return { status: dataByTab.get(validTabId) === entry ? 'pending' : 'stale' };
+      }
+      if (entry.hasSchema && entry.schemaUrl === url) {
+        const changed = applySchema(
+          entry,
+          url,
+          entry.schema,
+          Math.max(currentRequestSequence, entry.schemaRequestSequence),
+          version
+        );
+        if (changed) return pushIfReady(validTabId, entry);
+        await persistEntry(validTabId, entry);
+        if (dataByTab.get(validTabId) !== entry) return { status: 'stale' };
+        return { status: 'ok', data: entry.schema, imageData: entry.image };
+      }
+
+      // Keep the URL binding alongside staged image/index data across a Worker
+      // restart, including when a code-tab capture wins the schema fetch race.
+      await persistEntry(validTabId, entry);
+      if (!ownsLookup()) return { status: 'stale' };
+      const data = await fetchJson(url, 'schema');
+      if (!ownsLookup()) return { status: 'stale' };
+      if (currentRequestSequence < entry.schemaRequestSequence) return { status: 'stale' };
+      applySchema(entry, url, data, currentRequestSequence, version);
+      return pushIfReady(validTabId, entry);
+    })();
+    schemaLookups.set(validTabId, { versionId: version, expectedSchemaUrl, promise });
+    try {
+      return await promise;
+    } finally {
+      if (ownsLookup()) schemaLookups.delete(validTabId);
+    }
+  };
+
+  const requestImageSchema = (tabId: number, entry: TabEntry, anchorToCapture = false) => {
+    // Resolving a version against the captured schema URL only learns the URL
+    // binding. An unproven image version must never replace that capture, so a
+    // stale image asks for this anchored lookup even after a panel request.
+    if (
+      options.resolveSchemaUrl &&
+      (entry.schemaRequested || entry.hasSchema) &&
+      entry.imageVersion &&
+      (entry.schemaVersion !== entry.imageVersion || (!anchorToCapture && schemaLookups.has(tabId)))
+    ) {
+      const expectedSchemaUrl = anchorToCapture || !entry.schemaRequested ? entry.schemaUrl : undefined;
+      void ensureSchema(tabId, entry.imageVersion, expectedSchemaUrl).catch(warn);
+    }
   };
 
   const handleRequestCompleted = async ({
@@ -322,7 +533,11 @@ export const createSchemaRelay = (options: RelayOptions) => {
     const entry = getEntryForTab(validTabId);
     const schemaGenerationAtStart = entry.schemaGeneration;
     if (requestType === 'image') entry.latestImageRequestSequence = currentRequestSequence;
-    const isStaleImage = () => entry.schemaGeneration > Math.max(1, schemaGenerationAtStart);
+    // A schema that started before this image cannot supersede it merely by
+    // finishing later (for example, an older annotation fallback lookup).
+    const isStaleImage = () =>
+      entry.schemaGeneration > Math.max(1, schemaGenerationAtStart) &&
+      entry.schemaRequestSequence > currentRequestSequence;
     const supersededImage = () =>
       dataByTab.get(validTabId) !== entry || entry.latestImageRequestSequence !== currentRequestSequence;
     const data = await fetchJson(url, requestType);
@@ -330,39 +545,59 @@ export const createSchemaRelay = (options: RelayOptions) => {
     if (dataByTab.get(validTabId) !== entry) return { status: 'stale' };
     if (requestType === 'schema') {
       if (currentRequestSequence < entry.schemaRequestSequence) return { status: 'stale' };
-      const changedSchema = entry.hasSchema && entry.schemaUrl !== url;
-      if (!entry.hasSchema || changedSchema) entry.schemaGeneration += 1;
-      entry.hasSchema = true;
-      entry.schema = data;
-      entry.schemaUrl = url;
-      entry.schemaRequestSequence = currentRequestSequence;
-
-      if (changedSchema) {
-        entry.hasImage = false;
-        entry.image = null;
-        entry.imageUrl = '';
-        entry.imageRequestSequence = 0;
-        entry.layerDataIndex = null;
-      }
-      if (matchesSchema(entry.pendingImage, data)) applyImage(entry, entry.pendingImage);
+      applySchema(entry, url, data, currentRequestSequence, null);
+      requestImageSchema(validTabId, entry, true);
     } else if (requestType === 'image') {
       if (supersededImage()) {
         return { status: 'stale' };
+      }
+
+      const version = imageVersion(data);
+      const previousImageId = entry.imageId;
+      entry.imageVersion = version;
+      entry.imageId = new URLSearchParams(url.split('?')[1]).get('image_id') || '';
+      // Resolve from API metadata independently of optional layer JSON/index
+      // work. Returning to a cached version must also supersede a slow lookup.
+      const anchorToCapture = entry.schemaRequestSequence > currentRequestSequence;
+      requestImageSchema(validTabId, entry, anchorToCapture);
+      // Returning to a cached schema may not trigger a lookup or a layer push.
+      if (version && entry.schemaVersion === version && entry.imageId && previousImageId !== entry.imageId) {
+        void pushIfReady(validTabId, entry).catch(warn);
       }
 
       const jsonUrl = (data as ImageResponse | null | undefined)?.result?.versions?.[0]?.json_url;
       const imageData = jsonUrl ? await fetchJson(jsonUrl, requestType) : data;
 
       const rootId = imageRootId(imageData);
-      const image: PendingImage = { rootId, data: imageData, url, sequence: currentRequestSequence };
-      if (supersededImage() || (isStaleImage() && !matchesSchema(image, entry.schema))) return { status: 'stale' };
+      const image: PendingImage = {
+        versionId: version,
+        rootId,
+        data: imageData,
+        url,
+        sequence: currentRequestSequence,
+      };
+      // An unversioned capture has no identity beyond its root, so a schema
+      // captured after this request started supersedes it. A versioned capture
+      // is kept below: its own version lookup may still prove it belongs here.
+      const staleUnversionedImage = () => isStaleImage() && !version && !matchesSchema(image, entry);
+      if (supersededImage() || staleUnversionedImage()) return { status: 'stale' };
 
       image.index = await options.prepareLayerIndex(imageData, fetchImpl);
-      if (supersededImage() || (isStaleImage() && !matchesSchema(image, entry.schema))) return { status: 'stale' };
-      if (rootId && (!entry.hasSchema || !matchesSchema(image, entry.schema))) {
-        // Keep the next design's layers separately until its matching schema arrives.
+      if (supersededImage()) return { status: 'stale' };
+      const stale = isStaleImage();
+      const paired = matchesSchema(image, entry);
+      if (stale && !paired && !version) return { status: 'stale' };
+      if (!paired && (version || rootId || entry.schemaVersion)) {
+        // Versioned PS layers may have no unique artboard root. Keep the full
+        // prepared image/index separate until the resolved schema URL proves
+        // the version; never publish it with the previous design's schema.
+        // A stale versioned capture waits here too, anchored to the captured
+        // URL, so an unavailable revision endpoint does not lose its layers.
         entry.pendingImage = image;
         await persistEntry(validTabId, entry);
+        // A code capture may have arrived during layer preparation. Retry
+        // against that URL only, never navigate back to the older image.
+        if (!supersededImage() && !anchorToCapture && isStaleImage()) requestImageSchema(validTabId, entry, true);
         return { status: 'pending' };
       }
       applyImage(entry, image);
@@ -398,6 +633,7 @@ export const createSchemaRelay = (options: RelayOptions) => {
   return {
     ready,
     clearTab,
+    ensureSchema,
     getDataForTab,
     getSchemaForTab,
     handleRequestCompleted,
