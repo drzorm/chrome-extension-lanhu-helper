@@ -182,5 +182,41 @@
     <p class="footer-note">与蓝湖不存在官方隶属或背书关系。仅处理你有权访问的设计；请遵守蓝湖服务条款及所在组织的数据保密要求。</p>
   </div>
 </footer>
+<script>
+(() => {
+  const nav = document.querySelector(".site-nav");
+  const header = document.querySelector(".site-header");
+  if (!nav) return;
+
+  const items = [...nav.querySelectorAll('a[href^="#"]')]
+    .map((link) => ({ link, section: document.getElementById(link.hash.slice(1)) }))
+    .filter((item) => item.section);
+
+  if (!items.length) return;
+
+  const setCurrent = (hash) => {
+    for (const { link } of items) {
+      if (link.hash === hash) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  };
+
+  const update = () => {
+    const offset = (header?.getBoundingClientRect().height ?? 0) + 24;
+    let current = null;
+    for (const item of items) {
+      const rect = item.section.getBoundingClientRect();
+      if (rect.top <= offset && rect.bottom > offset) current = item;
+    }
+    setCurrent(current ? current.link.hash : null);
+  };
+
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  addEventListener("hashchange", update);
+  addEventListener("load", update);
+  update();
+})();
+</script>
 </body>
 </html>

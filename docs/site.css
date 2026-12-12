@@ -171,7 +171,8 @@ a:hover {
   color: var(--ink);
 }
 
-.site-nav a[aria-current="page"] {
+.site-nav a[aria-current="page"],
+.site-nav a[aria-current="location"] {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--signal);
