@@ -167,13 +167,7 @@ a:hover {
 }
 
 .site-nav .nav-github {
-  padding-bottom: 1px;
-  border-bottom: 2px solid var(--signal);
   color: var(--ink);
-}
-
-.site-nav .nav-github:hover {
-  text-decoration: none;
 }
 
 /* Hero */
@@ -559,9 +553,14 @@ a:hover {
 }
 
 .steps li {
+  --step-gutter: 22px;
   min-height: 170px;
-  padding: 22px 22px 0 0;
+  padding: 22px 22px 0 var(--step-gutter);
   border-right: 1px solid var(--rule);
+}
+
+.steps li:first-child {
+  --step-gutter: 0;
 }
 
 .steps li:last-child {
@@ -917,8 +916,13 @@ a:hover {
   }
 
   .steps li {
-    padding: 20px 20px 20px 0;
+    --step-gutter: 20px;
+    padding: 20px 20px 20px var(--step-gutter);
     border-bottom: 1px solid var(--rule);
+  }
+
+  .steps li:nth-child(odd) {
+    --step-gutter: 0;
   }
 
   .steps li:nth-child(2n) {
@@ -1038,8 +1042,9 @@ a:hover {
   }
 
   .steps li {
+    --step-gutter: 0;
     min-height: 0;
-    padding: 18px 0 20px;
+    padding: 18px 0 20px var(--step-gutter);
     border-right: 0;
     border-bottom: 1px solid var(--rule);
   }
