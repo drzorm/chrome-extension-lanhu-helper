@@ -6,6 +6,7 @@ import type { resolvePlacedImage } from '../source/ps/placed-image.mts';
 import { readVectorFact, type VectorAliasIndex, type VectorFactIndex } from '../source/vector-index.mts';
 import { resolveLoopBinding } from './bindings.mts';
 import type { ConvertedNode } from './converted-node.mts';
+import { appendExportProcess } from './export-image.mts';
 import {
   compiledDecorations,
   type DecorationIR,
@@ -57,7 +58,8 @@ export interface ImageResolvers {
     index: PaddedIndex | null | undefined,
     style: Style,
     src: unknown,
-    parentStyle: ParentStyle
+    parentStyle: ParentStyle,
+    output: { resolvedSrc: unknown; scale: number; format: string }
   ): ReturnType<typeof resolvePaddedImage>;
 }
 
@@ -94,7 +96,7 @@ export const convertNodeImage = (
     const placedImage =
       !scopedLoopContext && !exportedImage ? resolvePlacedImage(node, parseOptions.layerDataIndex) : null;
     const resolvedSrc = exportedImage
-      ? appendImageProcess(exportedImage.image, exportedImage.frame, parseOptions.imageScale, parseOptions.imageFormat)
+      ? appendExportProcess(exportedImage.image, exportedImage.frame, parseOptions.imageScale, parseOptions.imageFormat)
       : resolveImageReference(
           resolveLoopBinding(src, scopedLoopContext?.item),
           parseOptions.imageData,
@@ -184,7 +186,11 @@ export const convertNodeImage = (
         const paddedImage =
           !scopedLoopContext &&
           !exportedImage &&
-          resolvePaddedImage(node, parseOptions.layerDataIndex, nextNode.style, resolvedSrc, parentStyle);
+          resolvePaddedImage(node, parseOptions.layerDataIndex, nextNode.style, src, parentStyle, {
+            resolvedSrc,
+            scale: parseOptions.imageScale,
+            format: parseOptions.imageFormat,
+          });
         if (paddedImage) {
           nextNode.type = 'block';
           nextNode.style = { ...nextNode.style, ...paddedImage.style };

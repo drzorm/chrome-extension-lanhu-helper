@@ -10,6 +10,7 @@ import {
   normalizeTextAlignment,
 } from '../style/declarations.mts';
 import { assembleStyle } from './assemble-style.mts';
+import { appendExportProcess } from './export-image.mts';
 import {
   compiledDecorations,
   type DecorationValue,
@@ -158,7 +159,7 @@ export const resolveNodeStyle = (
     node.type !== 'lanhuimage' &&
     (options.completeExports?.get(node) || resolveExportedMaskGroup(node, options.layerDataIndex, null));
   if (exported) {
-    const image = appendImageProcess(
+    const image = appendExportProcess(
       exported.image,
       exported.paintFrame || exported.frame,
       options.imageScale,

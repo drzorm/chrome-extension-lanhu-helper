@@ -19,6 +19,8 @@ interface SourceBoxEvidence {
   expandedBorder?: number;
   clip?: unknown;
   radius?: number;
+  centeredBorder?: string;
+  centeredOuterShadow?: string;
 }
 
 const staticPosition: readonly unknown[] = [undefined, 'static'];
@@ -98,5 +100,15 @@ export const applySourceBoxPatch = (
   if (sourceBox?.clip) {
     nextNode.style.overflow = 'hidden';
     if (sourceBox.radius !== undefined) nextNode.style.borderRadius = sourceBox.radius;
+  }
+  if (sourceBox?.centeredBorder) {
+    nextNode.style.border = sourceBox.centeredBorder;
+    if (sourceBox.centeredOuterShadow) {
+      const existing = nextNode.style.boxShadow;
+      nextNode.style.boxShadow =
+        existing && existing !== 'none'
+          ? `${existing}, ${sourceBox.centeredOuterShadow}`
+          : sourceBox.centeredOuterShadow;
+    }
   }
 };

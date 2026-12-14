@@ -7,6 +7,8 @@ import { finishOutputTree } from './finalize-output.mts';
 import type { ConversionInput, ConversionResult, ParseOptions, PreparedSourceTree } from './ir.mts';
 import type { NodeResolvers } from './parse-node.mts';
 import { createNodeParser } from './parse-node.mts';
+import { insertOmittedLines } from './passes/omitted-lines.mts';
+import { applyWrapperShadows } from './passes/wrapper-shadow.mts';
 import { prepareSourceTree } from './prepare-source-tree.mts';
 import { resolveInlineRowWidths } from './rules/layout/inline-row-widths.mts';
 
@@ -24,6 +26,8 @@ export interface ConversionStages {
   prepare(input: ConversionInput): PreparedSourceTree;
   parse(input: ConversionInput, prepared: PreparedSourceTree): ConvertedNode | null;
   insertPageBand(root: ConvertedNode, layerDataIndex: VectorFactIndex<'page'> | null | undefined): void;
+  insertOmittedLines(root: ConvertedNode, layerDataIndex: VectorFactIndex<'omittedLine'> | null | undefined): void;
+  applyWrapperShadows(root: ConvertedNode, layerDataIndex: VectorFactIndex<'wrapperShadow'> | null | undefined): void;
   finish(root: ConvertedNode): void;
 }
 
@@ -33,7 +37,10 @@ export const runConversionPipeline = (input: ConversionInput, stages: Conversion
   const prepared = stages.prepare(input);
   const root = stages.parse(input, prepared);
   if (!root) return [];
-  stages.insertPageBand(root, input.options.layerDataIndex);
+  const layerDataIndex = input.options.layerDataIndex;
+  stages.insertPageBand(root, layerDataIndex);
+  stages.insertOmittedLines(root, layerDataIndex);
+  stages.applyWrapperShadows(root, layerDataIndex);
   stages.finish(root);
   return [root];
 };
@@ -59,6 +66,12 @@ export const createTreeConverter = (readImageMappings: (value: unknown) => Asset
     insertPageBand: (root, layerDataIndex) => {
       const band = resolvePageBand(root, layerDataIndex);
       if (band) root.children.unshift(band);
+    },
+    insertOmittedLines: (root, layerDataIndex) => {
+      insertOmittedLines(root, layerDataIndex);
+    },
+    applyWrapperShadows: (root, layerDataIndex) => {
+      applyWrapperShadows(root, layerDataIndex);
     },
     finish: (root) => finishOutputTree(root),
   };

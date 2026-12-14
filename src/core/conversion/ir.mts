@@ -59,11 +59,13 @@ export type StageFactPrefix =
   | 'merge'
   | 'image'
   | 'dividers'
+  | 'omittedLine'
   | 'crop'
   | 'box'
   | 'page'
   | 'radius'
-  | 'placed';
+  | 'placed'
+  | 'wrapperShadow';
 // The conversion stages' simultaneous read requirements, not the whole producer
 // index or a validator for raw wire: URL alias keys are read by the vector paint
 // resolver and the alias lookups. In particular nowrap's kind-less fixedLine view

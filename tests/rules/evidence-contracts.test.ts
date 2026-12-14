@@ -191,6 +191,7 @@ describe('real source evidence satisfies conversion ports', () => {
       'box:box': {
         frame: { x: 10, y: 20, width: 80, height: 40 },
         outside: { width: 2, color: [1, 2, 3, 1] },
+        centered: null,
         clip: null,
       },
     });

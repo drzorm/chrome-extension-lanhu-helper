@@ -61,6 +61,49 @@ test('padded DDS images preserve logical flex occupancy and paint the verified e
   }
 });
 
+test('padded DDS images keep the unprocessed source URL when image metadata would resize it', () => {
+  const f = fixture();
+  f.layer.exportable = true;
+  f.layer.image = { imageUrl: f.layer.ddsImage.imageUrl, size: { ...f.layer.ddsImage.size } };
+  const node = render(f);
+  assert.equal(node.type, 'block');
+  assert.equal(node.src, undefined);
+  assert.equal(node.children[0].style.background, `url("${f.layer.ddsImage.imageUrl}") 0 0 / 100% 100% no-repeat`);
+});
+
+test('padded paint uses export dimensions and respects explicit asset remapping', () => {
+  for (const scale of [2, 3]) {
+    const f = fixture();
+    f.layer.exportable = true;
+    f.layer.image = structuredClone(f.layer.ddsImage);
+    const options = { imageScale: scale, imageFormat: 'webp' };
+    const node = render(f, options);
+    const size = 51 * scale;
+    assert.equal(node.children[0].style.background,
+      `url("${f.image.data.value}?x-oss-process=image/resize,w_${size},h_${size}/format,webp") 0 0 / 100% 100% no-repeat`);
+    const image = 'https://cdn.test/remapped.png';
+    const mapped = buildTreeData(f.schema, { [f.image.data.value]: { image, width: 51, height: 51 } },
+      { ...options, layerDataIndex: buildLayerDataIndex(f.data) })[0].children[0];
+    assert.equal(mapped.type, 'image');
+    assert.equal(mapped.src, `${image}?x-oss-process=image/resize,w_${size},h_${size}/format,webp`);
+  }
+});
+
+test('padded DDS images require the source image size to prove the same export', () => {
+  const f = fixture();
+  f.layer.image = { imageUrl: 'https://assets.test/source.png', size: { ...f.layer.ddsImage.size } };
+  f.image.data.value = 'https://assets.test/source.png';
+  f.image.props.src = 'https://assets.test/source.png';
+  const node = render(f);
+  assert.equal(node.type, 'block');
+  assert.equal(node.children[0].style.background, 'url("https://assets.test/source.png") 0 0 / 100% 100% no-repeat');
+
+  const mismatch = fixture();
+  mismatch.layer.image = { imageUrl: 'https://assets.test/source.png', size: { ...mismatch.layer.ddsImage.size } };
+  mismatch.layer.image.size.width++;
+  assert.equal(render(mismatch).type, 'image');
+});
+
 test('padded image paint retains rasterized source children without inventing schema children', () => {
   const f = fixture();
   f.data.info.push({ id: 'source-child', parentID: f.layer.id, type: 'layer-group' });
@@ -88,6 +131,7 @@ test('padded DDS correction is independent of selected scale and preserves flex 
     assert.equal(node.style.minHeight, node.style.height);
     assert.equal(node.style.minWidth, undefined);
     assert.ok(node.children[0].style.background.includes(f.image.data.value));
+    assert.ok(node.children[0].style.background.includes(`resize,w_${51 * scale},h_${51 * scale}/format,webp`));
     assert.equal(node.children[0].style.width, 51);
   }
 });

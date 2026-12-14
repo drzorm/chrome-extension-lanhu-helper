@@ -102,6 +102,8 @@ describe('stage index view satisfies every Core rule it reaches', () => {
       StyleOptions['layerDataIndex']
     >();
     expectTypeOf<StageIndex>().toExtend<Parameters<ConversionStages['insertPageBand']>[1]>();
+    expectTypeOf<StageIndex>().toExtend<Parameters<ConversionStages['insertOmittedLines']>[1]>();
+    expectTypeOf<StageIndex>().toExtend<Parameters<ConversionStages['applyWrapperShadows']>[1]>();
   });
 
   it('is accepted by the image, child, preparation, page-band and parser rules', () => {

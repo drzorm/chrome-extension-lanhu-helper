@@ -83,6 +83,27 @@ export const parseNumericLinearGradient = (value: unknown, allowAlpha = false): 
   return { angle: match[1] === undefined ? 180 : Number(match[1]), stops };
 };
 
+export const isOpaqueSolidColor = (fill: unknown): boolean => {
+  const value = String(fill ?? '').trim();
+  const hex = /^#([\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i.exec(value);
+  if (hex)
+    return (
+      hex[1].length === 3 ||
+      hex[1].length === 6 ||
+      (hex[1].length === 4 ? hex[1].endsWith('f') || hex[1].endsWith('F') : /ff$/i.test(hex[1]))
+    );
+  const rgb = /^(rgb|rgba)\(([^)]*)\)$/i.exec(value);
+  if (!rgb) return false;
+  const channels = rgb[2].split(',').map((token) => token.trim());
+  if (channels.some((token) => !/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(token))) return false;
+  const values = channels.map(Number);
+  return (
+    values.length === (rgb[1].toLowerCase() === 'rgba' ? 4 : 3) &&
+    values.slice(0, 3).every((channel) => isFiniteNumber(channel) && channel >= 0 && channel <= 255) &&
+    (values.length === 3 || values[3] === 1)
+  );
+};
+
 export const parseOpaqueRgba = (value: unknown): number[] | null => {
   const match = /^rgba\(([^)]*)\)$/i.exec(String(value ?? '').trim());
   if (!match) return null;

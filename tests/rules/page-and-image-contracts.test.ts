@@ -33,6 +33,17 @@ describe('page band and padded image evidence views', () => {
     >();
   });
 
+  it('retains a source image only when its size proves the same export', () => {
+    const image = { imageUrl: 'https://assets.test/padded-source.png', size: { width: 51, height: 49 } };
+    const proof = compilePaddedImage({ ...paddedLayer(), image });
+    expect(proof?.sourceImage).toBe(image.imageUrl);
+    const mismatch = compilePaddedImage({
+      ...paddedLayer(),
+      image: { ...image, size: { width: 52, height: 49 } },
+    });
+    expect(mismatch).toBeNull();
+  });
+
   it('consumes the padded proof with its original frames and decoration math', () => {
     const source = paddedLayer();
     const proof = compilePaddedImage(source);

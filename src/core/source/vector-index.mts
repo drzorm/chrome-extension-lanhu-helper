@@ -1,8 +1,10 @@
 import type { BitmapLeafEvidence, PageBandEvidence, VectorAnalyzers } from './build-vector-index.mts';
 import type { PlainColorImageEvidence, SvgSliceEvidence } from './image-facts.mts';
 import type { InnerGlowEvidence } from './inner-glow.mts';
+import type { OmittedLineEvidence } from './omitted-line.mts';
 import type { FrameEffectFactRecord, TextEffectFactRecord } from './ps/layer-effects.mts';
 import type { resolveMergedRectangles } from './vector-merge-groups.mts';
+import type { WrapperShadowEvidence } from './wrapper-shadow.mts';
 
 // Evidence for a pure rotated text layer (source textInfo._orgTransform).
 export interface TextRotationEvidence {
@@ -38,6 +40,7 @@ export const VECTOR_FACT_PREFIXES = [
   'innerGlow',
   'merge',
   'notch',
+  'omittedLine',
   'page',
   'placed',
   'plainColor',
@@ -48,6 +51,7 @@ export const VECTOR_FACT_PREFIXES = [
   'svgSlice',
   'textRotation',
   'unpainted',
+  'wrapperShadow',
 ] as const;
 export type VectorFactPrefix = (typeof VECTOR_FACT_PREFIXES)[number];
 
@@ -78,6 +82,7 @@ export interface VectorFactRecords {
         | 'resolve_merged_plate'
       >;
   notch: Proof<'compile_notch_card'>;
+  omittedLine: OmittedLineEvidence;
   page: PageBandEvidence;
   placed: Proof<'compile_placed_image'>;
   plainColor: PlainColorImageEvidence;
@@ -88,6 +93,7 @@ export interface VectorFactRecords {
   svgSlice: SvgSliceEvidence;
   textRotation: TextRotationEvidence;
   unpainted: Proof<'compile_unpainted_source'>;
+  wrapperShadow: WrapperShadowEvidence;
 }
 
 // Conflict tombstones remain null; missing slots remain undefined. URL aliases

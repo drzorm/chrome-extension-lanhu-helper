@@ -37,7 +37,7 @@ export const finishNodeChildren = (
   nextNode: ConvertedNode,
   scopedLoopContext: unknown,
   resolvedStyle: NodeStyleResult,
-  parseOptions: Pick<NodeParseContext, 'treePath' | 'layerDataIndex'>,
+  parseOptions: Pick<NodeParseContext, 'treePath' | 'layerDataIndex' | 'imageScale'>,
   decorations: readonly ConvertedNode[],
   emptyPaint: boolean,
   { resolveSourceOverflowOffset, resolveFrameBorder, resolveSourceBox, resolveOmittedDividers }: ChildResolvers

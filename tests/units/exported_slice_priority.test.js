@@ -67,7 +67,8 @@ test('complete slice identity works for backgroundImage and already resolved ima
     assert.deepEqual(node.children, []);
     assert.equal(node.style.backgroundImage, undefined);
     assert.equal(node.convertedFrom.sourceImage, f.source.image.imageUrl);
-    assert.ok(node.style.background.includes('complete.png?x-oss-process='));
+    assert.ok(node.style.background.includes('complete.png'));
+    assert.ok(!node.style.background.includes('x-oss-process'));
   }
 });
 

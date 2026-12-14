@@ -61,6 +61,8 @@ describe('source adapter and conversion pipeline contracts', () => {
         return null;
       },
       insertPageBand: (_root: ConvertedNode, _index: unknown): void => {},
+      insertOmittedLines: (_root: ConvertedNode, _index: unknown): void => {},
+      applyWrapperShadows: (_root: ConvertedNode, _index: unknown): void => {},
       finish: (_root: ConvertedNode): void => {},
     } satisfies ConversionStages;
     expectTypeOf(runConversionPipeline(adaptDdsConversionInput({ schema: null }), stages)).toEqualTypeOf<

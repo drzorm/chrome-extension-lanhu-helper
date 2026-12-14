@@ -20,6 +20,8 @@ test('a null parsed root skips the index getter and both remaining pipeline stag
       return null;
     },
     insertPageBand() { throw new Error('page-band must not run'); },
+    insertOmittedLines() { throw new Error('omitted-lines must not run'); },
+    applyWrapperShadows() { throw new Error('wrapper-shadow must not run'); },
     finish() { throw new Error('finish must not run'); },
   });
   assert.deepStrictEqual(result, []);
@@ -47,6 +49,16 @@ test('pipeline reads the current index only after parse and retains the same roo
       calls.push('band');
       node.children.unshift(band);
     },
+    insertOmittedLines(node, value) {
+      assert.equal(node, root);
+      assert.equal(value, index);
+      calls.push('line');
+    },
+    applyWrapperShadows(node, value) {
+      assert.equal(node, root);
+      assert.equal(value, index);
+      calls.push('shadow');
+    },
     finish(node) {
       assert.equal(node, root);
       assert.equal(node.children[0], band);
@@ -56,10 +68,10 @@ test('pipeline reads the current index only after parse and retains the same roo
   });
   assert.equal(result[0], root);
   assert.equal(root.done, true);
-  assert.deepStrictEqual(calls, ['prepare', 'parse', 'index', 'band', 'finish']);
+  assert.deepStrictEqual(calls, ['prepare', 'parse', 'index', 'band', 'line', 'shadow', 'finish']);
 });
 
-for (const stop of ['prepare', 'parse', 'index', 'band', 'finish']) {
+for (const stop of ['prepare', 'parse', 'index', 'band', 'line', 'shadow', 'finish']) {
   test(`pipeline propagates the exact ${stop} failure without downstream work or empty-success fallback`, () => {
     const calls = [];
     const failure = new Error(`failure at ${stop}`);
@@ -72,10 +84,12 @@ for (const stop of ['prepare', 'parse', 'index', 'band', 'finish']) {
       prepare() { step('prepare'); return facts(); },
       parse() { step('parse'); return { children: [] }; },
       insertPageBand() { step('band'); },
+      insertOmittedLines() { step('line'); },
+      applyWrapperShadows() { step('shadow'); },
       finish() { step('finish'); },
     };
     assert.throws(() => runConversionPipeline(input, stages), error => error === failure);
-    const order = ['prepare', 'parse', 'index', 'band', 'finish'];
+    const order = ['prepare', 'parse', 'index', 'band', 'line', 'shadow', 'finish'];
     assert.deepStrictEqual(calls, order.slice(0, order.indexOf(stop) + 1));
   });
 }

@@ -7,3 +7,4 @@ validation/????-??-??/
 validation/.cache/
 validation/.tmp-*/
 validation/targets.json
+validation/targets-*.json

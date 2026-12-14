@@ -55,13 +55,23 @@ test('conversion pipeline keeps source, tree, page band and output pass order', 
       assert.equal(index, 'index');
       calls.push('band');
     },
+    insertOmittedLines(node, index) {
+      assert.equal(node, root);
+      assert.equal(index, 'index');
+      calls.push('line');
+    },
+    applyWrapperShadows(node, index) {
+      assert.equal(node, root);
+      assert.equal(index, 'index');
+      calls.push('shadow');
+    },
     finish(node) {
       assert.equal(node, root);
       calls.push('finish');
     },
   };
   assert.deepEqual(runConversionPipeline(input, stages), [root]);
-  assert.deepEqual(calls, ['prepare', 'parse', 'band', 'finish']);
+  assert.deepEqual(calls, ['prepare', 'parse', 'band', 'line', 'shadow', 'finish']);
 
   const stopped = [];
   assert.deepEqual(
@@ -76,6 +86,12 @@ test('conversion pipeline keeps source, tree, page band and output pass order', 
       },
       insertPageBand() {
         stopped.push('band');
+      },
+      insertOmittedLines() {
+        stopped.push('line');
+      },
+      applyWrapperShadows() {
+        stopped.push('shadow');
       },
       finish() {
         stopped.push('finish');

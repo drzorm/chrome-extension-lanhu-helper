@@ -1,6 +1,6 @@
 import type { SourceBoxEvidence } from '../../../source/box-evidence.mts';
 import type { VectorFactIndex } from '../../../source/vector-index.mts';
-import { isFiniteNumber as finite } from '../../../style/css-values.mts';
+import { isFiniteNumber as finite, isOpaqueSolidColor } from '../../../style/css-values.mts';
 
 type BoxEvidence = SourceBoxEvidence;
 interface SourceBoxNode {
@@ -40,6 +40,9 @@ export const resolveSourceBox = (node: SourceBoxNode, index: BoxIndex | null | u
   const box = node.layerId ? index?.[`box:${node.layerId}`] : null;
   const style = node.style;
   const bounds = node.bounds;
+  const borderKeys = Object.keys(style).filter(
+    (key) => /^border(?:Top|Right|Bottom|Left|Width|Style|Color)/.test(key) && !key.endsWith('Radius')
+  );
   if (
     !box ||
     !bounds ||
@@ -48,9 +51,7 @@ export const resolveSourceBox = (node: SourceBoxNode, index: BoxIndex | null | u
     (style.transform && style.transform !== 'none') ||
     (style.filter && style.filter !== 'none') ||
     (style.opacity !== undefined && Number(style.opacity) !== 1) ||
-    Object.keys(style).some(
-      (key) => /^border(?:Top|Right|Bottom|Left|Width|Style|Color)/.test(key) && !key.endsWith('Radius')
-    ) ||
+    (borderKeys.length > 0 && !(box.centered && borderKeys.length === 1 && borderKeys[0] === 'border')) ||
     dimensions.some((key) => style[key] !== undefined && !/^(?:\d+(?:\.\d+)?)(?:px)?$/.test(String(style[key])))
   )
     return null;
@@ -75,12 +76,36 @@ export const resolveSourceBox = (node: SourceBoxNode, index: BoxIndex | null | u
     close(bounds.top, Math.round(box.frame.y) - width) &&
     close(bounds.width, Math.round(box.frame.width) + width * 2) &&
     close(bounds.height, Math.round(box.frame.height) + width * 2);
-  const result: { outline?: unknown; expandedBorder?: number; clip?: true; radius?: number } = {};
+  const result: {
+    outline?: unknown;
+    expandedBorder?: number;
+    clip?: true;
+    radius?: number;
+    centeredBorder?: string;
+    centeredOuterShadow?: string;
+  } = {};
   const border: RegExpExecArray | null = Reflect.apply(
     RegExp.prototype.exec,
     /^(\d+(?:\.\d+)?)px\s+solid\s+rgba\(([^)]+)\)$/,
     [style.border || '']
   );
+  if (
+    same &&
+    box.centered &&
+    border &&
+    isOpaqueSolidColor(style.backgroundColor) &&
+    close(Number(border[1]), box.centered.width)
+  ) {
+    const tokens = border[2].split(',').map((v) => Number(v.trim()));
+    if (
+      tokens.length === 4 &&
+      tokens.every((v) => Number.isFinite(v)) &&
+      tokens.every((v, i) => close(v, box.centered?.color[i]))
+    ) {
+      result.centeredBorder = `1px solid rgba(${tokens[0]}, ${tokens[1]}, ${tokens[2]}, 0.5)`;
+      result.centeredOuterShadow = `0 0 0 1px rgba(${tokens[0]}, ${tokens[1]}, ${tokens[2]}, 0.5)`;
+    }
+  }
   if (
     (same || expanded) &&
     hasOutside(box) &&

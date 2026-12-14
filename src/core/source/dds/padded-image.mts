@@ -24,10 +24,11 @@ interface PaddedImageLayer {
   blendMode?: unknown;
   layers?: unknown;
   layerEffects?: { outerGlow?: unknown } | null;
+  image?: { imageUrl?: unknown; size?: { width?: unknown; height?: unknown } };
   ddsImage?: { imageUrl?: unknown; size?: { width?: unknown; height?: unknown } };
 }
 const valid_page_box = (box: unknown): box is SourceFrame => Boolean(validSourceFrame(box));
-const hasHttpsImage = (image: PaddedImageLayer['ddsImage']): image is NonNullable<PaddedImageLayer['ddsImage']> =>
+const hasHttpsImage = <T extends { imageUrl?: unknown }>(image: T | undefined): image is T & { imageUrl: string } =>
   // RegExp.test keeps its native coercion; this does not validate a string URL.
   /^https:\/\//.test((image?.imageUrl || '') as string);
 const opacityValues: readonly unknown[] = [undefined, 100];
@@ -73,10 +74,17 @@ const readPsOuterGlow = (value: unknown): PsOuterGlowEvidence | null => {
     blur: glow.blur / 2,
   };
 };
-const padded = (frame: SourceFrame, paint: SourceFrame, image: unknown, glow?: PsOuterGlowEvidence | null) => ({
+const padded = (
+  frame: SourceFrame,
+  paint: SourceFrame,
+  image: unknown,
+  glow?: PsOuterGlowEvidence | null,
+  sourceImage?: unknown
+) => ({
   frame,
   paint,
   image,
+  ...(sourceImage ? { sourceImage } : {}),
   ...(glow ? { glow } : {}),
 });
 export const compilePaddedImage = (layer: PaddedImageLayer) => {
@@ -107,6 +115,10 @@ export const compilePaddedImage = (layer: PaddedImageLayer) => {
     !hasHttpsImage(layer.ddsImage) ||
     paint.width !== layer.ddsImage.size?.width ||
     paint.height !== layer.ddsImage.size?.height ||
+    (layer.image !== undefined &&
+      (!hasHttpsImage(layer.image) ||
+        layer.image.size?.width !== paint.width ||
+        layer.image.size?.height !== paint.height)) ||
     paint.x !== Math.floor(influence.x + 1e-6) ||
     paint.y !== Math.floor(influence.y + 1e-6) ||
     paint.x + paint.width !== Math.ceil(influence.x + influence.width - 1e-6) ||
@@ -118,7 +130,7 @@ export const compilePaddedImage = (layer: PaddedImageLayer) => {
     (influence.width <= frame.width + 1 && influence.height <= frame.height + 1)
   )
     return null;
-  return padded(frame, paint, layer.ddsImage.imageUrl);
+  return padded(frame, paint, layer.ddsImage.imageUrl, undefined, layer.image?.imageUrl);
 };
 
 // PS shape layers export the effect-expanded realFrame while the DDS schema keeps

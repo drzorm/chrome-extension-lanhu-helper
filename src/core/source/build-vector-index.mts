@@ -10,6 +10,7 @@ import type { compileFlippedRadius } from './flipped-radius.mts';
 import { compileInnerGlow } from './inner-glow.mts';
 import type { RawLayerIndex } from './layer-index.mts';
 import type { createOmittedDividersResolver } from './omitted-dividers.mts';
+import { compileOmittedLine } from './omitted-line.mts';
 import type { compilePageBand } from './page-band.mts';
 import { indexCanonicalPsBoard } from './ps/canonical-board.mts';
 import type {
@@ -34,6 +35,7 @@ import type {
   VectorIndex as VectorIndexFacts,
 } from './vector-index.mts';
 import { type createMergeGroupAnalyzers, resolveMergedRectangles } from './vector-merge-groups.mts';
+import { compileWrapperShadow } from './wrapper-shadow.mts';
 
 type VectorIndex = VectorIndexFacts & { [VECTOR_CONFLICTS]?: Map<string, unknown[]> };
 type Children = VectorChildren;
@@ -514,6 +516,13 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
       if (radius) index[`radius:${node.id}`] = radius;
       const dividers = compile_omitted_dividers(node, childrenByParent, idCounts, nodes);
       if (dividers) index[`dividers:${node.id}`] = dividers;
+      const omittedLine = compileOmittedLine(node, childrenByParent, idCounts);
+      if (omittedLine) index[`omittedLine:${node.id}`] = omittedLine;
+      const wrapperShadow = compileWrapperShadow(node, childrenByParent, idCounts);
+      if (wrapperShadow) {
+        const key = `wrapperShadow:${wrapperShadow.terminalId}` as const;
+        index[key] = Object.hasOwn(index, key) ? null : wrapperShadow;
+      }
     }
     // PS aliases repeat the same text layer with shared ids, so text effects are
     // matched by proven geometry/text instead of an id that may not be unique.

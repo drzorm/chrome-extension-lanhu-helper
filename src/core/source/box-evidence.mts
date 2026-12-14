@@ -24,6 +24,7 @@ interface BoxLayer extends SourceEffectView, RawLayer {
   isFlippedHorizontal?: unknown;
   isFlippedVertical?: unknown;
   font?: FontView;
+  fills?: unknown;
   textBehaviour?: unknown;
   ddsImage?: { imageUrl?: unknown };
   borderOptions?: { dashPattern?: { length?: unknown } };
@@ -50,6 +51,7 @@ export interface InlinePaintEvidence {
 export type InlineEvidence = InlineTextEvidence | InlinePaintEvidence;
 const frameKeys = ['x', 'y', 'width', 'height'] as const;
 const outsidePositions: readonly unknown[] = ['outside', '外边框', '外部'];
+const centeredPositions: readonly unknown[] = ['center', '中心边框'];
 const clipModes: readonly unknown[] = [undefined, 0];
 
 // Analyze only the fields needed by source box and inline layout proofs.
@@ -122,6 +124,7 @@ export interface SourceBoxEvidence {
   frame: SourceFrame;
   outside: { width: number; color: unknown[] } | null;
   clip: number | null;
+  centered: { width: number; color: unknown[] } | null;
 }
 // Sketch stores uniform rectangle rounding on the four path points, not on a
 // `radius` field. Publish only an equal, positive radius set; squares stay null.
@@ -133,6 +136,19 @@ const pointCornerRadius = (points: unknown): number | null => {
   return radii.every((radius) => isFiniteNumber(radius) && radius > 0 && radius === radii[0])
     ? (radii[0] as number)
     : null;
+};
+
+const hasOpaqueSolidFill = (layer: BoxLayer) => {
+  const fills = enabledSourceEffects(layer.fills);
+  const fill = fills[0];
+  return (
+    fills.length === 1 &&
+    fill?.type === 'color' &&
+    supportsVectorEffect(fill) &&
+    (fill.opacity ?? 1) === 1 &&
+    fill.color?.a === 1 &&
+    Boolean(colorCss(fill.color))
+  );
 };
 
 export const compileSourceBox = (layer: BoxLayer, isRectangle: RectangleTest): SourceBoxEvidence | null => {
@@ -172,6 +188,34 @@ export const compileSourceBox = (layer: BoxLayer, isRectangle: RectangleTest): S
           ],
         }
       : null;
+  const frame = layer.layerOriginFrame;
+  const exported = layer.ddsOriginFrame;
+  const centered =
+    border &&
+    centeredPositions.includes(border.position) &&
+    border.type === 'color' &&
+    supportsVectorEffect(border) &&
+    (border.opacity ?? 1) === 1 &&
+    border.thickness === 1 &&
+    colorCss(border.color) &&
+    (border.color as Color).a === 1 &&
+    hasOpaqueSolidFill(layer) &&
+    frame &&
+    exported &&
+    frameKeys.every((key, i) => {
+      const expected = [frame.x - 1, frame.y - 1, frame.width + 2, frame.height + 2][i];
+      return isFiniteNumber(exported[key]) && Math.abs((exported[key] as number) - expected) <= 1e-6;
+    })
+      ? {
+          width: 1,
+          color: [
+            (border.color as Color).r,
+            (border.color as Color).g,
+            (border.color as Color).b,
+            (border.color as Color).a,
+          ],
+        }
+      : null;
   const radii = Array.isArray(layer.radius)
     ? layer.radius
     : layer.radius !== undefined
@@ -186,5 +230,7 @@ export const compileSourceBox = (layer: BoxLayer, isRectangle: RectangleTest): S
       ? (radii[0] as number)
       : null;
   // The copy stays a copy; validSourceFrame above gated this captured frame.
-  return outside || clip ? { frame: { ...layer.layerOriginFrame } as SourceFrame, outside, clip } : null;
+  return outside || clip || centered
+    ? { frame: { ...layer.layerOriginFrame } as SourceFrame, outside, centered, clip }
+    : null;
 };

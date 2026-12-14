@@ -41,6 +41,49 @@ describe('source box evidence view', () => {
     expect(index['box:box']).toBe(proof);
   });
 
+  it('proves a centered 1px stroke only from its expanded export frame', () => {
+    const layer = shape({
+      ddsOriginFrame: { x: 9, y: 19, width: 82, height: 42 },
+      fills: [{ type: 'color', color: { r: 255, g: 255, b: 255, a: 1 } }],
+      borders: [{ type: 'color', position: '中心边框', thickness: 1, color: { r: 8, g: 112, b: 255, a: 1 } }],
+    });
+    const proof = compileSourceBox(layer, isRectangle);
+    expect(proof?.centered).toEqual({ width: 1, color: [8, 112, 255, 1] });
+    expect(
+      resolveSourceBox(node({ border: '1px solid rgba(8,112,255,1)', backgroundColor: 'rgba(255,255,255,1)' }), {
+        'box:box': proof,
+      })
+    ).toEqual({
+      centeredBorder: '1px solid rgba(8, 112, 255, 0.5)',
+      centeredOuterShadow: '0 0 0 1px rgba(8, 112, 255, 0.5)',
+    });
+    expect(
+      resolveSourceBox(
+        node({
+          border: '1px solid rgba(8,112,255,1)',
+          backgroundColor: 'rgba(255,255,255,1)',
+          borderTop: '1px solid rgba(8,112,255,1)',
+        }),
+        { 'box:box': proof }
+      )
+    ).toBeNull();
+    expect(
+      resolveSourceBox(node({ border: '1px solid rgba(8,112,255,1)', backgroundColor: 'transparent' }), {
+        'box:box': proof,
+      })
+    ).toBeNull();
+    expect(
+      compileSourceBox(
+        shape({
+          ddsOriginFrame: { x: 9, y: 19, width: 83, height: 42 },
+          fills: [{ type: 'color', color: { r: 255, g: 255, b: 255, a: 1 } }],
+          borders: [{ type: 'color', position: '中心边框', thickness: 1, color: { r: 8, g: 112, b: 255, a: 1 } }],
+        }),
+        isRectangle
+      )
+    ).toBeNull();
+  });
+
   it('proves an outside stroke from the producer record without copying it', () => {
     const layer = shape({
       borders: [{ type: 'color', position: 'outside', thickness: 2, color: { r: 1, g: 2, b: 3, a: 1 } }],

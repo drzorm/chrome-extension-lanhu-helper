@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolveImageReference, resolveStyleImageReferences } from '../../src/core/assets/image-references.mts';
 import { appendImageProcess, createImageLookupKeys, removeImageProcess } from '../../src/core/assets/image-url.mts';
+import { appendExportProcess } from '../../src/core/conversion/export-image.mts';
 import { isAssetIndex, matchImageReference } from '../../src/core/source/asset-index.mts';
 import { createDdsImageReaders } from '../../src/core/source/dds/image-assets.mts';
 
@@ -49,6 +50,27 @@ describe('image URL query and fragment rewriting', () => {
       backgroundImage: `url("${expected}")`,
     });
     expect(keys(source)).toContain('https://img.lanhuapp.com/a.png?token=abc&v=2#preview');
+  });
+
+  it('keeps a complete source export at 1x PNG instead of re-encoding the same pixels', () => {
+    const source = 'https://img.lanhuapp.com/a.png?token=abc&v=2#preview';
+    expect(appendExportProcess(source, { width: 10, height: 20 }, 1, 'png')).toBe(
+      'https://img.lanhuapp.com/a.png?token=abc&v=2#preview'
+    );
+    expect(
+      appendExportProcess(
+        'https://img.lanhuapp.com/a.png?x-oss-process=image/crop,x_1',
+        { width: 10, height: 20 },
+        1,
+        'png'
+      )
+    ).toContain('x-oss-process=image/resize,w_10,h_20');
+    expect(appendExportProcess(source, { width: 10, height: 20 }, 2, 'png')).toContain(
+      'x-oss-process=image/resize,w_20,h_40'
+    );
+    expect(appendExportProcess('https://img.lanhuapp.com/a.jpg', { width: 10, height: 20 }, 1, 'png')).toBe(
+      'https://img.lanhuapp.com/a.jpg?x-oss-process=image/resize,w_10,h_20/format,png'
+    );
   });
 });
 

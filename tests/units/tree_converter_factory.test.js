@@ -21,6 +21,8 @@ const loadFactory = (ports) => {
     './prepare-source-tree.mts': { prepareSourceTree: ports.prepare },
     './finalize-output.mts': { finishOutputTree: ports.finish },
     './rules/layout/inline-row-widths.mts': { resolveInlineRowWidths },
+    './passes/omitted-lines.mts': require('../../src/core/conversion/passes/omitted-lines.mts'),
+    './passes/wrapper-shadow.mts': require('../../src/core/conversion/passes/wrapper-shadow.mts'),
   };
   vm.runInNewContext(code, {
     module,

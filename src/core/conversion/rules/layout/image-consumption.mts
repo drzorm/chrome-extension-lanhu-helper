@@ -1,5 +1,7 @@
+import { appendImageProcess } from '../../../assets/image-url.mts';
 import type { VectorAliasIndex, VectorFactIndex } from '../../../source/vector-index.mts';
 import { isFiniteNumber as finite } from '../../../style/css-values.mts';
+import { appendExportProcess } from '../../export-image.mts';
 
 type Style = Record<string, unknown>;
 interface ImageSource {
@@ -72,12 +74,13 @@ export const resolvePaddedImage = (
   index: Index | null | undefined,
   style: Style,
   src: unknown,
-  parentStyle: Style | null | undefined
+  parentStyle: Style | null | undefined,
+  output?: { resolvedSrc: unknown; scale: number; format: string }
 ): PaddedResult | null => {
   const entry = index?.[`image:${node.layerId}`];
   if (
     !entry ||
-    src !== entry.image ||
+    (src !== entry.image && (src === undefined || src !== entry.sourceImage)) ||
     node.type !== 'lanhuimage' ||
     node.loopType ||
     node.condition ||
@@ -106,6 +109,15 @@ export const resolvePaddedImage = (
     )
   )
     return null;
+  // Only the original export or its exact size/format rewrite proves ownership.
+  // A different asset must stay on the regular resolved image path.
+  if (
+    output &&
+    output.resolvedSrc !== src &&
+    output.resolvedSrc !== appendImageProcess(src, entry.paint, output.scale, output.format)
+  )
+    return null;
+  const paintSrc = output ? appendExportProcess(src, entry.paint, output.scale, output.format) : src;
   const main = (parentStyle?.flexDirection as string | undefined)?.startsWith('column') ? 'Height' : 'Width';
   // Glow is an optional source fact. Do not read the absent property on the
   // wire (the image-consumption trace has no such read); the real PS
@@ -127,7 +139,7 @@ export const resolvePaddedImage = (
         width: entry.paint.width,
         height: entry.paint.height,
         pointerEvents: 'none',
-        background: `url(${JSON.stringify(src)}) 0 0 / 100% 100% no-repeat`,
+        background: `url(${JSON.stringify(paintSrc)}) 0 0 / 100% 100% no-repeat`,
         ...(glowFilter ? { filter: glowFilter } : {}),
       },
     ],

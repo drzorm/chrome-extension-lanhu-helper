@@ -62,7 +62,12 @@ test('ancestor artwork tolerates source floating-point noise and preserves reque
     f.plate.layerOriginFrame.y += 1e-13;
     const tree = render(f, { imageScale: scale });
     assert.equal(tree.convertedFrom?.exportLayerId, 'artwork');
-    assert.ok(tree.children[0].style.background.includes(`w_${120 * scale},h_${100 * scale}`));
+    if (scale === 1) {
+      assert.ok(tree.children[0].style.background.includes('complete.png'));
+      assert.ok(!tree.children[0].style.background.includes('x-oss-process'));
+    } else {
+      assert.ok(tree.children[0].style.background.includes(`w_${120 * scale},h_${100 * scale}`));
+    }
   }
 });
 

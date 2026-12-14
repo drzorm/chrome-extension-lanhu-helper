@@ -23,7 +23,7 @@
 | core/source/group-opacity.mts | 从原始图层树取祖先组透明度乘积（排除画板/自身，自环有界），经同步构建上下文提供给样式阶段；不读填充/几何，不进序列化索引 |
 | core/source/adapters/vector-document.mts | 原始矢量文档的结构视图与 raw identity/children/counts 索引适配；schema 按引用保留，不克隆、不校验 |
 | core/source/adapters/dds-conversion.mts | 拥有共享原始`DdsNode`模型与递归 `SourceValue`/`SourceStyle`/`SourceRowDims` 源视图；`DdsConversionPayload.schema` 使用该源视图；DDS payload → 轻量`ConversionInput`与既有ranked `AssetIndex` reader；不枚举schema、不改写畸形载荷 |
-| core/source/vector-index.mts | 混合索引当前 24 个事实槽位前缀（含 `textRotation:`、`coveredText:`、`plainColor:`、`svgSlice:`、`innerGlow:`）与生产端口推导的`VectorFactRecords`/`VectorFacts`/`VectorIndex`类型；另提供仅读取侧的 `VectorFactSlot`/`VectorFactValue`/`VectorAliasValue`/`readVectorFact`/`readVectorAlias`/`scanVectorFacts`（运行时仍为单一混合对象）；运行时常量仅供测试，不进入产物 |
+| core/source/vector-index.mts | 混合索引当前 26 个事实槽位前缀（含 `textRotation:`、`coveredText:`、`plainColor:`、`svgSlice:`、`innerGlow:`、`omittedLine:`、`wrapperShadow:`）与生产端口推导的`VectorFactRecords`/`VectorFacts`/`VectorIndex`类型；另提供仅读取侧的 `VectorFactSlot`/`VectorFactValue`/`VectorAliasValue`/`readVectorFact`/`readVectorAlias`/`scanVectorFacts`（运行时仍为单一混合对象）；运行时常量仅供测试，不进入产物 |
 | core/source/rectangle.mts / curve-shapes.mts | 矩形、标准椭圆与角序分类，保留路径控制点、直边冗余点和局部容差 |
 | core/source/export-evidence.mts / export-groups.mts | 完整切图、蒙版组、插画导出和空绘制证明，保留引用、递归去重与各自拒绝门禁 |
 | core/source/ps/text-and-stroke.mts / notch-card.mts | PS 点文本/硬换行、渐变描边和缺口卡片源事实 |
@@ -32,8 +32,13 @@
 | core/source/page-band.mts | 顶部组的源导出/单字体文本/嵌套组绘制编译，保留 seen 预算及失败时的访问状态 |
 | core/source/clipped-card-row.mts | 画板右侧裁剪卡片的横排源证据：原卡/可视口/间隔/标题/裁后条，保留严格等值与唯一身份；`ClippedCardLayer` 继承 `RawLayer` 身份视图 |
 | core/source/omitted-dividers.mts | 白底卡片漏掉的细线：中性分组、同框底板、发丝线几何与完整归属；绘制经注入端口 |
+| core/source/omitted-line.mts | 被 schema 省略的开放边线源证明：中性非导出分组、单条 1px 居中描边、横线几何、完整后代归属；不解析像素 |
+| core/source/wrapper-shadow.mts | 同框分组外阴影证据：中性非导出容器、唯一满框 shape 底板、源阴影格式与颜色；不解析像素，保留分组/底板身份 |
 | core/conversion/rules/layout/clipped-card-row.mts | 上述卡片的消费端：固定槽宽/可视口/标题/裁后条补丁，保留原声明读取与改写顺序；递归源泛型保留每条补丁节点的实际类型，组合不做双断言；局部 `CropIndex` 使用 `VectorFactIndex<'crop'>`，仍直接读 `crop:` 以保留 undefined id 语义 |
 | core/conversion/rules/layout/omitted-dividers.mts | 仅向已验证空位插入绝对定位细线；亚像素高度用显式渐变保留真实绘制高度；`dividers:` 使用 `VectorFactIndex<'dividers'>` |
+| core/conversion/passes/omitted-lines.mts | 将 `omittedLine:` 源线归属到覆盖源分组且代表其后代的最近 schema 祖先；仅在无背景冲突、无子层重叠时追加背景渐变线，不改变布局/子节点 |
+| core/conversion/passes/wrapper-shadow.mts | 将 `wrapperShadow:` 同框分组阴影追加到唯一 terminal/底板节点；分组已表示、底板不唯一或帧不符时拒绝，不改变布局/子节点 |
+| core/conversion/export-image.mts | 完整导出的 1x PNG 源位图直通；仅无既有处理参数且源非 jpg/webp/gif/svg 时生效，其它情况仍走倍率/格式处理 |
 | core/conversion/rules/layout/image-consumption.mts | 留白图片装饰、图片→背景、分隔线的消费；退回本图查词/绘制编译均为注入端口，不自行加载资源 |
 | core/conversion/rules/layout/bitmap-paint-frame.mts | `bitmapLeaf:` 消费：仅当绝对定位位图叶子的声明盒仍是源层框、且导出框为同一绘制的小修正（≤8px/边）时，把 `<img>` 几何与 bounds 对齐到验证过的导出帧；流内/缩放图片保持布局框 |
 | core/conversion/rules/layout/progress-image.mts | 双矩形进度条图片→CSS：track 容器背景 + fill 绝对子装饰；按解析后 URL 查组证据，循环项不套用模板颜色 |
