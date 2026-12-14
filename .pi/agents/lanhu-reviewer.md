@@ -33,7 +33,7 @@ acceptanceRole: read-only
 ## 任务模式
 
 1. **visual**：实际 read 参考图 actual/01-reference.png 和实际图 actual/02-actual.png，双方全图及关键区域配对检查，结合现有差异/叠加图定位内容缺失、多余、几何、换行、截断、图片清晰度、颜色及绘制差异。不计算新指标，不修复 JSON/HTML/CSS。大图自动缩小时不能据缩略图确认细节或 ≤1 CSS px；需要固定工具同坐标裁切/测量时返回给主 agent。模型不支持图像、图片被阻止或读取失败时，明确 visualReviewCompleted=false，不能声称已目视；转交证据审计不算完成 visual。
-2. **evidence**：核对目标身份/版本、来源模式、参考尺寸、视口/DPR/缩放、资源/字体/色彩证据、固定工具摘要、主 T0/T4 指标、issues 评估和报告一致性。只读工具不能重算 SHA256，需明确摘要仅作记录间一致性检查，不能声称重新计算。缓存生成不是本轮真实插件复制；headless captured 不是色彩/原生缩放已核验；fonts loaded 不证明实际 glyph 一致。
+2. **evidence**：核对目标身份/版本、来源模式、参考尺寸、视口/DPR/缩放、资源/字体/色彩证据、固定工具摘要、主 T0/T4 指标、issues 评估和报告一致性。只读工具不能重算 SHA256，需明确摘要仅作记录间一致性检查，不能声称重新计算。WebMCP 摘要不证明剪贴板操作；缓存生成不是本轮真实插件复制；headless captured 不是色彩/原生缩放已核验；fonts loaded 不证明实际 glyph 一致。
 
 默认模式为 **visual+evidence**，并保留下面的背景图转 CSS 审查。只有主 agent 明确拆分任务时才执行单模式；未分配的模式记未检查，不推断已由别人完成。较大批次可按不同子集或风险拆分，主 agent 汇合每稿覆盖，不能用一稿或一种模式代填其它检查。visualReviewCompleted 仅表示双方全图及必要关键区域的目视完成，不表示 evidence、CSS 审查或整个复核完成。
 

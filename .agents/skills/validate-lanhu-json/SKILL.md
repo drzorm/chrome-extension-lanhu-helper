@@ -16,7 +16,7 @@ description: 验证蓝湖助手 JSON 还原度，默认从 validation/targets.js
 | 通用 | [验证 README](../../../validation/README.md) 的私有边界、目录、验收规则（含有序决策表、必要证据与阻塞记录）；[项目 README「复制 JSON 约定」][json-contract] 的 JSON 输出契约；[人工复核模板](../../../validation/review-template.md) |
 | 缓存回归 | [cache.md](../../../validation/cache.md)：版本/团队确认、倍率适用性门禁、prepare 和失败恢复 |
 | 截图/独立复核 | [execution.md](../../../validation/execution.md)：headless、首稿预检、环境对照、只读 reviewer；重点遵守「有界执行与紧凑交接」 |
-| 真实采集/缓存未命中 | [acquisition.md](../../../validation/acquisition.md) 与 chrome-devtools skill；发布冒烟另读 [chrome-smoke.md](../../../validation/chrome-smoke.md) |
+| 真实采集/缓存未命中 | [acquisition.md](../../../validation/acquisition.md) 与 chrome-devtools skill；发布或 WebMCP 只读冒烟（不计真实复制）另读 [chrome-smoke.md](../../../validation/chrome-smoke.md) |
 | 写 issue | [issue-template.md](../../../validation/issue-template.md)；只查当前目标关联的历史 issue，不扫描整个日期归档 |
 | 转换问题/背景图转 CSS 候选 | 仅相关部分的 [CONVERSION_RULES.md](../../../CONVERSION_RULES.md)；不得据规则在验证阶段重新推断/修补布局 |
 | 修复循环 | 本 skill 不进入；改用 [loop-validate-lanhu-json](../loop-validate-lanhu-json/SKILL.md) 与 [loop.md](../../../validation/loop.md) |

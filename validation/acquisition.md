@@ -2,6 +2,8 @@
 
 本流程只编排采集，不改变插件、JSON、布局、渲染器或比较算法。蓝湖页面/扩展采集始终使用已授权 Chrome DevTools MCP；不能连接时停止等待用户，不读取远程调试端口作为回退。本地固定 render.html 默认通过 `pnpm validate:screenshot` 隔离 headless 截图，具体参数、约束及只读 subagent 复核见 [execution.md](execution.md)：只连接工具新启动的临时Chrome，不连接用户浏览器，不替代或绕过蓝湖MCP采集。
 
+只读查询或五工具验收见 [WebMCP 冒烟](chrome-smoke.md#webmcp-只读冒烟)。它不读取剪贴板，不是下文 `prepare/capture` 的输入或失败回退。
+
 ## 定稿缓存入口
 
 定稿设计优先按 [cache.md](cache.md) 查找并确认目标版本的 `validation/.cache/` 快照。缓存回归使用固定 generate 生成新案例输入、复制已归档基准，跳过下文每稿新开蓝湖/真实点击/capture/reference 步骤，不重复下载或采集官方 DDS。输出必须标记 raw-cache-regression，真实复制计数不包含离线生成；本轮实际渲染、截图、色彩/环境预检和固定比较仍执行。需要首次缓存、版本更新或真实扩展验收时，才进入以下真实采集流程。

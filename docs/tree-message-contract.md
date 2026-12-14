@@ -17,8 +17,12 @@
 
 | status | 必需字段 | 可选字段 |
 | --- | --- | --- |
-| ok | requestId 为非负安全整数；designKey 为字符串；tree 为节点数组；imageStatsByKey 为对象 | 未知 JSON 元数据 |
+| ok | requestId 为非负安全整数；designKey 为字符串；tree 为节点数组；imageStatsByKey 为对象 | `schemaVersion` 若存在为非空字符串；未知 JSON 元数据 |
 | empty / error | requestId 为非负安全整数或 null | error 若存在须为对象且 name/message 均为字符串；未知 JSON 元数据 |
+
+`schemaVersion` 是后台已绑定到当前 schema 的版本，未绑定时省略。命中转换缓存也从本次快照取值，不写入节点或复制 JSON。独立 DDS 页换稿时先清空旧树。回复版本与路由非空 `version_id` 明确冲突时不应用该树；缺少版本证据时仍可显示面板，但仅版本匹配时才注册 WebMCP。标注页沿用 `annotationImageId` 的后台归属校验。
+
+同一 schema URL 已绑定其他版本或来自未绑定版本的会话恢复时，不能直接给旧内容换版本号。后台重新获取并核实请求仍有效后才更新绑定；未绑定的当次页面捕获仍可通过版本接口的 URL 匹配完成首次绑定。
 
 ## 完整节点与统计
 

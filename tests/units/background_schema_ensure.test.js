@@ -124,10 +124,54 @@ test('repeated panel loads and code-tab captures reuse the known source', async 
   const captured = createFixture();
   await captured.relay.handleRequestCompleted({ tabId: 6, url: schemaUrl('v1'), requestType: 'schema' });
   assert.deepEqual(captured.fetched, [schemaUrl('v1')]);
+  assert.equal(captured.relay.getDataForTab(6).schemaVersion, undefined);
   await captured.relay.ensureSchema(6, 'v1');
+  assert.equal(captured.relay.getDataForTab(6).schemaVersion, 'v1');
+  assert.equal(captured.sent.length, 2, 'binding an already captured URL wakes the DDS panel');
   assert.deepEqual(captured.fetched, [schemaUrl('v1')], 'the same schema URL is not fetched twice');
   await captured.relay.ensureSchema(6, 'v1');
   assert.deepEqual(captured.resolved, ['v1']);
+});
+
+test('shared URL cannot relabel another version or publish a failed refresh', async () => {
+  const reads = [];
+  let body = 'v1';
+  const shared = schemaUrl('shared');
+  const { relay, sent } = createFixture({
+    resolveSchemaUrl: async () => shared,
+    fetchImpl: async (url, init) => {
+      reads.push(init.cache);
+      assert.equal(url, shared);
+      return { ok: Boolean(body), json: async () => ({ layerId: 'same', text: body }) };
+    },
+  });
+  await relay.ensureSchema(5, 'v1');
+  body = '';
+  await assert.rejects(relay.ensureSchema(5, 'v2'), /schema request failed/);
+  assert.equal(relay.getDataForTab(5).schemaVersion, 'v1');
+  assert.equal(relay.getDataForTab(5).data.text, 'v1');
+  assert.equal(sent.length, 1);
+  body = 'v2';
+  await relay.ensureSchema(5, 'v2');
+  await relay.ensureSchema(5, 'v2');
+  assert.deepEqual(reads, [undefined, 'no-store', 'no-store']);
+  assert.deepEqual(sent.map(({ payload }) => [payload.schemaVersion, payload.data.text]), [['v1', 'v1'], ['v2', 'v2']]);
+  assert.equal((await relay.ensureSchema(5, 'v1', shared)).status, 'pending');
+  assert.equal(relay.getDataForTab(5).schemaVersion, 'v2');
+});
+
+test('a restored unbound capture must be fetched again before the first URL binding', async () => {
+  const storage = {
+    data: {}, async get() { return structuredClone(this.data); },
+    async set(values) { Object.assign(this.data, structuredClone(values)); },
+  };
+  const first = createFixture({ storage, fetchImpl: async () => ({ ok: true, json: async () => ({ layerId: 'old' }) }) });
+  await first.relay.handleRequestCompleted({ tabId: 5, url: schemaUrl('v1') });
+  const restored = createFixture({ storage });
+  await restored.relay.ensureSchema(5, 'v1');
+  assert.deepEqual(restored.fetched, [schemaUrl('v1')]);
+  assert.equal(restored.relay.getDataForTab(5).data.layerId, 'root');
+  assert.equal(restored.relay.getDataForTab(5).schemaVersion, 'v1');
 });
 
 test('a different design version replaces the schema and drops the old image', async () => {

@@ -47,6 +47,7 @@ import {
 import { showToast } from './ui/toast.mts';
 import type { reconcileTreeRoot } from './ui/tree-renderer.mts';
 import { toggleTreeItem } from './ui/tree-selection.mts';
+import { bindWebMcp } from './webmcp/register.mts';
 
 declare const chrome: Parameters<typeof bindTreeMessages>[1];
 // Advisory only; the applied tree is never blocked by a pending refresh.
@@ -72,6 +73,7 @@ if (!window.lanhuHelperInjected) {
     declare openButtonDragged: boolean;
     declare imageScale: number;
     declare imageFormat: string;
+    declare webMcp: ReturnType<typeof bindWebMcp>;
     declare treeRequestId: number;
     declare busyTimer: ReturnType<typeof setTimeout> | null;
     declare imageStatsByKey: Extract<TreeConversionResponse, { status: 'ok' }>['imageStatsByKey'];
@@ -83,6 +85,7 @@ if (!window.lanhuHelperInjected) {
     declare schemaRevision: number;
     declare schemaSourceRequested: boolean;
     declare annotationImageId?: string;
+    declare ddsVersionId?: string;
     declare pageMode: ReturnType<typeof getPageMode>;
     declare pageLinkDisabled: boolean;
     declare includeNodeIds: boolean;
@@ -113,6 +116,8 @@ if (!window.lanhuHelperInjected) {
       this.pageMode = getPageMode(window.location?.hostname);
       this.pageLinkDisabled = pageLinkDisabled;
       if (this.pageMode === 'annotation') this.annotationImageId = readImageIdFromHash(window.location.hash);
+      if (this.pageMode === 'dds' && window.top === window)
+        this.ddsVersionId = readVersionIdFromHash(window.location.hash);
       this.includeNodeIds =
         (typeof __LANHU_DEBUG__ === 'undefined' || __LANHU_DEBUG__) &&
         readSetting(INCLUDE_NODE_IDS_STORAGE_KEY) === 'true';
@@ -175,16 +180,21 @@ if (!window.lanhuHelperInjected) {
 
     bindMessageListener() {
       bindTreeMessages(this, chrome);
-      if (this.pageMode !== 'annotation') return;
+      if (this.annotationImageId === undefined && this.ddsVersionId === undefined) return;
       const onRouteChange = () => {
-        const imageId = readImageIdFromHash(window.location.hash);
-        if (imageId === this.annotationImageId) return;
-        this.annotationImageId = imageId;
+        const dds = this.ddsVersionId !== undefined;
+        const id = dds ? readVersionIdFromHash(window.location.hash) : readImageIdFromHash(window.location.hash);
+        if (id === (dds ? this.ddsVersionId : this.annotationImageId)) return;
+        if (dds) {
+          this.ddsVersionId = id;
+          this.schemaSourceRequested = false;
+        } else this.annotationImageId = id;
         this.schemaRevision += 1;
         this.designKey = '';
         this.imageStatsByKey = {};
         renderTree(this, document, null);
-        if (imageId) this.requestLatestTree();
+        if (dds || id) this.requestLatestTree();
+        else this.webMcp?.begin();
       };
       const options = { signal: this.ui.signal };
       window.addEventListener('hashchange', onRouteChange, options);
@@ -209,6 +219,7 @@ if (!window.lanhuHelperInjected) {
 
     prepareTreeRequest() {
       if (this.ui.signal.aborted) return;
+      this.webMcp?.begin();
       const content = this.panel?.querySelector('.lanhu-helper-content') as HTMLElement | null;
       if (content && this.treeState.designKey === this.designKey) this.treeState.scrollTop = content.scrollTop;
       this.closeDescriptionPopover();
@@ -243,9 +254,19 @@ if (!window.lanhuHelperInjected) {
     acceptTree(response: TreeConversionResponse) {
       this.setBusy(false);
       if (response.status === 'ok') {
+        // A tab cache may still belong to the previous DDS route. Never apply
+        // a known mismatch; unversioned captures remain available to the UI only.
+        if (this.ddsVersionId && response.schemaVersion !== this.ddsVersionId) {
+          if (!this.schemaSourceRequested && (response.schemaVersion || this.webMcp)) {
+            this.schemaSourceRequested = true;
+            this.requestSchemaSource();
+          }
+          if (response.schemaVersion) return;
+        }
         this.designKey = response.designKey;
         this.imageStatsByKey = response.imageStatsByKey;
         renderTree(this, document, response.tree);
+        void this.webMcp?.applied(response.schemaVersion);
       } else if (response.status === 'error') {
         this.imageStatsByKey = {};
         const error = new Error(response.error?.message || '后台结构树转换失败');
@@ -263,6 +284,7 @@ if (!window.lanhuHelperInjected) {
 
     createPanel() {
       createPanel(this, document, typeof __LANHU_DEBUG__ === 'undefined' || __LANHU_DEBUG__, writeSetting);
+      this.webMcp = bindWebMcp(this, window, document);
       // The panel's own CSS height limit, read before any inline cap is applied.
       const style =
         this.panel && typeof window.getComputedStyle === 'function' ? window.getComputedStyle(this.panel) : null;
@@ -457,6 +479,7 @@ if (!window.lanhuHelperInjected) {
     copyNodeAndChildren(treeKey: string) {
       if (this.pageMode === 'annotation' && this.annotationImageId !== readImageIdFromHash(window.location.hash))
         return;
+      if (this.ddsVersionId !== undefined && this.ddsVersionId !== readVersionIdFromHash(window.location.hash)) return;
       copyNodeAndChildren(this, treeKey, typeof __LANHU_DEBUG__ === 'undefined' || __LANHU_DEBUG__, copyText);
     }
 

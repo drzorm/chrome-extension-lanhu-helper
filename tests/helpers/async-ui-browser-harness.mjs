@@ -23,6 +23,10 @@ const runtime = {
     removeListener(listener) { listeners.delete(listener); retiredListeners.push(listener); },
   },
   sendMessage(message, reply) {
+    if (message.type === 'ENSURE_SCHEMA') {
+      harness.sourceRequests.push(message.versionId);
+      return;
+    }
     if (message.type !== 'CONVERT_TREE') throw new Error(`Unexpected message: ${message.type}`);
     if (harness.throwTransport) throw new Error('Extension context invalidated');
     // Freeze the result when requested, not when delivered. Otherwise reversed
@@ -31,12 +35,12 @@ const runtime = {
   },
 };
 const harness = {
-  requests, copies, pageClicks: 0,
+  requests, copies, sourceRequests: [], pageClicks: 0,
   deferClipboard: false, throwTransport: false,
   get listenerCount() { return listeners.size; },
   get retiredListenerCount() { return retiredListeners.length; },
-  setSource(data, url = 'synthetic-design', imageData = null) {
-    snapshot = { data, url, imageData, layerDataIndex: null };
+  setSource(data, url = 'synthetic-design', imageData = null, schemaVersion = 'v1') {
+    snapshot = { data, url, imageData, layerDataIndex: null, schemaVersion };
   },
   notify() { for (const listener of listeners) listener({ type: 'SCHEMA_CHANGED' }); },
   notifyRetired() { for (const listener of retiredListeners) listener({ type: 'SCHEMA_CHANGED' }); },

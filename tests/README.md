@@ -22,6 +22,8 @@
 
 覆盖刷新等待期的复制/备注/选中与编辑重放、源通知及参数回复乱序、lastError/缺响应/同步抛错保留旧树与恢复，以及宿主移除重挂载后的旧树回调/旧监听/复制成功或失败归属。lastError 用 callback-scoped getter 按单次交付计数，当前请求、被新请求取代的回复及旧挂载回复都须在回调内消费错误，避免仅靠“缺响应”分支通过。交互使用真实 Chromium DOM、点击与 MutationObserver；剪贴板不触及用户数据。
 
+`pnpm test:browser webmcp` 在合成 DDS 页验证工具自动注册、调用、刷新、冲突回滚及冒烟脚本。参数、分页、备注和导出契约见 `tests/units/webmcp.test.js`。
+
 浏览器只使用 Playwright Chromium，首次运行 `pnpm playwright:install chromium`；未安装则明确失败，不回退系统浏览器、不静默跳过或自动下载。每次运行的报告、失败截图及 trace 写入新建的系统临时目录，命令打印证据路径；自动重试为 0。该测试不进入默认 `pnpm check`，不读写截图基准。通过只证明合成页面行为，不代表真实 Worker、安装扩展、真实设计或最终视觉验收。
 
 新增测试请沿用命名 `*.test.js`（Node 测试）、`tests/rules/*.test.ts`（规则级 Vitest）或 `tests/browser/*.spec.js`（独立浏览器行为），并保留既有断言。

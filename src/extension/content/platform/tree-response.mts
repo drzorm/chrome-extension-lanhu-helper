@@ -78,7 +78,8 @@ export const isTreeConversionResponse = (value: unknown): value is TreeConversio
       value.status !== 'ok' ||
       !count(value.requestId) ||
       !owns(value, ['designKey', 'tree', 'imageStatsByKey']) ||
-      typeof value.designKey !== 'string'
+      typeof value.designKey !== 'string' ||
+      !optional(value, 'schemaVersion', (version) => typeof version === 'string' && version.length > 0)
     )
       return false;
     if (!Array.isArray(value.tree) || !record(value.imageStatsByKey)) return false;

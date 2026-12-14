@@ -43,6 +43,7 @@ function runContentFixture(source, context, options = {}) {
     if (file === './src/extension/content/page/annotation-panel.mts') return require('../../src/extension/content/page/annotation-panel.mts');
     if (file === './src/extension/content/tree-page-link.mts') return require('../../src/extension/content/tree-page-link.mts');
     if (file === './src/extension/content/tree-view.mts') return require('../../src/extension/content/tree-view.mts');
+    if (file === './src/extension/content/webmcp/register.mts') return require('../../src/extension/content/webmcp/register.mts');
     if (file === './src/extension/content/copy-node.mts') return require('../../src/extension/content/copy-node.mts');
     if (file === './src/extension/content/ui/tree-selection.mts') return require('../../src/extension/content/ui/tree-selection.mts');
     if (file === './src/extension/content/ui/panel.mts') return require('../../src/extension/content/ui/panel.mts');

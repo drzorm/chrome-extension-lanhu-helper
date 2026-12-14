@@ -79,7 +79,7 @@ const test = base.extend({
       });
       return route.abort('blockedbyclient');
     });
-    await page.goto(pageUrl);
+    await page.goto(pageUrl + '#/?version_id=v1');
     await initializePage(page);
     await use(page);
     expect(errors).toEqual([]);

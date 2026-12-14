@@ -11,6 +11,25 @@ const { isTreeConversionResponse } = require('../../src/extension/content/platfo
 const wire = (value) => JSON.parse(JSON.stringify(value));
 const request = (overrides = {}) => ({ type: 'CONVERT_TREE', requestId: 1, imageScale: 1, imageFormat: 'png', ...overrides });
 
+test('conversion cache never retains stale version proof for the same object and URL', () => {
+  const snapshot = { url: 'same', data: { type: 'lanhupage', children: [] }, imageData: null, layerDataIndex: null };
+  const convert = createTreeConversionHandler(() => snapshot);
+  const sender = { tab: { id: 7 }, frameId: 0 };
+  const initial = convert(request(), sender);
+  assert.equal(initial.status, 'ok');
+  assert.equal(initial.schemaVersion, undefined);
+  for (const version of ['a', 'b', undefined]) {
+    snapshot.schemaVersion = version;
+    const reply = convert(request(), sender);
+    assert.equal(reply.tree, initial.tree);
+    assert.equal(reply.schemaVersion, version);
+    assert.equal(isTreeConversionResponse(wire(reply)), true);
+  }
+  for (const schemaVersion of ['', 1, null]) {
+    assert.equal(isTreeConversionResponse({ ...initial, schemaVersion }), false);
+  }
+});
+
 // Compare the Worker handler with a direct Core conversion: normalize images,
 // convert, then count references on that tree.
 test('background conversion matches direct Core conversion byte-for-byte across public schemas and settings', () => {

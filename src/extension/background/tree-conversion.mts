@@ -27,6 +27,7 @@ export interface TreeConversionSnapshot {
   imageData: unknown;
   layerDataIndex: VectorIndex | null | undefined;
   url: string;
+  schemaVersion?: string;
 }
 export type ImageRewriteCount = { total: number; rewritten: number };
 export type TreeConversionResponse =
@@ -34,6 +35,7 @@ export type TreeConversionResponse =
       status: 'ok';
       requestId: number;
       designKey: string;
+      schemaVersion?: string;
       tree: ConvertedNode[];
       imageStatsByKey: Record<string, ImageRewriteCount>;
     }
@@ -83,13 +85,16 @@ export const createTreeConversionHandler = (
       // Validate the external wire without a JSON round-trip or a projection.
       // Invalid source graphs become the existing correlated conversion error;
       // valid snapshots keep their identities, key order and unknown metadata.
-      const { data, imageData: rawImageData, layerDataIndex, url } = snapshot;
+      const { data, imageData: rawImageData, layerDataIndex, url, schemaVersion } = snapshot;
+      // Version evidence may arrive after a conversion with identical data and URL.
+      const version = schemaVersion ? { schemaVersion } : {};
       const frameId = sender?.frameId != null;
       const cacheKey = data && typeof data === 'object' ? (data as object) : null;
       const settingsKey = imageScale + imageFormat;
       const cached = cacheKey && frameId ? cache.get(cacheKey) : undefined;
       const sameSnapshot = cached && cached.d === rawImageData && cached.i === layerDataIndex && cached.u === url;
-      if (sameSnapshot && cached.e[settingsKey]) return { status: 'ok', requestId, ...cached.e[settingsKey] };
+      if (sameSnapshot && cached.e[settingsKey])
+        return { status: 'ok', requestId, ...version, ...cached.e[settingsKey] };
       sameSnapshot || validateConversionSource(data, rawImageData, layerDataIndex);
       const imageData = rawImageData != null ? normalizeImageData(rawImageData) : {};
       const tree = withGroupOpacity(rawImageData, () =>
@@ -126,7 +131,7 @@ export const createTreeConversionHandler = (
         const keys = Object.keys(entry.e);
         if (keys.length > 3) delete entry.e[keys[0]];
       }
-      return { status: 'ok', requestId, ...core };
+      return { status: 'ok', requestId, ...version, ...core };
     } catch (error) {
       console.error('[蓝湖助手] 转换失败:', error);
       return {

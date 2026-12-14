@@ -10,6 +10,7 @@
 | `test.js` | 显式发现 `tests/units/**/*.test.js` 及根目录临时 `*.test.js` | `pnpm test:node`（同 `pnpm test` 第一段） |
 | `package.json`（无脚本文件） | Vitest 规则测试、Biome 格式化、三个 TS 项目类型检查与组合门禁 | `pnpm test:unit` / `pnpm format` / `pnpm typecheck` / `pnpm check` / `pnpm test:browser` |
 | `validation/` | 设计目标采集、缓存、机械渲染、截图、测量及比较 | `pnpm validate` / `pnpm validate:cache` / `pnpm validate:prepare` / `pnpm validate:screenshot` |
+| `validation/validation-webmcp-page.js` | 真实页五个只读工具一致性检查；只返回摘要，不采集案例 | 已授权 MCP `evaluate_script`，见 [冒烟清单](../validation/chrome-smoke.md#webmcp-只读冒烟) |
 | `validation/validation-batch.js` | 已选目标冻结、只追加事件、受保护的固定模板汇总与固定命令计时；init 会预检 no-team/team-unconfirmed 缓存与计划 teamId 冲突；不自动验收 | `pnpm validate:batch init/event/refresh/measure`，参数见 [batch.md](../validation/batch.md) |
 | `validation/validation-regions.js` | 按区域清单批量裁切双方图并调用固定像素工具出 T4 指标；不新增算法、不判级 | `pnpm validate:regions '<案例>' '<区域清单.json>' [--tolerance 4]` |
 | `validation/validation-probes.js` | 图标/图片探针：几何框、白区水平/垂直区间、边缘采样；`suggest` 从 plugin/geometry/缓存自动生成候选清单，按 DPR 换算并钳制边缘；像素读取只走固定工具 | `pnpm validate:probes '<案例>' '<清单>'` 或 `pnpm validate:probes suggest '<案例>' [--cache <缓存目录>] [--out <清单>]` |

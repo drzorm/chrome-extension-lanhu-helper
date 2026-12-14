@@ -106,6 +106,8 @@
 | extension/content/entry.mts | strict Content 入口、宿主模式与挂载生命周期、树状态和事件组合接线；标注页禁用页面定位并提示切换代码页 |
 | extension/content/tree-page-link.mts | 显式跨UI/页面integration：唯一目标定位与双向选择；页面查询只在document；标注页不查询页面，仅保留选中与提示 |
 | extension/content/tree-view.mts | 后台树→可编辑状态→增量UI；同稿复用、滚动、错误回退；按存活节点汇总后台图片统计 |
+| extension/content/webmcp/register.mts | 顶层页面按已应用结构树自动注册 WebMCP；路由检查与注销 |
+| extension/content/webmcp/queries.mts | 五个只读工具的参数验证、临时引用、分页摘要与发布策略子树导出 |
 | extension/content/copy-node.mts | 复制编排：未找到节点提示、debug id/bounds 开关、同步序列化失败与按挂载归属的剪贴板回调 |
 | extension/content/ui/toast.mts | 提示节点的 overlay 归属、abort 门禁与10/2000/300定时链 |
 | extension/content/ui/panel.mts / remarks.mts | 面板/开启按钮构造、面板展开时覆盖开启按钮的位置（优先共用内角，左右空间均不足时夹紧面板并保留图标锚点）并限制到可用高度、关闭时保留仍在视口内的原锚点，不因内容高度变化重新选角；拖放面板、首次定位或锚点越界时优先选择能还原面板的最近内角，拖放后固定所选角对应的顶边或底边、拖动边界（拖动及显示时按视口夹紧）、`hidePanel`/`showPanel`可见性与备注控件（Esc 关闭并回到行焦点），作用域限定在当前挂载 |

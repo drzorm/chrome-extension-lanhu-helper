@@ -33,6 +33,24 @@ Chrome Manifest V3 扩展，用于查看蓝湖设计稿结构并复制节点 JSO
 6. 拖动标题栏移动面板；点击 × 关闭，左下角蓝湖助手图标单击重新打开、双击复制根节点及其子树。图标可拖动并作为位置锚点：面板展开时覆盖图标的位置，与图标共用一个角（默认向右下展开，空间不足时换向），高度限制在可用空间内并滚动，不会夹出大块空白；左右两侧都放不下面板时，面板贴边显示，动画以图标所在位置为中心，反复开合不移动图标。拖放面板后，图标落在面板最近的角；面板和图标都会被夹在当前视口内，位置按页面来源记住，下次打开或刷新沿用。
 7. 核对并按需脱敏复制的 JSON，再手动粘贴至你选择的 AI 编程工具，说明目标技术栈、组件边界和布局要求，辅助生成前端代码。AI 服务的数据处理受其自身政策约束，本扩展不会自动发送数据。
 
+## WebMCP 只读共享（实验性）
+
+支持 `document.modelContext.registerTool` 的浏览器会在顶层标注页和独立 DDS 页加载结构树后自动注册工具。独立 DDS 页须先核实当前 `version_id` 与后台设计版本一致。嵌入的 DDS 代码页不注册，请切回标注页。
+
+**同页脚本也能读取文案、备注和可能带访问参数的资源链接。** 收起面板不会停止共享。不允许共享时，请在打开设计前禁用扩展或 WebMCP。
+
+测试配置：Chromium `--enable-features=WebMCP`，Chrome DevTools MCP `--categoryExperimentalWebmcp`。用 `list_webmcp_tools` 发现工具，例如调用 `execute_webmcp_tool({ pageId: 1, toolName: "lanhu_get_nodes", input: '{"target":"root"}' })`（替换实际 `pageId`）。`content[0].text` 是 JSON 字符串。
+
+| 工具 | 参数与结果 |
+| --- | --- |
+| `lanhu_get_design_info` | 无参数。当前页面模式、图片设置、节点数、根和选中节点摘要。 |
+| `lanhu_get_nodes` | `target` 为 `root`（默认）或 `selection`，返回单个完整子树；或传互不重复的 `nodeKeys`（1–20 个），按输入顺序返回数组。始终按发布版复制规则过滤。 |
+| `lanhu_get_outline` | 从 `nodeKey`（默认根）按原序返回分层摘要；`depth` 默认 2，0 仅自身。 |
+| `lanhu_search_nodes` | 可组合 `query`（文案或备注子串，不区分大小写）、`type`、`hasDescription`，用 `nodeKey` 限定子树。 |
+| `lanhu_get_context` | `nodeKey` 默认当前选择，返回自身、由近到远的祖先（`depth` 默认 2）及同级其他节点摘要。 |
+
+`nodeKey` 是临时引用，刷新结构树后须重新查询。文字和备注预览各限 160 个 UTF-16 单元。后三项支持 `offset`（默认 0）、`limit`（默认 50，最多 100），按 `nextOffset` 翻页，直至 null；上下文仅分页同级节点。深度范围 0–16。无选中节点返回 `NO_SELECTION`，无效引用返回 `UNKNOWN_NODE`，请重新查询。
+
 ## 复制 JSON 约定
 
 本节为消费方的基本输出契约；逐字段序列化规则见 [输出契约](docs/output-contract.md)。插件的源数据证明、布局恢复及绘制转换条件集中在 [JSON 转换规则](CONVERSION_RULES.md)，验证时不得据此再次修补布局。

@@ -60,6 +60,7 @@ interface TabEntry {
 }
 interface SchemaPayload {
   type: 'SCHEMA_DATA';
+  schemaVersion?: string;
   data: DdsNode | null | undefined;
   url: string;
   // Raw JSON image payload; AssetIndex is runtime-only (Map/functions) and
@@ -72,7 +73,7 @@ interface SchemaPayload {
 type RelayResult = { status: 'pending' | 'stale' | 'ignored' } | { status: 'ok'; data: unknown; imageData: unknown };
 export type RelayFetch = (
   url: string,
-  init: { credentials: RequestCredentials; signal: AbortSignal }
+  init: { credentials: RequestCredentials; signal: AbortSignal; cache?: RequestCache }
 ) => Promise<{ ok: boolean; status?: number; json(): Promise<unknown> } | null | undefined>;
 export interface RelayStorage {
   get(key: null): Promise<Record<string, unknown>>;
@@ -94,6 +95,8 @@ interface RelayOptions {
 
 export const createSchemaRelay = (options: RelayOptions) => {
   const dataByTab = new Map<number, TabEntry>();
+  // Only a live capture may establish its first version binding without another read.
+  const unboundRestores = new WeakSet<TabEntry>();
   const fetchImpl = options.fetchImpl || globalThis.fetch;
   const sendMessage = options.sendMessage || (() => Promise.resolve());
   const storage = options.storage;
@@ -175,6 +178,7 @@ export const createSchemaRelay = (options: RelayOptions) => {
               continue;
             }
             const restored = { ...createEmptyEntry(), ...entry };
+            if (!restored.schemaVersion) unboundRestores.add(restored);
             dataByTab.set(tabId, restored);
             requestSequence = Math.max(
               requestSequence,
@@ -237,6 +241,7 @@ export const createSchemaRelay = (options: RelayOptions) => {
 
   const createPayload = (entry: TabEntry): SchemaPayload => ({
     type: 'SCHEMA_DATA',
+    ...(entry.schemaVersion ? { schemaVersion: entry.schemaVersion } : {}),
     data: entry.schema as DdsNode | null | undefined,
     url: entry.schemaUrl,
     imageData: entry.image,
@@ -288,13 +293,17 @@ export const createSchemaRelay = (options: RelayOptions) => {
     }
   };
 
-  const fetchJson = async (url: string, requestType: RequestType): Promise<unknown> => {
+  const fetchJson = async (url: string, requestType: RequestType, fresh = false): Promise<unknown> => {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       return await Promise.race([
         (async () => {
-          const response = await fetchImpl(url, { credentials: getCredentialsMode(url), signal: controller.signal });
+          const response = await fetchImpl(url, {
+            credentials: getCredentialsMode(url),
+            signal: controller.signal,
+            ...(fresh ? { cache: 'no-store' as const } : {}),
+          });
           if (!response || !response.ok) {
             throw new Error(`${requestType} request failed: ${response?.status || 'unknown'}`);
           }
@@ -368,9 +377,12 @@ export const createSchemaRelay = (options: RelayOptions) => {
 
   const applySchema = (entry: TabEntry, url: string, data: unknown, sequence: number, versionId: string | null) => {
     const version = versionId ?? (entry.resolvedSchema?.url === url ? entry.resolvedSchema.versionId : '');
+    const unboundRestore = unboundRestores.delete(entry);
     const changedSchema =
       entry.hasSchema &&
-      (entry.schemaUrl !== url || Boolean(version && entry.schemaVersion && entry.schemaVersion !== version));
+      (unboundRestore ||
+        entry.schemaUrl !== url ||
+        Boolean(version && entry.schemaVersion && entry.schemaVersion !== version));
     // A first URL/version binding cannot retroactively identify a rootless
     // image applied by the legacy unversioned path (including restored data).
     const unboundImage = Boolean(version && !entry.schemaVersion && entry.hasImage && !imageRootId(entry.image));
@@ -458,7 +470,13 @@ export const createSchemaRelay = (options: RelayOptions) => {
       ) {
         return { status: 'stale' };
       }
-      entry.resolvedSchema = { versionId: version, url };
+      const sameUrl = entry.hasSchema && entry.schemaUrl === url;
+      const conflictingVersion = Boolean(entry.schemaVersion && entry.schemaVersion !== version);
+      // An anchored image lookup cannot supersede a captured version. A mutable
+      // URL alone cannot re-label old bytes, even while the new fetch is pending.
+      if (sameUrl && conflictingVersion && expectedSchemaUrl) return { status: 'pending' };
+      const refresh = sameUrl && (conflictingVersion || unboundRestores.has(entry));
+      if (!refresh) entry.resolvedSchema = { versionId: version, url };
       if (expectedSchemaUrl && url !== expectedSchemaUrl) {
         // An older image response may still be the latest image seen when a
         // different code schema arrives. Learn its URL, but never replace that
@@ -466,7 +484,9 @@ export const createSchemaRelay = (options: RelayOptions) => {
         await persistEntry(validTabId, entry);
         return { status: dataByTab.get(validTabId) === entry ? 'pending' : 'stale' };
       }
-      if (entry.hasSchema && entry.schemaUrl === url) {
+      if (sameUrl && !refresh) {
+        // A standalone DDS page may already have the captured tree but no version proof.
+        const firstExplicitBinding = Boolean(explicitVersion && !expectedSchemaUrl && !entry.schemaVersion);
         const changed = applySchema(
           entry,
           url,
@@ -474,7 +494,7 @@ export const createSchemaRelay = (options: RelayOptions) => {
           Math.max(currentRequestSequence, entry.schemaRequestSequence),
           version
         );
-        if (changed) return pushIfReady(validTabId, entry);
+        if (changed || firstExplicitBinding) return pushIfReady(validTabId, entry);
         await persistEntry(validTabId, entry);
         if (dataByTab.get(validTabId) !== entry) return { status: 'stale' };
         return { status: 'ok', data: entry.schema, imageData: entry.image };
@@ -484,9 +504,10 @@ export const createSchemaRelay = (options: RelayOptions) => {
       // restart, including when a code-tab capture wins the schema fetch race.
       await persistEntry(validTabId, entry);
       if (!ownsLookup()) return { status: 'stale' };
-      const data = await fetchJson(url, 'schema');
+      const data = await fetchJson(url, 'schema', refresh);
       if (!ownsLookup()) return { status: 'stale' };
       if (currentRequestSequence < entry.schemaRequestSequence) return { status: 'stale' };
+      if (refresh) entry.resolvedSchema = { versionId: version, url };
       applySchema(entry, url, data, currentRequestSequence, version);
       return pushIfReady(validTabId, entry);
     })();

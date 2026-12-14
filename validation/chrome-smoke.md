@@ -21,7 +21,14 @@
 | 面板设置 | 正常重载保存倍率、格式和含 ID；核对关闭后图标贴在面板的四个角之一、反复打开/关闭图标不动、空间足够时面板打开与图标共用一个内角，窄窗口下检查面板贴边后图标不漂移、收起状态重建后首次展开仍有动画且高度受可用空间限制，拖动图标/标题栏后图标仍回到面板的角；重载及缩小窗口后两者仍在视口内；受限存储下初始化使用默认值、改设置仍生效，不因读写异常中断 | 未执行 |
 | 键盘/交互 | 检查树只保留一个 Tab 停靠点、↑/↓/Home/End 在行间移动、←/→ 折叠与进入子行、Enter/空格选中、开关不进 Tab 序列；备注弹窗的取消/Esc 关闭与焦点回到节点；重开按钮的键盘激活；记录仍缺失的键盘支持 | 未执行 |
 
-标注页一行中“切到代码后标注页面板隐藏、返回标注不出现双面板”依赖对 `document` 中 `dds.lanhuapp.com` iframe 的可见性判断。该判断按 host 过滤 iframe（不再使用元素 id，与 `scripts/validation/validation-acquire-page.js` 一致），目前只有合成 DOM 测试覆盖，真实详情页的 iframe 结构、src 写法与可见性尚未确认；人工冒烟通过后再补证据并改状态。
+检查标注页与代码页切换时，按 `dds.lanhuapp.com` 主机名和 iframe 实际可见性判断面板归属，不依赖元素 ID。
+
+## WebMCP 只读冒烟
+
+1. 使用[测试配置](../README.md#webmcp-只读共享实验性)，在顶层标注页和对应独立 DDS 页分别核对设计身份与图片设置，等待结构树加载。
+2. 用 Chrome DevTools MCP `evaluate_script` 指定 `pageId`、`sourcePath`（`scripts/validation/validation-webmcp-page.js` 的绝对路径）和 `format: "function"`，不传元素。两页均须返回 `ok: true`，检查工具间的节点数、分页、搜索过滤、父子与同级关系、子树导出一致性。用真实文案（无文案时用备注）验证搜索命中，并在另一分支排除该节点。脚本从完整树按前序选取首个多子节点的分支，不受大纲深度限制。无分支时将兄弟关系等缺少样本的检查列入 `skipped`，未覆盖的检查不算通过。只记录摘要，不保存设计内容、资源链接或临时引用。
+3. 选中节点，核对默认上下文，并比较 `target: "selection"` 与按对应 `nodeKeys` 导出的首项。同一设计仅改变缩放等无关参数时引用保持有效；换稿后旧引用应失效，独立 DDS 版本未确认时不可读取旧稿。
+4. 脚本检查页面原生 WebMCP，不替代客户端专用命令、剪贴板或还原验收。需验证客户端时，另测 `list_webmcp_tools` 和 `execute_webmcp_tool`。
 
 ## 执行记录
 
@@ -33,4 +40,4 @@
 
 `pnpm build:dev` 后在专用 Chrome profile 中加载 `dist/chrome-extension-lanhu-helper-dev`，在合成路由 DDS 页上检查 Service Worker、content script、webRequest 捕获、`chrome.storage.session` 重载恢复、真实 `createImageBitmap`/`OffscreenCanvas` 位图像素证明、Shadow 面板和隔离世界标志。该合成子集不访问真实蓝湖，因此**不能**据此勾选上面的必测链路；真实设计冒烟仍需按本清单单独执行并记录。
 
-`pnpm test:browser` 只运行合成页面上的异步 UI 行为测试，不加载安装扩展；通过不代表真实 Worker、安装扩展或真实设计验收。
+`pnpm test:browser` 在合成页面测试异步 UI 和 WebMCP，不加载安装扩展。

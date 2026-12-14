@@ -14,6 +14,29 @@ const copy = async (page, id = 'text') => {
 };
 const panel = page => page.locator('.lanhu-helper-panel');
 
+test('standalone DDS clears the old tree before a mismatched reply, independent of WebMCP', async ({ page }) => {
+  await row(page, 'text').click();
+  await remark(page, 'v1 note');
+  await page.evaluate(() => { location.hash = '#/?version_id=v2'; });
+  await expect(row(page, 'text')).toHaveCount(0);
+  const [request] = await pending(page);
+  await deliver(page, request.requestId);
+  await expect(page.locator('.lanhu-helper-tree-item')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__asyncUI.sourceRequests)).toEqual(['v2']);
+  await page.evaluate(data => {
+    window.__asyncUI.setSource(data, 'synthetic-design', null, 'v2');
+    window.__asyncUI.notify();
+  }, schema('new version'));
+  const [next] = await pending(page);
+  await deliver(page, next.requestId);
+  await expect(row(page, 'text')).toContainText('new version');
+  await expect(row(page, 'text')).not.toHaveClass(/selected/);
+  await copy(page);
+  const exported = await page.evaluate(() => JSON.parse(window.__asyncUI.copies.at(-1).text));
+  expect(exported.text).toBe('new version');
+  expect(exported).not.toHaveProperty('description');
+});
+
 test('annotation ownership follows delayed attribute-only DDS frame and container changes', async ({ page }) => {
   await page.route('https://lanhuapp.com/web/**', route => route.fulfill({
     contentType: 'text/html',
