@@ -34,6 +34,8 @@
 | core/source/omitted-dividers.mts | 白底卡片漏掉的细线：中性分组、同框底板、发丝线几何与完整归属；绘制经注入端口 |
 | core/source/omitted-line.mts | 被 schema 省略的开放边线源证明：中性非导出分组、单条 1px 居中描边、横线几何、完整后代归属；不解析像素 |
 | core/source/wrapper-shadow.mts | 同框分组外阴影证据：中性非导出容器、唯一满框 shape 底板、源阴影格式与颜色；不解析像素，保留分组/底板身份 |
+| core/source/clipped-peer.mts | PS 剪贴蒙版的唯一被剪贴位图兄弟证据：同组一蒙版一位图、帧一致、身份唯一，记录蒙版 id 与位图 URL；不解析像素 |
+| core/source/label-layer.mts | 外层描边按钮内的可见标签层：右对齐内层 shape 的填充/统一圆角与单个居中文本的字体/颜色；帧、字体与颜色须有限且唯一 |
 | core/conversion/rules/layout/clipped-card-row.mts | 上述卡片的消费端：固定槽宽/可视口/标题/裁后条补丁，保留原声明读取与改写顺序；递归源泛型保留每条补丁节点的实际类型，组合不做双断言；局部 `CropIndex` 使用 `VectorFactIndex<'crop'>`，仍直接读 `crop:` 以保留 undefined id 语义 |
 | core/conversion/rules/layout/omitted-dividers.mts | 仅向已验证空位插入绝对定位细线；亚像素高度用显式渐变保留真实绘制高度；`dividers:` 使用 `VectorFactIndex<'dividers'>` |
 | core/conversion/passes/omitted-lines.mts | 将 `omittedLine:` 源线归属到覆盖源分组且代表其后代的最近 schema 祖先；仅在无背景冲突、无子层重叠时追加背景渐变线，不改变布局/子节点 |
@@ -48,6 +50,8 @@
 | core/conversion/rules/paint/export-consumption.mts | 按 direct → artwork → mask 消费完整导出；保留静态子树、原引用、绝对同行文字与范围冲突门禁；索引使用 `VectorFactIndex<'export'/'artwork'/'slice'>` 交集 |
 | core/conversion/rules/paint/source-background.mts / slice-proof-resolvers.mts | 背景-only 消费及空绘制/圆角切片恢复；URL 键与矢量编译由端口注入，无资源 IO；`background:`/`shape:`/`unpainted:` 使用 `VectorFactIndex` 视图 |
 | core/conversion/rules/paint/plain-mask-background.mts | 白色剪贴蒙版底板的 CSS 替代：单色/单一半径、无边框阴影、蒙版覆盖全盒；保留 overflow 裁剪 |
+| core/conversion/rules/paint/merge-image-leaf.mts | 合并图卡片叠回源位图 leaf：无子层 merge_image、恰有一个包含于盒内的 `bitmapLeaf:`；按相对 frame 绝对叠加，保留卡片背景/边框 |
+| core/conversion/rules/paint/clipped-peer-bitmap.mts | 被 schema 省略的剪贴蒙版位图恢复：仅当节点盒等于源帧、子树未绘制同一 URL、无既有背景图时，把唯一被剪贴兄弟位图设为节点背景；不改布局/子节点 |
 | core/source/paint-normalization.mts / cropped-axis-paint.mts | 对称变换、同色内描边和直角路径归一化，裁剪渐变重投影与垂直裁剪轴的 inset-shadow 证明 |
 | core/source/rounded-shape.mts | 圆角矩形/圆形纯色切片的源轮廓、图幅与拒绝门禁；另发布角色限定的蒙版/零半径纯色/双矩形进度条证据，现有圆角切片消费保持原约定 |
 | core/source/progress-bar.mts | 双矩形进度条组证据：白色 track、左侧纯色 fill、组/导出/帧与子层门禁；不读资源 |
@@ -75,11 +79,14 @@
 | core/conversion/converted-node.mts | 转换阶段共享的最小输出视图与 `ConversionProvenance` 来源元数据模型；保留未知字段/源值，不是序列化字段白名单 |
 | core/conversion/convert-node-image.mts / finish-node-children.mts | 有序图片回退与子树完成后的局部修正 |
 | extension/design-conversion.mts | 注入 URL 构造器与 Core 矢量绘制解析器（经 vector-composition 绑定），提供树转换、DDS 图片归一化与图片改写统计入口 |
-| extension/vector-analyzers.mts | 41个索引分析端口的唯一接线表（接收urlKeys与绘制解析器）；由组合模块在每次构建内调用，测试复用同一工厂 |
+| extension/vector-analyzers.mts | 43个索引分析端口的唯一接线表（接收urlKeys与绘制解析器）；由组合模块在每次构建内调用，测试复用同一工厂 |
 | extension/vector-composition.mts | 纯组合接线：绑定URL键/绘制解析器，向索引构建器与分析器表注入端口并具名导出；不含转换算法 |
 | core/conversion/resolve-node-style.mts | 有序节点样式编排，矢量绘制解析器通过函数边界注入；全透明实线边框 + 单层非 inset box-shadow 按描边宽度收窄 spread（阴影跟随填充形状），其余阴影原样 |
 | core/conversion/rules/paint/source-decoration.mts | 已匹配的源渐变描边与缺口卡片样式补丁；事实类型直接引用PS生产者返回值（type-only，不加载源模块） |
 | core/conversion/rules/layout/source-box-patch.mts | 源框证明后的轮廓、裁剪半径、边距和内容宽度修正 |
+| core/conversion/rules/layout/wrapped-row-indent.mts | 换行 flex 行首缩进保留：固定尺寸/静态子项、源 rowDims 行首 x 与逐项位置互证、缩进后不换行；只改行首 marginLeft |
+| core/conversion/rules/layout/fixed-flex-shrink.mts | 固定尺寸竖向小条防收缩：flex row、无子层、有自绘、宽≤4 且高>宽、源 rowDims 宽一致；只补 flexShrink:0 |
+| core/conversion/rules/layout/label-layer.mts | 外层按钮→内层标签选择：`labelLayer:` 事实匹配外层帧、单个同文文本；重写标签宽高/填充/圆角/右对齐 margin 与文本字体颜色；只在该事实成立时 |
 | core/conversion/assemble-style.mts | 生成样式、绑定覆盖和静态修正依序组合，保留源 z-index 回退条件 |
 | core/conversion/rules/layout/inline-row-widths.mts | 文字槽和绘制槽构成的固定宽度证明，只输出局部宽度补丁；`inline:` 消费者使用 `VectorFactIndex<'inline'>`；泛型保留修正项的实际 child 源类型，直接接入源准备端口（无双重断言） |
 | core/conversion/rules/layout/loop-inline-gap.mts | 循环实例的绑定图片按源导出框校正行内间距，并为带留白的循环图片保留逻辑盒、按源绘制框绘绝对装饰；`image:` 使用 `readVectorFact`，`inline:` 使用 `scanVectorFacts` 动态前缀扫描；frame/layer 经 `isRecord` 类型守卫 |
@@ -92,6 +99,8 @@
 | core/conversion/rules/paint/gradient-card-asset.mts | 已读取的卡片 SVG 证据核对与样式补丁，不读网络或改变发布状态 |
 | core/conversion/bindings.mts | 自有安全路径、严格字面量条件和循环绑定；未知语法不执行 |
 | core/conversion/rules/typography/source-nowrap.mts | 固定单行和 PS 硬换行的独立证据门禁，保留文本与高度 |
+| core/conversion/rules/typography/date-time-break.mts | 无分隔日期时间恢复：`YYYY-MM-DDhh:mm:ss` 且盒高≥2 行高时插入 `<br/>`；单行/已分隔不变 |
+| core/conversion/rules/typography/split-text-nowrap.mts | split-text 容器行内不折行：≥2 个 inline text 子项且各 width=父宽时父块 `whiteSpace:nowrap`；硬 `<br>` 保留 |
 | core/conversion/rules/paint/reparented-bitmap.mts | 唯一源位图与静态子树证据：从布局容器分离绘制层；`bitmapLeaf:` 使用 `VectorFactIndex<'bitmapLeaf'>` |
 | core/conversion/rules/typography/split-text.mts | 富文本拆行的源绘制身份核对、DDS 省略空白 run 的源文本恢复与零字号恢复，三个规则的门禁独立；`inline:` 使用 `VectorFactIndex<'inline'>`；childStyle 读取保留可选链门禁 |
 | core/conversion/rules/paint/empty-paint-order.mts | 已证明无绘制时只撤销合成的绘制顺序，保留显式样式与隔离 |
@@ -186,7 +195,7 @@ Content tree-feed → revision / 图片设置 / 挂载归属过滤 → 完整树
 
 - 槽位前缀集合与源代码字面量一致，且每个前缀至少有生产者与消费者；生产模块不得导入仅供测试的前缀清单（`vector_index_wire.test.js`）。
 - 验证后的索引无 Symbol 槽、JSON 字节不变、null-prototype 保留（`vector_index_payload.test.js`）。
-- 组合表必须提供全部 41 个端口，缺失时立即抛 `TypeError`（含键名）；`VECTOR_ANALYZER_KEYS` 与接口双向 `Exclude` 断言，`vector_index_contract.test.js` 守门。
+- 组合表必须提供全部 43 个端口，缺失时立即抛 `TypeError`（含键名）；`VECTOR_ANALYZER_KEYS` 与接口双向 `Exclude` 断言，`vector_index_contract.test.js` 守门。
 - 别名按首自有槽、冲突列表和验证后发布仲裁；不与 DDS 资源 rank 混用。
 
 ## 运行与构建

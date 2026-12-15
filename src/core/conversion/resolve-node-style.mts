@@ -22,6 +22,7 @@ import { resolveInlineSvgSlice } from './rules/layout/inline-svg-slice.mts';
 import { applyInnerGlow } from './rules/layout/inner-glow.mts';
 import { applyNthConfig } from './rules/layout/loop-gutters.mts';
 import { resolveSolidBackgroundImage } from './rules/layout/solid-background-image.mts';
+import { applyClippedPeerBitmap } from './rules/paint/clipped-peer-bitmap.mts';
 import type { ExportEvidence } from './rules/paint/export-consumption.mts';
 import { separateReparentedBitmapPaint } from './rules/paint/reparented-bitmap.mts';
 import type { resolveSourceBackground } from './rules/paint/source-background.mts';
@@ -217,6 +218,8 @@ export const resolveNodeStyle = (
     (key) => typeof style[key] === 'string' && style[key].includes('url(')
   );
   if (keys.length !== 1) {
+    if (applyClippedPeerBitmap(node, resolved, options))
+      return { style: resolved, ...(restoredChildren ? { restoredChildren } : {}) };
     return {
       style: restoreGradientStroke(node, resolved, options) || resolved,
       ...(restoredChildren ? { restoredChildren } : {}),

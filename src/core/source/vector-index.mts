@@ -1,6 +1,8 @@
 import type { BitmapLeafEvidence, PageBandEvidence, VectorAnalyzers } from './build-vector-index.mts';
+import type { ClippedPeerEvidence } from './clipped-peer.mts';
 import type { PlainColorImageEvidence, SvgSliceEvidence } from './image-facts.mts';
 import type { InnerGlowEvidence } from './inner-glow.mts';
+import type { LabelLayerEvidence } from './label-layer.mts';
 import type { OmittedLineEvidence } from './omitted-line.mts';
 import type { FrameEffectFactRecord, TextEffectFactRecord } from './ps/layer-effects.mts';
 import type { resolveMergedRectangles } from './vector-merge-groups.mts';
@@ -30,6 +32,7 @@ export const VECTOR_FACT_PREFIXES = [
   'background',
   'bitmapLeaf',
   'box',
+  'clippedPeer',
   'coveredText',
   'crop',
   'dividers',
@@ -38,6 +41,7 @@ export const VECTOR_FACT_PREFIXES = [
   'image',
   'inline',
   'innerGlow',
+  'labelLayer',
   'merge',
   'notch',
   'omittedLine',
@@ -63,6 +67,7 @@ export interface VectorFactRecords {
   background: Proof<'compile_source_background'>;
   bitmapLeaf: BitmapLeafEvidence;
   box: Proof<'compile_source_box'>;
+  clippedPeer: ClippedPeerEvidence;
   coveredText: CoveredTextEvidence;
   crop: Proof<'compile_clipped_card_row'>;
   dividers: Proof<'compile_omitted_dividers'>;
@@ -71,6 +76,7 @@ export interface VectorFactRecords {
   image: Proof<'compile_padded_image'>;
   inline: Proof<'compile_inline_box'>;
   innerGlow: InnerGlowEvidence;
+  labelLayer: LabelLayerEvidence;
   merge:
     | NonNullable<ReturnType<typeof resolveMergedRectangles>>
     | Proof<

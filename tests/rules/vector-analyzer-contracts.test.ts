@@ -4,10 +4,12 @@ import { createVectorPaintResolver } from '../../src/core/conversion/rules/paint
 import { compileInlineBox, compileSourceBox } from '../../src/core/source/box-evidence.mts';
 import type { buildVectorIndex, VectorAnalyzers } from '../../src/core/source/build-vector-index.mts';
 import { compileClippedCardRow } from '../../src/core/source/clipped-card-row.mts';
+import { compileClippedPeer } from '../../src/core/source/clipped-peer.mts';
 import { compilePaddedImage } from '../../src/core/source/dds/padded-image.mts';
 import { compileExportedSlice, compileUnpaintedSource } from '../../src/core/source/export-evidence.mts';
 import { compileExportedArtwork, compileExportedMaskGroup } from '../../src/core/source/export-groups.mts';
 import { compileFlippedRadius } from '../../src/core/source/flipped-radius.mts';
+import { compileLabelLayer } from '../../src/core/source/label-layer.mts';
 import { createOmittedDividersResolver } from '../../src/core/source/omitted-dividers.mts';
 import { compilePageBand } from '../../src/core/source/page-band.mts';
 import {
@@ -44,6 +46,8 @@ const mergeGroups = createMergeGroupAnalyzers({ resolveVectorStyles });
 // and function-property ports must not use method parameter bivariance.
 const analyzers = {
   compile_clipped_card_row: compileClippedCardRow,
+  compile_clipped_peer: compileClippedPeer,
+  compile_label_layer: compileLabelLayer,
   compile_source_box: (layer: Parameters<typeof compileSourceBox>[0]) => compileSourceBox(layer, isRectangle),
   compile_inline_box: (
     layer: Parameters<typeof compileInlineBox>[0],
@@ -92,7 +96,7 @@ const analyzers = {
 } satisfies VectorAnalyzers;
 
 describe('actual vector analyzer producer contracts', () => {
-  it('checks all 41 ports and the strict composition return type without a handwritten declaration', () => {
+  it('checks all 43 ports and the strict composition return type without a handwritten declaration', () => {
     expectTypeOf<Omit<typeof analyzers, 'same_vector'>>().not.toExtend<VectorAnalyzers>();
     expectTypeOf<typeof composition.buildLayerDataIndex>().returns.toEqualTypeOf<ReturnType<typeof buildVectorIndex>>();
     expect(composition.buildLayerDataIndex({ info: [] })).toBeNull();

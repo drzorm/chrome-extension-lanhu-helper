@@ -3,11 +3,13 @@ import type { Frame, VectorChildren, VectorLayer } from './adapters/vector-docum
 import { adaptVectorDocument } from './adapters/vector-document.mts';
 import type { compileInlineBox, compileSourceBox } from './box-evidence.mts';
 import type { compileClippedCardRow } from './clipped-card-row.mts';
+import type { ClippedPeerEvidence } from './clipped-peer.mts';
 import type { compilePaddedImage } from './dds/padded-image.mts';
 import type { compileExportedSlice, compileUnpaintedSource } from './export-evidence.mts';
 import type { compileExportedArtwork, compileExportedMaskGroup } from './export-groups.mts';
 import type { compileFlippedRadius } from './flipped-radius.mts';
 import { compileInnerGlow } from './inner-glow.mts';
+import type { LabelLayerEvidence } from './label-layer.mts';
 import type { RawLayerIndex } from './layer-index.mts';
 import type { createOmittedDividersResolver } from './omitted-dividers.mts';
 import { compileOmittedLine } from './omitted-line.mts';
@@ -68,7 +70,9 @@ type PaintCandidate =
 // is kept in sync with the interface by the type assertions below (compile-time).
 export const VECTOR_ANALYZER_KEYS = [
   'compile_clipped_card_row',
+  'compile_clipped_peer',
   'compile_source_box',
+  'compile_label_layer',
   'compile_inline_box',
   'valid_page_box',
   'compile_padded_image',
@@ -118,7 +122,9 @@ export interface VectorAnalyzers {
     children: Children,
     counts: Counts
   ) => ReturnType<typeof compileClippedCardRow>;
+  compile_clipped_peer: (node: VectorLayer, counts: Counts) => ClippedPeerEvidence | null;
   compile_source_box: (node: VectorLayer) => ReturnType<typeof compileSourceBox>;
+  compile_label_layer: (node: VectorLayer, nodes: VectorLayer[]) => LabelLayerEvidence | null;
   compile_inline_box: (node: VectorLayer, nodes: VectorLayer[], counts: Counts) => ReturnType<typeof compileInlineBox>;
   valid_page_box: typeof validSourceFrame;
   compile_padded_image: (node: VectorLayer) => ReturnType<typeof compilePaddedImage>;
@@ -436,7 +442,9 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
   const index: VectorIndex = Object.create(null);
   const {
     compile_clipped_card_row,
+    compile_clipped_peer,
     compile_source_box,
+    compile_label_layer,
     compile_inline_box,
     valid_page_box,
     compile_padded_image,
@@ -523,6 +531,30 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
         const key = `wrapperShadow:${wrapperShadow.terminalId}` as const;
         index[key] = Object.hasOwn(index, key) ? null : wrapperShadow;
       }
+    }
+    // The mask's own id stays unique even when its PS group repeats as an alias;
+    // publish only identical copies and tombstone a conflicting peer.
+    const clippedPeer = compile_clipped_peer(node, idCounts);
+    if (clippedPeer) {
+      const key = `clippedPeer:${clippedPeer.maskId}` as const;
+      const existing = index[key];
+      if (existing === undefined) index[key] = clippedPeer;
+      else if (
+        existing &&
+        (existing.image !== clippedPeer.image ||
+          existing.frame.x !== clippedPeer.frame.x ||
+          existing.frame.y !== clippedPeer.frame.y ||
+          existing.frame.width !== clippedPeer.frame.width ||
+          existing.frame.height !== clippedPeer.frame.height)
+      )
+        index[key] = null;
+    }
+    const labelLayer = compile_label_layer(node, nodes);
+    if (labelLayer) {
+      const key = `labelLayer:${labelLayer.labelId}` as const;
+      const existing = index[key];
+      if (existing === undefined) index[key] = labelLayer;
+      else if (existing && JSON.stringify(existing) !== JSON.stringify(labelLayer)) index[key] = null;
     }
     // PS aliases repeat the same text layer with shared ids, so text effects are
     // matched by proven geometry/text instead of an id that may not be unique.

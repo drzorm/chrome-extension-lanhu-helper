@@ -1,0 +1,51 @@
+{
+  "info": [
+    {
+      "id": 1,
+      "type": "shape",
+      "left": 0,
+      "top": 0,
+      "width": 72,
+      "height": 28,
+      "borders": [
+        { "isEnabled": true, "thickness": 1, "color": { "r": 0, "g": 107, "b": 255, "a": 1 } }
+      ],
+      "fills": [
+        { "isEnabled": true, "fillType": 0, "opacity": 1, "color": { "r": 255, "g": 255, "b": 255, "a": 1 } }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "shape",
+      "left": 28,
+      "top": 4,
+      "width": 44,
+      "height": 20,
+      "fills": [
+        { "isEnabled": true, "fillType": 0, "opacity": 1, "color": { "r": 242, "g": 243, "b": 245, "a": 1 } }
+      ],
+      "points": [
+        { "cornerRadius": 2 },
+        { "cornerRadius": 2 },
+        { "cornerRadius": 2 },
+        { "cornerRadius": 2 }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "text",
+      "left": 32,
+      "top": 7,
+      "width": 36,
+      "height": 14,
+      "font": {
+        "content": "已结束",
+        "size": 12,
+        "line": 14,
+        "font": "PingFangSC-Regular",
+        "align": "center",
+        "color": { "r": 78, "g": 89, "b": 105, "a": 1 }
+      }
+    }
+  ]
+}

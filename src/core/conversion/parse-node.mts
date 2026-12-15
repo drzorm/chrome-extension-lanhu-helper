@@ -21,6 +21,7 @@ import type { NodeParseContext, ParseOptions } from './ir.mts';
 import { annotateLoop, buildChildren, getScopedLoopContext } from './loop-tree.mts';
 import type { PaintResolvers } from './resolve-node-style.mts';
 import { resolveNodeStyle } from './resolve-node-style.mts';
+import { collapseCoveredBorderPaint } from './rules/paint/border-equivalence.mts';
 import type { resolveFlippedRadius } from './rules/paint/flipped-radius.mts';
 import type { resolveOutsetTextFrame, resolveTextEffects } from './rules/paint/text-frame-effects.mts';
 
@@ -251,6 +252,10 @@ export const createNodeParser = (readImageMappings: (value: unknown) => AssetInd
       emptyPaint,
       resolvers
     );
+    // Only a childless block keeps its whole box painted by the border; any
+    // content would move when the border stops occupying the content box.
+    if (nextNode.type === 'block' && nextNode.children.length === 0)
+      collapseCoveredBorderPaint(nextNode.style, nextNode.bounds);
     return nextNode;
   };
   return parseNode;

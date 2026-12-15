@@ -1,0 +1,27 @@
+{
+  "info": [
+    {
+      "id": 260,
+      "type": "layerSection",
+      "name": "图片",
+      "layers": [
+        {
+          "id": 119,
+          "type": "layer",
+          "clipped": true,
+          "ddsImages": { "orgUrl": "https://asset.test/poster.png" },
+          "realFrame": { "left": 892, "top": 280, "width": 968, "height": 544 }
+        },
+        {
+          "id": 118,
+          "type": "shapeLayer",
+          "isClippingMask": true,
+          "left": 892,
+          "top": 280,
+          "width": 968,
+          "height": 544
+        }
+      ]
+    }
+  ]
+}

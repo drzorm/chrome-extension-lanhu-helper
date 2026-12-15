@@ -5,6 +5,38 @@ import { readSignedPixelLength } from '../../../style/box-lengths.mts';
 const dimensions = ['left', 'top', 'width', 'height'] as const;
 const frameKeys = ['x', 'y', 'width', 'height'] as const;
 const sizes = ['width', 'height'] as const;
+// A single-line design declaration plus a box too short for two lines is direct
+// source evidence even when no inline/fixed-line proof exists (e.g. a block-parent
+// title): the design renderer keeps one line, so CSS wrapping would move or clip
+// glyphs. An existing inline/point fact means the narrow proofs above already had
+// their chance; this fallback must not bypass their geometry gates.
+const isDeclaredSingleLine = (node: TextSource, style: TextStyle, options: SourceOptions) => {
+  const text = node.data?.value ?? node.props?.text ?? node.value;
+  if (typeof text !== 'string') return false;
+  const line = text.replace(/<br\s*\/?>\s*$/i, '');
+  const height = readSignedPixelLength(style.height);
+  const fontSize = readSignedPixelLength(style.fontSize);
+  const index = options.layerDataIndex;
+  return (
+    !/<br\s*\/?>/i.test(line) &&
+    !/[<>&\r\n]/.test(line) &&
+    node.type === 'lanhutext' &&
+    node.props?.lines === 1 &&
+    !node.loopType &&
+    !node.condition &&
+    !node.children?.length &&
+    !Object.keys(node.styleObj || {}).length &&
+    !Object.keys(node.props?.styleObj || {}).length &&
+    node.style?.whiteSpace === undefined &&
+    style.whiteSpace === undefined &&
+    style.overflowWrap === 'break-word' &&
+    !index?.[`inline:${node.layerId}`] &&
+    !index?.[`pointText:${node.layerId}`] &&
+    height !== null &&
+    fontSize !== null &&
+    height < fontSize * 2
+  );
+};
 interface TextStyle {
   whiteSpace?: unknown;
   overflowWrap?: unknown;
@@ -79,6 +111,38 @@ export const applySourceNoWrap = (
     readSignedPixelLength(style.fontSize) === singleLine.fixedLine.fontSize
   )
     style.whiteSpace = 'nowrap';
+  // The fixed-line proof above requires inline/flex evidence; a plain block text
+  // with `lines: 1` has the same source declaration and must not wrap either.
+  else if (isDeclaredSingleLine(node, style, options)) style.whiteSpace = 'nowrap';
+  // A hard break defines the source lines; a box tall enough for exactly those
+  // lines must not add another wrap inside a line when fallback glyphs are wider.
+  const hardText = node.data?.value ?? node.props?.text ?? node.value;
+  if (
+    style.whiteSpace === undefined &&
+    node.type === 'lanhutext' &&
+    !node.loopType &&
+    !node.condition &&
+    !node.children?.length &&
+    !Object.keys(node.styleObj || {}).length &&
+    !Object.keys(node.props?.styleObj || {}).length &&
+    node.style?.whiteSpace === undefined &&
+    style.overflowWrap === 'break-word' &&
+    typeof hardText === 'string' &&
+    hardText.includes('<br')
+  ) {
+    const lines = hardText.split(/<br\s*\/?>/i).map((line) => line.replace(/&nbsp;/g, ' '));
+    if (
+      lines.length > 1 &&
+      lines.every((line) => line.trim() && !/[<>&\r\n]/.test(line)) &&
+      readSignedPixelLength(style.height) !== null &&
+      readSignedPixelLength(style.lineHeight) !== null &&
+      Math.abs(
+        (readSignedPixelLength(style.height) as number) -
+          (readSignedPixelLength(style.lineHeight) as number) * lines.length
+      ) <= 0.5
+    )
+      style.whiteSpace = 'nowrap';
+  }
   const pointText = !loopContext && options.layerDataIndex?.[`pointText:${node.layerId}`];
   const hardBreakText = node.data?.value ?? node.props?.text ?? node.value;
   if (
@@ -110,4 +174,25 @@ export const applySourceNoWrap = (
     count(options.sourceSchema);
     if (occurrences === 1) style.whiteSpace = 'nowrap';
   }
+  // A single-line text box shorter than its declared line box would center the
+  // glyph below the source frame; the box height is the source line extent.
+  const height = readSignedPixelLength(style.height);
+  const lineHeight = readSignedPixelLength(style.lineHeight);
+  const text = node.data?.value ?? node.props?.text ?? node.value;
+  if (
+    style.whiteSpace === 'nowrap' &&
+    height !== null &&
+    lineHeight !== null &&
+    lineHeight > height &&
+    node.type === 'lanhutext' &&
+    node.props?.lines === 1 &&
+    !node.loopType &&
+    !node.condition &&
+    !node.children?.length &&
+    !Object.keys(node.styleObj || {}).length &&
+    !Object.keys(node.props?.styleObj || {}).length &&
+    typeof text === 'string' &&
+    !/<br\s*\/?>/i.test(text.replace(/<br\s*\/?>\s*$/i, ''))
+  )
+    style.lineHeight = height;
 };

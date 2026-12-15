@@ -7,10 +7,12 @@ import { createVectorPaintEquivalence } from '../core/assets/vector-equivalence.
 import { compileInlineBox, compileSourceBox } from '../core/source/box-evidence.mts';
 import type { VectorAnalyzers } from '../core/source/build-vector-index.mts';
 import { compileClippedCardRow } from '../core/source/clipped-card-row.mts';
+import { compileClippedPeer } from '../core/source/clipped-peer.mts';
 import { compilePaddedImage } from '../core/source/dds/padded-image.mts';
 import { compileExportedSlice, compileUnpaintedSource } from '../core/source/export-evidence.mts';
 import { compileExportedArtwork, compileExportedMaskGroup } from '../core/source/export-groups.mts';
 import { compileFlippedRadius } from '../core/source/flipped-radius.mts';
+import { compileLabelLayer } from '../core/source/label-layer.mts';
 import { createOmittedDividersResolver } from '../core/source/omitted-dividers.mts';
 import { compilePageBand } from '../core/source/page-band.mts';
 import {
@@ -40,6 +42,8 @@ export const createVectorAnalyzers = ({ urlKeys, resolveVectorStyles }: VectorAn
   const mergeGroups = /* @__PURE__ */ createMergeGroupAnalyzers({ resolveVectorStyles });
   return {
     compile_clipped_card_row: compileClippedCardRow,
+    compile_clipped_peer: compileClippedPeer,
+    compile_label_layer: compileLabelLayer,
     compile_source_box: (layer) => compileSourceBox(layer, is_rectangle),
     compile_inline_box: (layer, nodes, idCounts) => compileInlineBox(layer, nodes, idCounts, is_rectangle),
     valid_page_box,

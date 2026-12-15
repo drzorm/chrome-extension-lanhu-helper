@@ -39,7 +39,8 @@ export type SourceLayoutStyle = Record<string, unknown>;
 //   plain-shape and progress images), merge (merged-styles), image (padded image,
 //   loop-inline-gap), dividers (omitted-dividers), crop (clipped-card-row),
 //   box (match-source-box), page (page-band), radius (flipped-radius) and
-//   placed (placed-image). textEffects/frameEffects feed the text effect ports.
+//   placed (placed-image), clippedPeer (clipped-peer-bitmap), labelLayer
+//   (label-layer). textEffects/frameEffects feed the text effect ports.
 export type StageFactPrefix =
   | 'pointText'
   | 'bitmapLeaf'
@@ -62,6 +63,8 @@ export type StageFactPrefix =
   | 'omittedLine'
   | 'crop'
   | 'box'
+  | 'clippedPeer'
+  | 'labelLayer'
   | 'page'
   | 'radius'
   | 'placed'

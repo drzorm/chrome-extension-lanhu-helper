@@ -4,12 +4,18 @@ import type { VectorFactIndex } from '../source/vector-index.mts';
 import type { ConvertedNode } from './converted-node.mts';
 import type { NodeParseContext, NodeStyleResult } from './ir.mts';
 import { normalizeBorderSpacing } from './rules/layout/border-spacing.mts';
+import { applyFixedFlexShrink } from './rules/layout/fixed-flex-shrink.mts';
+import { applyLabelLayer } from './rules/layout/label-layer.mts';
 import { applyLoopInlineGaps } from './rules/layout/loop-inline-gap.mts';
 import type { resolveSourceBox } from './rules/layout/match-source-box.mts';
 import type { resolveOmittedDividers } from './rules/layout/omitted-dividers.mts';
 import { applySourceBoxPatch } from './rules/layout/source-box-patch.mts';
+import { applyWrappedRowIndent } from './rules/layout/wrapped-row-indent.mts';
 import { removeEmptyPaintOrder } from './rules/paint/empty-paint-order.mts';
+import { applyMergeImageLeaf } from './rules/paint/merge-image-leaf.mts';
 import type { resolveFrameBorder } from './rules/paint/text-frame-effects.mts';
+import { applyDateTimeBreak } from './rules/typography/date-time-break.mts';
+import { applySplitTextNowrap } from './rules/typography/split-text-nowrap.mts';
 
 type Style = ConvertedNode['style'];
 export interface ChildResolvers {
@@ -70,7 +76,13 @@ export const finishNodeChildren = (
     if (frameBorder) Object.assign(nextNode.style, frameBorder);
     const sourceBox = resolveSourceBox(nextNode, parseOptions.layerDataIndex);
     applySourceBoxPatch(nextNode, sourceBox, scopedLoopContext);
+    applyWrappedRowIndent(node, nextNode, decorations.length);
   }
+  applyFixedFlexShrink(node, nextNode, decorations.length);
+  applyLabelLayer(nextNode, decorations.length, parseOptions.layerDataIndex);
+  applyDateTimeBreak(nextNode);
+  applySplitTextNowrap(nextNode);
+  applyMergeImageLeaf(nextNode, parseOptions.layerDataIndex, parseOptions.treePath);
   // Loop copies share template bounds, but static local border offsets are
   // translation-invariant. Never use bound/conditional geometry as proof.
   const staticLocalBox = (raw: SourceNode) =>
