@@ -36,6 +36,21 @@ function fixture(t, patch = {}) {
   return { dir, manifest, write, createCase, file: path.join(dir, 'sources.json'), root: path.join(dir, '.cache') };
 }
 
+test('cached centered strokes use the same PNG verdict for all shared boxes and aliases', async (t) => {
+  const { cases, strokeFixture, assertStrokeOutput } = require('../helpers/centered-stroke');
+  for (const kind of cases) {
+    const { bytes, url, schema, imageData } = strokeFixture(kind);
+    const f = fixture(t, { assets: bytes ? [{ url, file: 'stroke.png' }] : [] });
+    if (bytes) fs.writeFileSync(path.join(f.dir, 'stroke.png'), bytes);
+    f.write('raw-image.json', imageData);
+    f.write('raw-schema.json', schema);
+    const stored = await storeCache(f.file, f.root), dir = f.createCase();
+    const receipt = await generateCase(stored.directory, dir);
+    assert.deepEqual(receipt.verification.missingAssets, bytes ? [] : [url]);
+    assertStrokeOutput(kind, JSON.parse(fs.readFileSync(path.join(dir, 'plugin.json'))));
+  }
+});
+
 test('cache identity rejects conflicting image IDs while retaining identical duplicate IDs', () => {
   for (const suffix of ['&image_id=other', '&image_id=', '&image_id=%6fther']) {
     assert.throws(() => identity(url + suffix, 'lookup'), /冲突/);

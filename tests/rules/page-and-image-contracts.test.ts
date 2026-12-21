@@ -1,4 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
+import { appendImageProcess } from '../../src/core/assets/image-url.mts';
 import { resolvePaddedImage } from '../../src/core/conversion/rules/layout/image-consumption.mts';
 import { resolvePageBand } from '../../src/core/conversion/rules/layout/page-band.mts';
 import type { PageBandEvidence } from '../../src/core/source/build-vector-index.mts';
@@ -66,6 +67,52 @@ describe('page band and padded image evidence views', () => {
     // The decoration keeps the proven paint origin relative to the node box.
     expect(result?.decorationNodes[0].left).toBe(-20);
     expect(result?.decorationNodes[0].top).toBe(-20);
+  });
+
+  it('accepts canonicalized same-size image/ddsImage URLs only', () => {
+    const source = paddedLayer();
+    const newImage = { imageUrl: 'https://assets.test/padded-new.png', size: { width: 51, height: 49 } };
+    const proof = compilePaddedImage({ ...source, image: newImage });
+    expect(proof?.image).toBe(source.ddsImage.imageUrl);
+    expect(proof?.sourceImage).toBe(newImage.imageUrl);
+    const node = {
+      type: 'lanhuimage',
+      layerId: 'img',
+      rowDims: { left: 20, top: 30, width: 10, height: 8 },
+      children: [],
+    };
+    const style = { width: 10, height: 8 };
+    const parent = { display: 'flex', flexDirection: 'row' };
+    const mapped = resolvePaddedImage(node, { 'image:img': proof }, style, source.ddsImage.imageUrl, parent, {
+      resolvedSrc: appendImageProcess(newImage.imageUrl, source.ddsOriginFrame, 2, 'png'),
+      scale: 2,
+      format: 'png',
+    });
+    expect(mapped?.decorationNodes[0].background).toContain(newImage.imageUrl);
+    expect(mapped?.decorationNodes[0].background).toContain('w_102,h_98');
+    expect(mapped?.decorationNodes[0].width).toBe(51);
+    expect(mapped?.decorationNodes[0].height).toBe(49);
+    // 1x PNG keeps the original bitmap URL, not a same-size service rewrite.
+    const oneX = resolvePaddedImage(node, { 'image:img': proof }, style, source.ddsImage.imageUrl, parent, {
+      resolvedSrc: appendImageProcess(newImage.imageUrl, source.ddsOriginFrame, 1, 'png'),
+      scale: 1,
+      format: 'png',
+    });
+    expect(oneX?.decorationNodes[0].background).toBe(
+      `url(${JSON.stringify(newImage.imageUrl)}) 0 0 / 100% 100% no-repeat`
+    );
+    for (const resolvedSrc of [
+      'https://assets.test/foreign.png?x-oss-process=image/resize,w_102,h_98/format,png',
+      appendImageProcess('https://assets.test/other.png', source.ddsOriginFrame, 2, 'png'),
+    ]) {
+      expect(
+        resolvePaddedImage(node, { 'image:img': proof }, style, source.ddsImage.imageUrl, parent, {
+          resolvedSrc,
+          scale: 2,
+          format: 'png',
+        })
+      ).toBeNull();
+    }
   });
 
   it('keeps the page-band null-candidate refusal for a producer-shaped record', () => {

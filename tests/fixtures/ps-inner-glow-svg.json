@@ -1,0 +1,131 @@
+{
+  "info": [
+    {
+      "id": "ps-glow-card",
+      "type": "shapeLayer",
+      "name": "形状 1",
+      "visible": true,
+      "clipped": false,
+      "fill": {
+        "color": { "red": 0, "green": 21.0036, "blue": 25.9996 },
+        "class": "solidColorLayer"
+      },
+      "strokeStyle": {
+        "strokeStyleVersion": 2,
+        "strokeEnabled": false,
+        "fillEnabled": true,
+        "strokeStyleLineWidth": 1,
+        "strokeStyleLineDashOffset": { "value": 0, "units": "pointsUnit" },
+        "strokeStyleMiterLimit": 100,
+        "strokeStyleLineCapType": "strokeStyleButtCap",
+        "strokeStyleLineJoinType": "strokeStyleMiterJoin",
+        "strokeStyleLineAlignment": "strokeStyleAlignCenter",
+        "strokeStyleScaleLock": false,
+        "strokeStyleStrokeAdjust": false,
+        "strokeStyleBlendMode": "normal",
+        "strokeStyleOpacity": { "value": 100, "units": "percentUnit" },
+        "strokeStyleContent": { "color": { "red": 0, "green": 0, "blue": 0 } },
+        "strokeStyleResolution": 72
+      },
+      "generatorSettings": false,
+      "layerEffects": {
+        "innerGlow": {
+          "enabled": true,
+          "present": true,
+          "showInDialog": true,
+          "mode": "normal",
+          "color": { "red": 11.0037, "green": 183.001, "blue": 223.997 },
+          "opacity": { "value": 100, "units": "percentUnit" },
+          "glowTechnique": "softMatte",
+          "chokeMatte": 0,
+          "blur": 8,
+          "noise": { "value": 0, "units": "percentUnit" },
+          "shadingNoise": { "value": 0, "units": "percentUnit" },
+          "antiAlias": false,
+          "transferSpec": { "name": "线性" },
+          "inputRange": { "value": 50, "units": "percentUnit" },
+          "innerGlowSource": "edgeGlow"
+        }
+      },
+      "path": {
+        "pathComponents": [
+          {
+            "shapeOperation": "add",
+            "subpathListKey": [
+              {
+                "closedSubpath": true,
+                "points": [
+                  { "anchor": { "x": 250, "y": 60.008 } },
+                  {
+                    "anchor": { "x": 70.5, "y": 60.5 },
+                    "forward": { "x": 62.689, "y": 68.317 },
+                    "backward": { "x": 70.5, "y": 60.5 },
+                    "smooth": false
+                  },
+                  {
+                    "anchor": { "x": 50, "y": 80.023 },
+                    "forward": { "x": 50, "y": 80.023 },
+                    "backward": { "x": 57.812, "y": 72.207 },
+                    "smooth": false
+                  },
+                  { "anchor": { "x": 50, "y": 180 } },
+                  { "anchor": { "x": 250, "y": 180 } }
+                ]
+              }
+            ],
+            "origin": { "type": "rect", "bounds": { "top": 60, "left": 50, "bottom": 180, "right": 250 } }
+          }
+        ],
+        "bounds": { "top": 60, "left": 50, "bottom": 180, "right": 250 },
+        "defaultFill": false
+      },
+      "isAsset": false,
+      "isSlice": false,
+      "_orgBounds": { "top": 60, "left": 50, "bottom": 180, "right": 250 },
+      "width": 200,
+      "height": 120,
+      "top": 60,
+      "left": 50,
+      "realFrame": { "left": 45, "top": 55, "width": 210, "height": 130 },
+      "images": {},
+      "ddsImages": { "orgUrl": "https://assets.test/ps-glow-card.png", "base": "Web @1x" },
+      "hasExportDDSImage": true
+    }
+  ],
+  "schema": {
+    "type": "lanhupage",
+    "layerId": "ps-board",
+    "children": [
+      {
+        "type": "lanhublock",
+        "layerId": "ps-glow-card",
+        "rowDims": { "left": 50, "top": 60, "width": 200, "height": 120 },
+        "style": {
+          "zIndex": 7,
+          "position": "static",
+          "left": 50,
+          "top": 60,
+          "width": 200,
+          "height": 120,
+          "background": "url(https://assets.test/ps-glow-card.png) -5px -5px no-repeat",
+          "backgroundSize": "210px 130px",
+          "display": "flex",
+          "flexDirection": "column",
+          "boxSizing": "border-box"
+        },
+        "props": {
+          "className": "card",
+          "style": {
+            "width": 200,
+            "height": 120,
+            "background": "url(https://assets.test/ps-glow-card.png) -5px -5px no-repeat",
+            "backgroundSize": "210px 130px",
+            "display": "flex",
+            "flexDirection": "column"
+          }
+        },
+        "children": []
+      }
+    ]
+  }
+}

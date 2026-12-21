@@ -48,6 +48,28 @@ describe('layout pass proof thresholds', () => {
     expect(node.children[1].style.marginRight).toBe(-2);
   });
 
+  it('compensates unoffset relative flow children but keeps relative offsets untouched', () => {
+    const node: BorderSpacingNode = {
+      style: { display: 'flex', border: '2px solid red', boxSizing: 'border-box', width: 100, height: 40 },
+      bounds: { left: 0, top: 0, width: 100, height: 40 },
+      children: [
+        {
+          style: { position: 'relative', marginTop: 2, marginLeft: 4 },
+          bounds: { left: 4, top: 2, width: 40, height: 20 },
+          children: [],
+        },
+        {
+          style: { position: 'relative', top: 5, marginTop: 2 },
+          bounds: { left: 50, top: 2, width: 40, height: 20 },
+          children: [],
+        },
+      ],
+    };
+    normalizeBorderSpacing(node);
+    expect(node.children[0].style.marginTop).toBe(0);
+    expect(node.children[1].style.marginTop).toBe(2);
+  });
+
   it('requires overflow strictly greater than 0.5px', () => {
     const at = flex(39.5),
       above = flex(39.499);

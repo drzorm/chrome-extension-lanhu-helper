@@ -1,20 +1,33 @@
 import { isFiniteNumber as finite } from '../style/css-values.mts';
 import type { Frame, VectorChildren, VectorLayer } from './adapters/vector-document.mts';
 import { adaptVectorDocument } from './adapters/vector-document.mts';
+import { compileAdjustedMaps } from './adjusted-map.mts';
 import type { compileInlineBox, compileSourceBox } from './box-evidence.mts';
+import { compileCenteredTextOverflows } from './centered-text-overflow.mts';
 import type { compileClippedCardRow } from './clipped-card-row.mts';
+import { compileClippedGroupExports } from './clipped-group-export.mts';
 import type { ClippedPeerEvidence } from './clipped-peer.mts';
+import { compilePsDashedBorders } from './dashed-border.mts';
 import type { compilePaddedImage } from './dds/padded-image.mts';
 import type { compileExportedSlice, compileUnpaintedSource } from './export-evidence.mts';
 import type { compileExportedArtwork, compileExportedMaskGroup } from './export-groups.mts';
 import type { compileFlippedRadius } from './flipped-radius.mts';
+import {
+  collectGroupOpacityFacts,
+  GROUP_OPACITY_FACTS,
+  GROUP_OPACITY_TEXT_FACTS,
+  type GroupOpacityFacts,
+} from './group-opacity.mts';
+import { compileInlineTextGaps } from './inline-gap.mts';
 import { compileInnerGlow } from './inner-glow.mts';
 import type { LabelLayerEvidence } from './label-layer.mts';
 import type { RawLayerIndex } from './layer-index.mts';
+import { compileLoopRow } from './loop-row.mts';
 import type { createOmittedDividersResolver } from './omitted-dividers.mts';
 import { compileOmittedLine } from './omitted-line.mts';
 import type { compilePageBand } from './page-band.mts';
 import { indexCanonicalPsBoard } from './ps/canonical-board.mts';
+import type { compilePsInnerGlowSvg } from './ps/inner-glow-svg.mts';
 import type {
   compileFrameEffect,
   compileTextEffects,
@@ -24,11 +37,13 @@ import type {
 } from './ps/layer-effects.mts';
 import type { compileNotchCard } from './ps/notch-card.mts';
 import type { compilePlacedImage } from './ps/placed-image.mts';
+import type { compilePsShapeGroupSvg, compilePsShapeLayerPaint } from './ps/shape-group-svg.mts';
 import type { compilePsGradientStroke, compilePsPointText } from './ps/text-and-stroke.mts';
 import type { compileRoundedShape } from './rounded-shape.mts';
 import type { validSourceFrame } from './shape-facts.mts';
 import type { compileSourceBackground } from './source-background.mts';
-import { claimVectorAliases, VECTOR_CONFLICTS } from './vector-aliases.mts';
+import { compileSvgSliceFrames } from './svg-slice-frame.mts';
+import { CENTERED_BOXES, type CenteredBoxes, claimVectorAliases, VECTOR_CONFLICTS } from './vector-aliases.mts';
 import type { createPaintGroupAnalyzers } from './vector-groups.mts';
 import type {
   CoveredTextEvidence,
@@ -39,7 +54,11 @@ import type {
 import { type createMergeGroupAnalyzers, resolveMergedRectangles } from './vector-merge-groups.mts';
 import { compileWrapperShadow } from './wrapper-shadow.mts';
 
-type VectorIndex = VectorIndexFacts & { [VECTOR_CONFLICTS]?: Map<string, unknown[]> };
+type VectorIndex = VectorIndexFacts &
+  GroupOpacityFacts & {
+    [VECTOR_CONFLICTS]?: Map<string, unknown[]>;
+    [CENTERED_BOXES]?: CenteredBoxes;
+  };
 type Children = VectorChildren;
 type Counts = RawLayerIndex['idCounts'];
 // Wire record for a full-size bitmap leaf proof. The producer stores this object
@@ -47,6 +66,7 @@ type Counts = RawLayerIndex['idCounts'];
 export interface BitmapLeafEvidence {
   frame: Frame;
   image: unknown;
+  cropped?: true;
 }
 // Wire record for a proven leading artboard band. `node` stays the producer's
 // canonical copy (or null when the band proof failed); height/layerIds are read
@@ -82,6 +102,9 @@ export const VECTOR_ANALYZER_KEYS = [
   'source_text',
   'compile_frame_effect',
   'compile_ps_gradient_stroke',
+  'compile_ps_shape_group_svg',
+  'compile_ps_shape_layer_paint',
+  'compile_ps_inner_glow_svg',
   'compile_notch_card',
   'compile_placed_image',
   'compile_exported_slice',
@@ -102,6 +125,7 @@ export const VECTOR_ANALYZER_KEYS = [
   'resolve_icon_background_group',
   'resolve_status_label_group',
   'resolve_glow_capsule_group',
+  'resolve_gradient_glow_group',
   'resolve_edge_line_group',
   'resolve_rectangle_group',
   'resolve_circle_group',
@@ -139,6 +163,9 @@ export interface VectorAnalyzers {
   source_text: typeof normalizeSourceText;
   compile_frame_effect: typeof compileFrameEffect;
   compile_ps_gradient_stroke: (node: VectorLayer) => ReturnType<typeof compilePsGradientStroke>;
+  compile_ps_shape_group_svg: (node: VectorLayer) => ReturnType<typeof compilePsShapeGroupSvg>;
+  compile_ps_shape_layer_paint: (node: VectorLayer) => ReturnType<typeof compilePsShapeLayerPaint>;
+  compile_ps_inner_glow_svg: (node: VectorLayer) => ReturnType<typeof compilePsInnerGlowSvg>;
   compile_notch_card: (node: VectorLayer) => ReturnType<typeof compileNotchCard>;
   compile_placed_image: (node: VectorLayer) => ReturnType<typeof compilePlacedImage>;
   compile_exported_slice: (
@@ -201,6 +228,10 @@ export interface VectorAnalyzers {
     node: VectorLayer,
     children: Children
   ) => ReturnType<PaintAnalyzers['resolveGlowCapsuleGroup']>;
+  resolve_gradient_glow_group: (
+    node: VectorLayer,
+    children: Children
+  ) => ReturnType<PaintAnalyzers['resolveGradientGlowGroup']>;
   resolve_edge_line_group: (
     node: VectorLayer,
     children: Children,
@@ -264,6 +295,11 @@ interface RotationTextInfo {
     length: number;
     [index: number]: { textStyle?: { size?: unknown; impliedFontSize?: unknown } };
   };
+}
+interface DdsRotationTextFont {
+  content?: unknown;
+  size?: unknown;
+  line?: unknown;
 }
 const shapeTransformKeys = ['xx', 'xy', 'yx', 'yy', 'tx', 'ty'] as const;
 const isIdentityShapeTransform = (value: Record<string, unknown> | undefined): boolean => {
@@ -432,6 +468,80 @@ const compileTextRotation = (layer: VectorLayer): TextRotationEvidence | null =>
   };
 };
 
+// DDS text layers store the visual rotation as a degree value (positive is
+// counter-clockwise in the exported screen frame), and export both the
+// unrotated line box and its rotated axis-aligned bounding box. Prove that the
+// AABB is exactly the unrotated box rotated around their shared centre; then
+// CSS can center the single line in the AABB and apply rotate(-rotation).
+const compileDdsTextRotation = (layer: VectorLayer): TextRotationEvidence | null => {
+  if (
+    layer.type !== 'text' ||
+    layer.visible === false ||
+    layer.isVisible === false ||
+    layer.clipped === true ||
+    layer.isFlippedHorizontal === true ||
+    layer.isFlippedVertical === true ||
+    layer.hasClippingMask === true ||
+    layer.textBehaviour !== 0
+  )
+    return null;
+  const rotation = layer.rotation;
+  const frame = layer.layerOriginFrame;
+  const unrotated = layer.ddsOriginFrame;
+  const font = layer.font as DdsRotationTextFont | undefined;
+  if (
+    !finite(rotation) ||
+    Math.abs(rotation) < 0.01 ||
+    !frame ||
+    !unrotated ||
+    ![frame.x, frame.y, frame.width, frame.height, unrotated.x, unrotated.y, unrotated.width, unrotated.height].every(
+      finite
+    ) ||
+    frame.width <= 0 ||
+    frame.height <= 0 ||
+    unrotated.width <= 0 ||
+    unrotated.height <= 0 ||
+    !finite(layer.left) ||
+    !finite(layer.top) ||
+    !finite(layer.width) ||
+    !finite(layer.height) ||
+    Math.abs(layer.left - frame.x) > 0.01 ||
+    Math.abs(layer.top - frame.y) > 0.01 ||
+    Math.abs(layer.width - frame.width) > 0.01 ||
+    Math.abs(layer.height - frame.height) > 0.01 ||
+    !font ||
+    typeof font.content !== 'string' ||
+    !font.content ||
+    /[\r\n]/.test(font.content) ||
+    !finite(font.size) ||
+    font.size <= 0 ||
+    !finite(font.line) ||
+    font.line <= 0 ||
+    Math.abs(font.line - unrotated.height) > 0.01
+  )
+    return null;
+  let angle = ((((-rotation + 180) % 360) + 360) % 360) - 180;
+  angle = Math.round(angle * 1e6) / 1e6;
+  if (!finite(angle) || Math.abs(angle) < 0.01) return null;
+  const radians = (rotation * Math.PI) / 180;
+  const cos = Math.abs(Math.cos(radians));
+  const sin = Math.abs(Math.sin(radians));
+  if (
+    Math.abs(frame.width - (unrotated.width * cos + unrotated.height * sin)) > 0.01 ||
+    Math.abs(frame.height - (unrotated.width * sin + unrotated.height * cos)) > 0.01 ||
+    Math.abs(frame.x + frame.width / 2 - (unrotated.x + unrotated.width / 2)) > 0.01 ||
+    Math.abs(frame.y + frame.height / 2 - (unrotated.y + unrotated.height / 2)) > 0.01
+  )
+    return null;
+  return {
+    angle,
+    scale: 1,
+    width: frame.width,
+    height: frame.height,
+    text: font.content,
+  };
+};
+
 // Only identical, safely convertible exports may share an alias.
 export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => {
   for (const key of VECTOR_ANALYZER_KEYS) {
@@ -454,6 +564,9 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
     source_text,
     compile_frame_effect,
     compile_ps_gradient_stroke,
+    compile_ps_shape_group_svg,
+    compile_ps_shape_layer_paint,
+    compile_ps_inner_glow_svg,
     compile_notch_card,
     compile_placed_image,
     compile_exported_slice,
@@ -474,6 +587,7 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
     resolve_icon_background_group,
     resolve_status_label_group,
     resolve_glow_capsule_group,
+    resolve_gradient_glow_group,
     resolve_edge_line_group,
     resolve_rectangle_group,
     resolve_circle_group,
@@ -487,14 +601,48 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
   } = analyzers;
   const conflicts = new Map<string, unknown[]>();
   const { document, rawIndex: sourceIndex, nodes, childrenByParent, counts: idCounts } = adaptVectorDocument(value);
+  for (const source of compileSvgSliceFrames(document)) {
+    index[`svgSliceFrame:${source.layerId}` as const] = source.evidence;
+  }
+  for (const source of compileAdjustedMaps(document)) {
+    index[`adjustedMap:${source.layerId}` as const] = source.evidence;
+  }
+  for (const source of compileClippedGroupExports(document)) {
+    index[`clippedGroupExport:${source.layerId}` as const] = source.evidence;
+  }
+  for (const source of compileCenteredTextOverflows(document)) {
+    index[`centeredTextOverflow:${source.layerId}` as const] = source.evidence;
+  }
+  for (const source of compilePsDashedBorders(document)) {
+    index[`dashedBorder:${source.layerId}` as const] = source.evidence;
+  }
+  for (const source of compileInlineTextGaps(nodes, childrenByParent, idCounts)) {
+    index[`inlineGap:${source.layerId}` as const] = source.evidence;
+  }
+  const { opacity: groupOpacity, text: groupOpacityText } = collectGroupOpacityFacts(value);
   const textEffectLayers: TextEffectFactRecord[] = [];
   const frameEffectLayers: FrameEffectFactRecord[] = [];
   const visit = (node: VectorLayer) => {
+    let centeredKey: `box:${string}` | undefined;
+    // PS flat info aliases repeat the same slice layer; publish only identical
+    // image-frame proofs and tombstone a conflicting copy.
+    if (node.type === 'layerSection' && node.id !== undefined && node.id !== null) {
+      const sliceImage = compile_padded_image(node);
+      if (sliceImage) {
+        const key = `image:${node.id}` as const;
+        if (!Object.hasOwn(index, key)) index[key] = sliceImage;
+        else if (index[key] && JSON.stringify(index[key]) !== JSON.stringify(sliceImage)) index[key] = null;
+      }
+    }
     if (node.id && idCounts.get(node.id) === 1) {
       const crop = compile_clipped_card_row(node, nodes, childrenByParent, idCounts);
       if (crop) index[`crop:${node.id}`] = crop;
       const box = compile_source_box(node);
-      if (box) index[`box:${node.id}`] = box;
+      if (box) {
+        const key = `box:${node.id}` as const;
+        index[key] = box;
+        if (box.centered) centeredKey = key;
+      }
       const inline = compile_inline_box(node, nodes, idCounts);
       if (inline) index[`inline:${node.id}`] = inline;
       if (
@@ -509,19 +657,32 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
         // biome-ignore lint/style/noNonNullAssertion: preserve direct getter rereads after the truthy frame gate
         node.ddsImage.size?.height === node.ddsOriginFrame!.height
       ) {
+        const frame = node.ddsOriginFrame as Frame;
+        const image = node.ddsImage.imageUrl;
+        const sourceFrame = node.layerOriginFrame;
         const leaf: BitmapLeafEvidence = {
-          // valid_page_box above gated this captured frame; the read is unchanged.
-          frame: node.ddsOriginFrame as Frame,
-          image: node.ddsImage.imageUrl,
+          frame,
+          image,
+          ...(valid_page_box(sourceFrame) &&
+          !(
+            Math.abs(sourceFrame.x - frame.x) <= 1e-6 &&
+            Math.abs(sourceFrame.y - frame.y) <= 1e-6 &&
+            Math.abs(sourceFrame.width - frame.width) <= 1e-6 &&
+            Math.abs(sourceFrame.height - frame.height) <= 1e-6
+          )
+            ? { cropped: true as const }
+            : {}),
         };
         index[`bitmapLeaf:${node.id}`] = leaf;
       }
-      const imageFrame = compile_padded_image(node);
+      const imageFrame = node.type === 'layerSection' ? null : compile_padded_image(node);
       if (imageFrame) index[`image:${node.id}`] = imageFrame;
       const innerGlow = compileInnerGlow(node);
       if (innerGlow) index[`innerGlow:${node.id}`] = innerGlow;
-      const radius = compile_flipped_radius(node);
+      const radius = node.type === 'shapeLayer' ? null : compile_flipped_radius(node);
       if (radius) index[`radius:${node.id}`] = radius;
+      const loopRow = compileLoopRow(node, nodes, childrenByParent, idCounts);
+      if (loopRow) index[`loopRow:${node.id}`] = loopRow;
       const dividers = compile_omitted_dividers(node, childrenByParent, idCounts, nodes);
       if (dividers) index[`dividers:${node.id}`] = dividers;
       const omittedLine = compileOmittedLine(node, childrenByParent, idCounts);
@@ -560,8 +721,19 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
     // matched by proven geometry/text instead of an id that may not be unique.
     if (['text', 'textLayer'].includes(node.type as string) && node._orgBounds) {
       const effects = compile_text_effects(node);
-      if (effects)
-        textEffectLayers.push({ bounds: node._orgBounds, text: source_text(node.textInfo?.text), ...effects });
+      if (effects) {
+        const entry: TextEffectFactRecord = {
+          bounds: node._orgBounds,
+          text: source_text(node.textInfo?.text),
+          ...effects,
+        };
+        if (effects.opacity !== undefined) {
+          const { left, top, width, height } = node;
+          if (finite(left) && finite(top) && finite(width) && finite(height))
+            entry.layerBounds = { left, top, right: left + width, bottom: top + height };
+        }
+        textEffectLayers.push(entry);
+      }
     }
     // Layer ids repeat through PS aliases, so frame effects are matched by geometry.
     if (node._orgBounds) {
@@ -575,6 +747,27 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
       const key = `gradientStroke:${node.id}` as const;
       if (!Object.hasOwn(index, key)) index[key] = gradientStroke;
       else if (index[key] && index[key].signature !== gradientStroke.signature) index[key] = null;
+    }
+    // PS repeats the same shape group through aliases; only an identical copy republishes the proof.
+    const shapeGroupSvg = compile_ps_shape_group_svg(node);
+    if (shapeGroupSvg && node.id !== undefined && node.id !== null) {
+      const key = `shapeGroupSvg:${node.id}` as const;
+      if (!Object.hasOwn(index, key)) index[key] = shapeGroupSvg;
+      else if (index[key] && index[key].signature !== shapeGroupSvg.signature) index[key] = null;
+    }
+    // PS repeats the same standalone shape paint through aliases; only an identical copy keeps the proof.
+    const shapeLayerPaint = compile_ps_shape_layer_paint(node);
+    if (shapeLayerPaint && node.id !== undefined && node.id !== null) {
+      const key = `shapeLayerPaint:${node.id}` as const;
+      if (!Object.hasOwn(index, key)) index[key] = shapeLayerPaint;
+      else if (index[key] && index[key].signature !== shapeLayerPaint.signature) index[key] = null;
+    }
+    // PS repeats the same glowing shape through aliases; only an identical copy republishes the proof.
+    const innerGlowSvg = compile_ps_inner_glow_svg(node);
+    if (innerGlowSvg && node.id !== undefined && node.id !== null) {
+      const key = `innerGlowSvg:${node.id}` as const;
+      if (!Object.hasOwn(index, key)) index[key] = innerGlowSvg;
+      else if (index[key] && index[key].signature !== innerGlowSvg.signature) index[key] = null;
     }
     // PS repeats the same card through aliases; only an identical copy republishes the proof.
     const notchCard = compile_notch_card(node);
@@ -640,6 +833,7 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
       resolve_icon_background_group(node, childrenByParent) ||
       resolve_status_label_group(node, childrenByParent) ||
       resolve_glow_capsule_group(node, childrenByParent) ||
+      resolve_gradient_glow_group(node, childrenByParent) ||
       resolve_edge_line_group(node, childrenByParent, idCounts, sourceIndex) ||
       resolve_rectangle_group(node, childrenByParent) ||
       resolve_circle_group(node, childrenByParent) ||
@@ -650,6 +844,13 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
       paintLayer.gradientCard || paintLayer.cssSideBar || paintLayer.cssLayerPaint
         ? [paintLayer.ddsImage?.imageUrl, paintLayer.image?.imageUrl, ...psImageUrls(paintLayer)]
         : [paintLayer.ddsImage?.imageUrl, ...psImageUrls(paintLayer)];
+    if (centeredKey && typeof urls[0] === 'string' && urls[0]) {
+      index[CENTERED_BOXES] ??= new Map();
+      const groups = index[CENTERED_BOXES];
+      const keys = groups.get(urls[0]) ?? [];
+      keys.push(centeredKey);
+      groups.set(urls[0], keys);
+    }
     claimVectorAliases(index, conflicts, urls.flatMap(url_keys), paintLayer, same_vector);
   };
   nodes.forEach(visit);
@@ -660,6 +861,11 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
   });
   // PS info repeats the nested board as flat aliases. Use the canonical board
   // hierarchy for clipping order; duplicate identities inside it still reject.
+  for (const node of nodes) {
+    if (node.type !== 'text' || !node.id || idCounts.get(node.id) !== 1) continue;
+    const textRotation = compileDdsTextRotation(node);
+    if (textRotation) index[`textRotation:${node.id}`] = textRotation;
+  }
   const canonical = indexCanonicalPsBoard(document);
   const psNodes = canonical.psNodes;
   const psCounts = canonical.psCounts;
@@ -680,6 +886,10 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
     if (imageFrame) index[`image:${node.id}`] = imageFrame;
     const innerGlow = node.type === 'shapeLayer' ? compileInnerGlow(node) : null;
     if (innerGlow) index[`innerGlow:${node.id}`] = innerGlow;
+    if (node.type === 'shapeLayer' && psCounts.get(node.id) === 1) {
+      const radius = compile_flipped_radius(node);
+      if (radius) index[`radius:${node.id}`] = radius;
+    }
     const background = compile_source_background(
       node,
       node.type === 'shapeLayer' ? psNodes : nodes,
@@ -727,6 +937,8 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
     }
   }
   if (conflicts.size) index[VECTOR_CONFLICTS] = conflicts;
+  if (groupOpacity.size) index[GROUP_OPACITY_FACTS] = groupOpacity;
+  if (groupOpacityText.size) index[GROUP_OPACITY_TEXT_FACTS] = groupOpacityText;
   if (textEffectLayers.length) {
     const unique = new Map<string, TextEffectFactRecord>();
     for (const layer of textEffectLayers) unique.set(JSON.stringify(layer), layer);
@@ -737,5 +949,5 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
     for (const layer of frameEffectLayers) unique.set(JSON.stringify(layer), layer);
     index.frameEffects = [...unique.values()];
   }
-  return Object.keys(index).length ? index : null;
+  return Object.keys(index).length || groupOpacity.size ? index : null;
 };

@@ -8,7 +8,15 @@ interface PaddedImageLayer {
   realFrame?: { left?: unknown; top?: unknown; width?: unknown; height?: unknown };
   ddsImages?: { orgUrl?: unknown };
   isClippingMask?: unknown;
+  isSlice?: unknown;
+  isAsset?: unknown;
+  clipped?: unknown;
   visible?: unknown;
+  left?: unknown;
+  top?: unknown;
+  width?: unknown;
+  height?: unknown;
+  blendOptions?: { mode?: unknown; opacity?: { value?: unknown; units?: unknown } | null } | null;
   influenceLeft?: unknown;
   influenceTop?: unknown;
   influenceWidth?: unknown;
@@ -43,6 +51,26 @@ const psPaint = (value: PaddedImageLayer['realFrame']): SourceFrame | null => {
   if (!value || !finite(value.left) || !finite(value.top) || !finite(value.width) || !finite(value.height)) return null;
   const frame = { x: value.left, y: value.top, width: value.width, height: value.height };
   return valid_page_box(frame) ? frame : null;
+};
+const psLocalFrame = (layer: PaddedImageLayer): SourceFrame | null => {
+  const { left, top, width, height } = layer;
+  if (!finite(left) || !finite(top) || !finite(width) || !finite(height)) return null;
+  const frame = { x: left, y: top, width, height };
+  return valid_page_box(frame) ? frame : null;
+};
+const neutralSliceBlend = (blend: PaddedImageLayer['blendOptions']) => {
+  if (blend === undefined || blend === null) return true;
+  if (typeof blend !== 'object' || Array.isArray(blend)) return false;
+  if (blend.mode !== undefined && blend.mode !== 'passThrough' && blend.mode !== 'normal') return false;
+  const opacity = blend.opacity;
+  if (opacity === undefined) return true;
+  return (
+    opacity !== null &&
+    typeof opacity === 'object' &&
+    !Array.isArray(opacity) &&
+    opacity.value === 100 &&
+    (opacity.units === undefined || opacity.units === 'percentUnit')
+  );
 };
 export interface PsOuterGlowEvidence {
   color: string;
@@ -87,8 +115,56 @@ const padded = (
   ...(sourceImage ? { sourceImage } : {}),
   ...(glow ? { glow } : {}),
 });
+// PS slice assets export their realFrame pixels 1:1 while the DDS schema keeps
+// the logical layer box (which can extend only by fractional pixel rounding, so
+// one axis may grow by exactly 1px). Paint the export frame without changing the
+// flex occupant when the slice section is neutral and complete.
+const compilePsSliceImage = (layer: PaddedImageLayer) => {
+  if (
+    layer.type !== 'layerSection' ||
+    layer.isSlice !== true ||
+    layer.isAsset !== true ||
+    layer.hasExportDDSImage !== true ||
+    layer.clipped !== false ||
+    layer.rotation ||
+    layer.isFlippedHorizontal ||
+    layer.isFlippedVertical ||
+    layer.isClippingMask === true ||
+    layer.shouldBreakMaskChain ||
+    layer.isVisible === false ||
+    layer.visible === false ||
+    !opacityValues.includes(layer.opacity) ||
+    !blendValues.includes(layer.blendMode) ||
+    !neutralSliceBlend(layer.blendOptions) ||
+    !Array.isArray(layer.layers) ||
+    layer.layers.length !== 0
+  )
+    return null;
+  const frame = psLocalFrame(layer);
+  const org = psFrame(layer._orgBounds);
+  const paint = psPaint(layer.realFrame);
+  const image = layer.ddsImages?.orgUrl;
+  if (
+    !frame ||
+    !org ||
+    !paint ||
+    typeof image !== 'string' ||
+    !/^https:\/\//.test(image) ||
+    Math.abs(org.width - frame.width) > 0.01 ||
+    Math.abs(org.height - frame.height) > 0.01 ||
+    ![paint.x, paint.y, paint.width, paint.height].every(Number.isInteger) ||
+    paint.x > frame.x + 1e-6 ||
+    paint.y > frame.y + 1e-6 ||
+    paint.x + paint.width < frame.x + frame.width - 1e-6 ||
+    paint.y + paint.height < frame.y + frame.height - 1e-6 ||
+    (paint.width === frame.width && paint.height === frame.height)
+  )
+    return null;
+  return padded(frame, paint, image);
+};
 export const compilePaddedImage = (layer: PaddedImageLayer) => {
   if (layer.type === 'shapeLayer') return compilePsPaddedImage(layer);
+  if (layer.type === 'layerSection') return compilePsSliceImage(layer);
   const frame = layer.layerOriginFrame;
   const paint = layer.ddsOriginFrame;
   const influence = {

@@ -14,13 +14,15 @@ interface SolidImageSource {
 const close = (value: unknown, expected: number) =>
   finite(css_pixels(value)) && Math.abs(css_pixels(value) - expected) <= 0.5;
 const rejectedStyleKey =
-  /^(?:background(?:Color|Image|Position|Repeat|BlendMode|Clip|Origin)?|border(?:[A-Z]|$)|boxShadow|transform|transformOrigin|filter|backdropFilter|mask|maskImage|clipPath|clip|outline|outlineOffset|opacity|mixBlendMode|isolation|padding)/;
+  /^(?:background(?:Color|Image|Position|Repeat|BlendMode|Clip|Origin)?|border(?:[A-Z]|$)|boxShadow|transform|transformOrigin|filter|backdropFilter|mask|maskImage|clipPath|clip|outline|outlineOffset|opacity|mixBlendMode|isolation)/;
 const neutral = new Set<unknown>([undefined, null, '', 'none', 'transparent', 0, '0', '0px']);
 
-// A background-layer export whose pixels were verified to be one exact opaque
-// color becomes a solid CSS background. The fact is produced by the background
-// verification pass; the node must be a single full-cover background with no
-// independent paint, border, radius, effect or explicit style override.
+// A background-layer or solid-shape export whose pixels were verified to be one
+// exact opaque color becomes a solid CSS background, without any corner radius:
+// a uniform opaque slice proves the whole box is painted, so a source radius is
+// not painted and must not be invented here. The fact is produced by the
+// background verification pass; the node must be a single full-cover background
+// with no independent paint, border, radius, effect or explicit style override.
 export const resolveSolidBackgroundImage = (
   node: SolidImageSource | null | undefined,
   index: VectorFactIndex<'plainColor'> | null | undefined,
@@ -48,7 +50,9 @@ export const resolveSolidBackgroundImage = (
   );
   if (backgroundKeys.length !== 1 || backgroundKeys[0] !== key) return null;
   if (style.backgroundSize !== '100% 100%') return null;
-  if (!close(style.width, fact.width) || !close(style.height, fact.height)) return null;
+  const dimensionMatches = (value: unknown, expected: number) =>
+    value === undefined || value === 'auto' || close(value, expected);
+  if (!dimensionMatches(style.width, fact.width) || !dimensionMatches(style.height, fact.height)) return null;
   for (const [name, entry] of Object.entries(style)) {
     if (name === key || name === 'backgroundSize' || name === 'width' || name === 'height') continue;
     if (name === 'opacity' && (entry === 1 || entry === '1')) continue;

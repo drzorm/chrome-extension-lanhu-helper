@@ -95,6 +95,9 @@ export const createShapeSlicePaintResolver = ({ urlKeys: url_keys }: Pick<SliceP
       finite(css_pixels(value)) && Math.abs(css_pixels(value) - expected) <= 0.5;
     if (!entry || !index || !style) return null;
     if ('kind' in entry) return null;
+    if ('boxShadow' in entry && entry.boxShadow) return null;
+    // A merged slice is proven against one uniform radius; per-corner evidence keeps the bitmap.
+    if ('radii' in entry) return null;
     if (entry.layer.hasClippingMask) return resolvePlainMaskBackground(node, entry, style, url_keys);
     // Zero-radius rectangles are divider-line evidence, not merged rounded slices.
     if (!entry.circle && entry.radius === 0) return null;

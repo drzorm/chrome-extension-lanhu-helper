@@ -41,11 +41,11 @@
 
 | 字段 | 必须说明 |
 | --- | --- |
-| coverage | 任务模式、project/image/version、案例绝对路径、已读文件/双方图像及区域；分别记录 visual、evidence、CSS 审查为已完成/部分完成/未检查/blocked 及未检查范围。visualReviewCompleted 仅在双方全图及必要关键区域目视完成时为 true，不代表整个复核完成；图像不可读须 false |
+| coverage | 任务模式、project/image/version、案例绝对路径、已读文件/双方图像及区域；分别记录 visual、evidence、背景图优化审查（CSS / SVG）为已完成/部分完成/未检查/blocked 及未检查范围。visualReviewCompleted 仅在双方全图及必要关键区域目视完成时为 true，不代表整个复核完成；图像不可读须 false |
 | confirmedIssueIds | 已独立确认的主检 issue ID；正文不重复。未验证不能列为已确认，无新增不代表已确认；空列表不代表原问题不存在 |
 | disputedIssues | 原 issue ID、分歧事实、证据路径及置信度；不直接改原记录 |
 | newFindings | 新事实、节点/区域、影响、证据、归因置信度与 issue 草案；严重发现不得省略 |
-| cssCandidates | 背景图转 CSS 的已查节点/区域、未覆盖范围及原因、候选和证据等级；先筛查再核验，仅对明确候选读取已提供源证明。未提供证明记待确认；无候选仅指实查范围，不表示全稿穷尽 |
+| cssCandidates | 背景图优化审查（CSS / SVG）的已查节点/区域、未覆盖范围及原因、候选和证据等级；先筛查再核验，仅对明确候选读取已提供源证明。未提供证明记待确认；无候选仅指实查范围，不表示全稿穷尽 |
 | gaps | 缺失证据、阻塞和需要主 agent 用固定工具补充的具体检查 |
 | suggestedStatus | 建议状态与权威有序决策表首命中条件及证据；已确认硬失败优先建议 failed，即使其它证据缺失。仅在未命中硬失败且必要证据不足时建议 pending/blocked；主 agent 最终判级 |
 

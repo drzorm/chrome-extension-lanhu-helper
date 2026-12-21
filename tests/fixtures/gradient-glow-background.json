@@ -1,0 +1,463 @@
+{
+  "info": [
+    {
+      "id": "gradient-mask",
+      "parentID": "gradient-glow",
+      "type": "shape",
+      "ddsType": "rectangle",
+      "isClosed": true,
+      "booleanOperation": -1,
+      "exportable": false,
+      "isVisible": true,
+      "hasClippingMask": true,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "fills": [
+        {
+          "type": "gradient",
+          "fillType": 1,
+          "isEnabled": true,
+          "opacity": 1,
+          "noiseIntensity": 0,
+          "noiseIndex": 0,
+          "gradient": {
+            "type": "linear",
+            "gradientType": 0,
+            "from": {
+              "x": 0.5,
+              "y": -0.17582707107067108
+            },
+            "to": {
+              "x": 0.5,
+              "y": 0.27430811524391174
+            },
+            "colorStops": [
+              {
+                "position": 0,
+                "color": {
+                  "r": 224,
+                  "g": 255,
+                  "b": 240,
+                  "a": 1,
+                  "value": "rgba(224,255,240,1)"
+                }
+              },
+              {
+                "position": 1,
+                "color": {
+                  "r": 255,
+                  "g": 255,
+                  "b": 255,
+                  "a": 1,
+                  "value": "rgba(255,255,255,1)"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "borders": [],
+      "shadow": [],
+      "layers": [],
+      "points": [
+        {
+          "point": {
+            "x": 0,
+            "y": 0
+          },
+          "curveFrom": {
+            "x": 0,
+            "y": 0
+          },
+          "curveTo": {
+            "x": 0,
+            "y": 0
+          },
+          "hasCurveFrom": false,
+          "hasCurveTo": false,
+          "curveMode": 1,
+          "cornerRadius": 28
+        },
+        {
+          "point": {
+            "x": 1,
+            "y": 0
+          },
+          "curveFrom": {
+            "x": 1,
+            "y": 0
+          },
+          "curveTo": {
+            "x": 1,
+            "y": 0
+          },
+          "hasCurveFrom": false,
+          "hasCurveTo": false,
+          "curveMode": 1,
+          "cornerRadius": 28
+        },
+        {
+          "point": {
+            "x": 1,
+            "y": 1
+          },
+          "curveFrom": {
+            "x": 1,
+            "y": 1
+          },
+          "curveTo": {
+            "x": 1,
+            "y": 1
+          },
+          "hasCurveFrom": false,
+          "hasCurveTo": false,
+          "curveMode": 1,
+          "cornerRadius": 28
+        },
+        {
+          "point": {
+            "x": 0,
+            "y": 1
+          },
+          "curveFrom": {
+            "x": 0,
+            "y": 1
+          },
+          "curveTo": {
+            "x": 0,
+            "y": 1
+          },
+          "hasCurveFrom": false,
+          "hasCurveTo": false,
+          "curveMode": 1,
+          "cornerRadius": 28
+        }
+      ],
+      "radius": [
+        28
+      ],
+      "layerOriginFrame": {
+        "x": 64,
+        "y": 440.5,
+        "width": 622,
+        "height": 631.5
+      },
+      "ddsOriginFrame": {
+        "x": 64,
+        "y": 440.5,
+        "width": 622,
+        "height": 631.5
+      }
+    },
+    {
+      "id": "oval-a",
+      "parentID": "gradient-glow",
+      "type": "shape",
+      "ddsType": "oval",
+      "isClosed": true,
+      "booleanOperation": -1,
+      "exportable": false,
+      "isVisible": true,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "opacity": 31,
+      "blendMode": 0,
+      "fills": [
+        {
+          "type": "color",
+          "fillType": 0,
+          "isEnabled": true,
+          "opacity": 1,
+          "color": {
+            "r": 224,
+            "g": 255,
+            "b": 239,
+            "a": 1,
+            "value": "rgba(224,255,239,1)"
+          }
+        }
+      ],
+      "borders": [],
+      "shadow": [],
+      "layers": [],
+      "points": [
+        {
+          "point": {
+            "x": 0.5,
+            "y": 1
+          },
+          "curveFrom": {
+            "x": 0.7761423749153967,
+            "y": 1
+          },
+          "curveTo": {
+            "x": 0.22385762508460327,
+            "y": 1
+          },
+          "hasCurveFrom": true,
+          "hasCurveTo": true,
+          "curveMode": 2,
+          "cornerRadius": 0
+        },
+        {
+          "point": {
+            "x": 1,
+            "y": 0.5
+          },
+          "curveFrom": {
+            "x": 1,
+            "y": 0.22385762508460327
+          },
+          "curveTo": {
+            "x": 1,
+            "y": 0.7761423749153967
+          },
+          "hasCurveFrom": true,
+          "hasCurveTo": true,
+          "curveMode": 2,
+          "cornerRadius": 0
+        },
+        {
+          "point": {
+            "x": 0.5,
+            "y": 0
+          },
+          "curveFrom": {
+            "x": 0.22385762508460327,
+            "y": 0
+          },
+          "curveTo": {
+            "x": 0.7761423749153967,
+            "y": 0
+          },
+          "hasCurveFrom": true,
+          "hasCurveTo": true,
+          "curveMode": 2,
+          "cornerRadius": 0
+        },
+        {
+          "point": {
+            "x": 0,
+            "y": 0.5
+          },
+          "curveFrom": {
+            "x": 0,
+            "y": 0.7761423749153967
+          },
+          "curveTo": {
+            "x": 0,
+            "y": 0.22385762508460327
+          },
+          "hasCurveFrom": true,
+          "hasCurveTo": true,
+          "curveMode": 2,
+          "cornerRadius": 0
+        }
+      ],
+      "layerOriginFrame": {
+        "x": 64,
+        "y": -533,
+        "width": 1119,
+        "height": 1119
+      },
+      "ddsOriginFrame": {
+        "x": 64,
+        "y": -533,
+        "width": 1119,
+        "height": 1119
+      },
+      "blur": {
+        "radius": 50,
+        "center": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "blurType": 0,
+        "type": "高斯模糊",
+        "saturation": 1,
+        "isEnabled": true,
+        "motionAngle": 0
+      }
+    },
+    {
+      "id": "oval-b",
+      "parentID": "gradient-glow",
+      "type": "shape",
+      "ddsType": "oval",
+      "isClosed": true,
+      "booleanOperation": -1,
+      "exportable": false,
+      "isVisible": true,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "opacity": 49,
+      "blendMode": 0,
+      "fills": [
+        {
+          "type": "color",
+          "fillType": 0,
+          "isEnabled": true,
+          "opacity": 1,
+          "color": {
+            "r": 239,
+            "g": 255,
+            "b": 232,
+            "a": 1,
+            "value": "rgba(239,255,232,1)"
+          }
+        }
+      ],
+      "borders": [],
+      "shadow": [],
+      "layers": [],
+      "points": [
+        {
+          "point": {
+            "x": 0.5,
+            "y": 1
+          },
+          "curveFrom": {
+            "x": 0.7761423749153967,
+            "y": 1
+          },
+          "curveTo": {
+            "x": 0.22385762508460327,
+            "y": 1
+          },
+          "hasCurveFrom": true,
+          "hasCurveTo": true,
+          "curveMode": 2,
+          "cornerRadius": 0
+        },
+        {
+          "point": {
+            "x": 1,
+            "y": 0.5
+          },
+          "curveFrom": {
+            "x": 1,
+            "y": 0.22385762508460327
+          },
+          "curveTo": {
+            "x": 1,
+            "y": 0.7761423749153967
+          },
+          "hasCurveFrom": true,
+          "hasCurveTo": true,
+          "curveMode": 2,
+          "cornerRadius": 0
+        },
+        {
+          "point": {
+            "x": 0.5,
+            "y": 0
+          },
+          "curveFrom": {
+            "x": 0.22385762508460327,
+            "y": 0
+          },
+          "curveTo": {
+            "x": 0.7761423749153967,
+            "y": 0
+          },
+          "hasCurveFrom": true,
+          "hasCurveTo": true,
+          "curveMode": 2,
+          "cornerRadius": 0
+        },
+        {
+          "point": {
+            "x": 0,
+            "y": 0.5
+          },
+          "curveFrom": {
+            "x": 0,
+            "y": 0.7761423749153967
+          },
+          "curveTo": {
+            "x": 0,
+            "y": 0.22385762508460327
+          },
+          "hasCurveFrom": true,
+          "hasCurveTo": true,
+          "curveMode": 2,
+          "cornerRadius": 0
+        }
+      ],
+      "layerOriginFrame": {
+        "x": -472,
+        "y": -554,
+        "width": 1161,
+        "height": 1161
+      },
+      "ddsOriginFrame": {
+        "x": -472,
+        "y": -554,
+        "width": 1161,
+        "height": 1161
+      },
+      "blur": {
+        "radius": 50,
+        "center": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "blurType": 0,
+        "type": "高斯模糊",
+        "saturation": 1,
+        "isEnabled": true,
+        "motionAngle": 0
+      }
+    },
+    {
+      "id": "gradient-glow",
+      "type": "layer-group",
+      "exportable": false,
+      "hasExportDDSImage": true,
+      "hasClippingMask": false,
+      "clippingMaskMode": 0,
+      "shouldBreakMaskChain": false,
+      "rotation": 0,
+      "isFlippedHorizontal": false,
+      "isFlippedVertical": false,
+      "opacity": 100,
+      "blendMode": 0,
+      "fills": [],
+      "borders": [],
+      "shadow": [],
+      "layers": [],
+      "layerOriginFrame": {
+        "x": 64,
+        "y": 440.5,
+        "width": 622,
+        "height": 631.5
+      },
+      "ddsOriginFrame": {
+        "x": 64,
+        "y": 440,
+        "width": 622,
+        "height": 632
+      },
+      "ddsImage": {
+        "imageUrl": "https://assets.test/gradient-glow.png",
+        "size": {
+          "width": 622,
+          "height": 632
+        }
+      }
+    }
+  ]
+}

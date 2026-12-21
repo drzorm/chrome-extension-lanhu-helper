@@ -260,6 +260,7 @@ export type ExportEvidence = (
   paintFrame?: MatchedArtwork['paintFrame'];
   consumedNodes?: MatchedArtwork['consumedNodes'];
   rasterizedText?: MatchedArtwork['rasterizedText'];
+  svgPreview?: true;
 };
 
 export const resolveExportedMaskGroup = (

@@ -12,6 +12,7 @@ import { compileFlippedRadius } from '../../src/core/source/flipped-radius.mts';
 import { compileLabelLayer } from '../../src/core/source/label-layer.mts';
 import { createOmittedDividersResolver } from '../../src/core/source/omitted-dividers.mts';
 import { compilePageBand } from '../../src/core/source/page-band.mts';
+import { compilePsInnerGlowSvg } from '../../src/core/source/ps/inner-glow-svg.mts';
 import {
   compileFrameEffect,
   compileTextEffects,
@@ -19,6 +20,7 @@ import {
 } from '../../src/core/source/ps/layer-effects.mts';
 import { compileNotchCard } from '../../src/core/source/ps/notch-card.mts';
 import { compilePlacedImage } from '../../src/core/source/ps/placed-image.mts';
+import { compilePsShapeGroupSvg, compilePsShapeLayerPaint } from '../../src/core/source/ps/shape-group-svg.mts';
 import { compilePsGradientStroke, compilePsPointText } from '../../src/core/source/ps/text-and-stroke.mts';
 import { isRectangle } from '../../src/core/source/rectangle.mts';
 import { compileRoundedShape } from '../../src/core/source/rounded-shape.mts';
@@ -69,6 +71,9 @@ const analyzers = {
   source_text: normalizeSourceText,
   compile_frame_effect: compileFrameEffect,
   compile_ps_gradient_stroke: compilePsGradientStroke,
+  compile_ps_shape_group_svg: compilePsShapeGroupSvg,
+  compile_ps_shape_layer_paint: compilePsShapeLayerPaint,
+  compile_ps_inner_glow_svg: compilePsInnerGlowSvg,
   compile_notch_card: compileNotchCard,
   compile_placed_image: compilePlacedImage,
   compile_ps_point_text: compilePsPointText,
@@ -88,6 +93,7 @@ const analyzers = {
   resolve_icon_background_group: paintGroups.resolveIconBackgroundGroup,
   resolve_status_label_group: paintGroups.resolveStatusLabelGroup,
   resolve_glow_capsule_group: paintGroups.resolveGlowCapsuleGroup,
+  resolve_gradient_glow_group: paintGroups.resolveGradientGlowGroup,
   resolve_edge_line_group: paintGroups.resolveEdgeLineGroup,
   resolve_rectangle_group: paintGroups.resolveRectangleGroup,
   resolve_circle_group: paintGroups.resolveCircleGroup,
@@ -96,7 +102,7 @@ const analyzers = {
 } satisfies VectorAnalyzers;
 
 describe('actual vector analyzer producer contracts', () => {
-  it('checks all 43 ports and the strict composition return type without a handwritten declaration', () => {
+  it('checks all 47 ports and the strict composition return type without a handwritten declaration', () => {
     expectTypeOf<Omit<typeof analyzers, 'same_vector'>>().not.toExtend<VectorAnalyzers>();
     expectTypeOf<typeof composition.buildLayerDataIndex>().returns.toEqualTypeOf<ReturnType<typeof buildVectorIndex>>();
     expect(composition.buildLayerDataIndex({ info: [] })).toBeNull();

@@ -334,6 +334,7 @@ export const resolveLine = (layer: SvgPaintLayer, style: Style): Style | null =>
     enabled(layer.borders).length !== 1 ||
     (style.transform && style.transform !== 'none') ||
     (style.filter && style.filter !== 'none') ||
+    (style.boxShadow && style.boxShadow !== 'none') ||
     (style.opacity !== undefined && Number(style.opacity) !== 1) ||
     layer.borderOptions?.dashPattern?.length ||
     layer.borderOptions?.lineCapStyle ||
@@ -404,44 +405,49 @@ export const resolveLine = (layer: SvgPaintLayer, style: Style): Style | null =>
   const horizontal = Math.abs(dx) >= exported.width - 0.51 && Math.abs(dy) <= 1 && exported.height <= 4;
   const vertical = Math.abs(dy) >= exported.height - 0.51 && Math.abs(dx) <= 1 && exported.width <= 4;
   if ((!horizontal && !vertical) || border.thickness > 1) return null;
-  // Independent union-tagged axis lines use the actual CSS box as the paint box.
-  // Ignore raster half-pixel coverage and minor export color differences.
-  if (layer.booleanOperation === 0) {
-    // A flat CSS fill would extend a cropped union line to the full layout box.
-    if (
-      (horizontal ? frame.width - exported.width : frame.height - exported.height) > 0.01 ||
+  const unionLine = layer.booleanOperation === 0;
+  // A flat CSS fill would extend a cropped union line to the full layout box.
+  if (
+    unionLine &&
+    ((horizontal ? frame.width - exported.width : frame.height - exported.height) > 0.01 ||
       Math.abs(horizontal ? dy : dx) > 1e-6 ||
-      layer.blur?.isEnabled
-    )
-      return null;
-    return { background: color };
-  }
+      layer.blur?.isEnabled)
+  )
+    return null;
   const upright = !horizontal && vertical;
   const across = upright ? exported.width : exported.height;
   const span = upright ? exported.height : exported.width;
   const startAlong = upright ? a.y : a.x;
   const endAlong = upright ? b.y : b.x;
   const centerAcross = upright ? a.x : a.y;
-  // Axis-aligned exports contain column/row coverage, not a fully opaque 2px stroke.
-  if (
+  const axisAligned =
     Math.abs(upright ? dx : dy) < 1e-6 &&
     Math.abs(Math.min(startAlong, endAlong)) < 0.01 &&
     Math.abs(Math.max(startAlong, endAlong) - span) < 0.01 &&
-    Number.isInteger(across)
-  ) {
-    const colors = Array.from({ length: across }, (_, row) => {
+    Number.isInteger(across);
+  // Endpoint-padded union lines cannot use the CSS box as their paint box,
+  // but retain the existing flat color fallback. Axis-aligned lines must use
+  // the row/column coverage proof below so fractional coverage stays explicit.
+  if (!axisAligned && unionLine) return { background: color };
+  // Axis-aligned exports contain column/row coverage, not a fully opaque 2px stroke.
+  if (axisAligned) {
+    const entries = Array.from({ length: across }, (_, row) => {
       const coverage = Math.max(
         0,
         Math.min(row + 1, centerAcross + border.thickness / 2) - Math.max(row, centerAcross - border.thickness / 2)
       );
       const alpha = Math.round(border.color.a * (border.opacity ?? 1) * coverage * 255) / 255;
-      return color_css({ ...border.color, a: alpha });
+      return { alpha, color: color_css({ ...border.color, a: alpha }) as string };
     });
+    const colors = entries.map((entry) => entry.color);
     // A mask may crop the export across the stroke. Only the rows/columns inside
-    // the CSS box may paint it; subpixel stroke padding still uses the full export.
+    // the CSS box may paint it; fractional stroke coverage uses its containing
+    // CSS pixel row/column, and uncropped 1px boxes may paint adjacent export
+    // rows through a zero-blur shadow rather than flattening them opaque.
     const boxAcross = upright ? width : height;
     const startRaw = boxAcross === across ? 0 : (upright ? frame.x : frame.y) - (upright ? exported.x : exported.y);
-    const start = Math.abs(startRaw - Math.round(startRaw)) <= 0.01 ? Math.round(startRaw) : startRaw;
+    const start =
+      Math.abs(startRaw - Math.round(startRaw)) <= 0.01 ? Math.round(startRaw) : Math.floor(startRaw + 1e-6);
     if (
       !Number.isInteger(boxAcross) ||
       boxAcross < 1 ||
@@ -460,6 +466,25 @@ export const resolveLine = (layer: SvgPaintLayer, style: Style): Style | null =>
     ) as string;
     const alongBox = upright ? height : width;
     const alongExport = upright ? exported.height : exported.width;
+    // A 0.5px centered stroke whose continuous center sits on the CSS half-pixel grid
+    // can be painted as one CSS-pixel band at the same total ink: rasterization then
+    // yields two half-covered device rows at DPR2 and two quarter-covered rows at DPR1.
+    // Off-grid centers and cropped lengths stay with the row-coverage expression below.
+    const centerRel = centerAcross - start;
+    if (
+      border.thickness === 0.5 &&
+      boxAcross === 1 &&
+      across === 2 &&
+      alongBox === alongExport &&
+      Math.abs(centerRel * 2 - Math.round(centerRel * 2)) <= 1e-3
+    ) {
+      const alpha = Math.round(border.color.a * (border.opacity ?? 1) * (border.thickness / boxAcross) * 255) / 255;
+      const delta = Math.round((centerRel - boxAcross / 2) * 1e6) / 1e6;
+      return {
+        background: color_css({ ...border.color, a: alpha }) as string,
+        ...(delta === 0 ? {} : { transform: `${upright ? 'translateX' : 'translateY'}(${delta}px)` }),
+      };
+    }
     // A crop along the stroke keeps the visible length exact instead of stretching it.
     if (alongBox !== alongExport) {
       return {
@@ -469,7 +494,15 @@ export const resolveLine = (layer: SvgPaintLayer, style: Style): Style | null =>
         backgroundSize: upright ? `100% ${alongExport}px` : `${alongExport}px 100%`,
       };
     }
-    return { background: paint };
+    const shadows =
+      boxAcross === 1
+        ? entries.flatMap((entry, row) => {
+            if (row === start || !(entry.alpha > 0)) return [];
+            const delta = row - start;
+            return [`${upright ? delta : 0}px ${upright ? 0 : delta}px 0 0 ${entry.color}`];
+          })
+        : [];
+    return { background: paint, ...(shadows.length ? { boxShadow: shadows.join(', ') } : {}) };
   }
   // A stroke cropped along its own axis is only reproducible from export rows;
   // stretching it back to the uncropped length would invent paint.

@@ -56,6 +56,63 @@ test('explicit complete image slices stay images instead of becoming CSS rectang
   assert.deepEqual(node.children, []);
 });
 
+test('svg-derived complete exports keep the declared legacy bitmap at 1x PNG', () => {
+  const f = fixture();
+  f.source.type = 'shape';
+  f.source.ddsType = 'rectangle';
+  f.source.fills = [{ type: 'color', color: { r: 10, g: 20, b: 30, a: 1 } }];
+  f.source.image.isNew = true;
+  f.source.image.svgUrl = 'https://assets.test/icon.svg';
+  f.data.info = [f.source];
+  f.schema = { ...f.schema, type: 'lanhuimage', data: { value: f.source.ddsImage.imageUrl },
+    props: { style: { width: 100, height: 60 } }, children: [] };
+  const atOne = render(f);
+  assert.equal(atOne.type, 'image');
+  assert.equal(atOne.src, f.source.ddsImage.imageUrl);
+  assert.equal(atOne.convertedFrom?.exportLayerId, 'export');
+  const atTwo = render(f, { imageScale: 2, imageFormat: 'webp' });
+  assert.ok(atTwo.src.startsWith(`${f.source.image.imageUrl}?x-oss-process=image/resize,w_200,h_120/format,webp`));
+  const jpg = fixture();
+  jpg.source.type = 'shape';
+  jpg.source.ddsType = 'rectangle';
+  jpg.source.fills = [{ type: 'color', color: { r: 10, g: 20, b: 30, a: 1 } }];
+  jpg.source.ddsImage.imageUrl = 'https://assets.test/preview.jpg';
+  jpg.source.image.isNew = true;
+  jpg.source.image.svgUrl = 'https://assets.test/icon.svg';
+  jpg.data.info = [jpg.source];
+  jpg.schema = { ...jpg.schema, type: 'lanhuimage', data: { value: jpg.source.ddsImage.imageUrl },
+    props: { style: { width: 100, height: 60 } }, children: [] };
+  assert.equal(render(jpg).src, jpg.source.image.imageUrl);
+});
+
+test('complete exports tolerate floating-point frame rounding within size proof', () => {
+  const f = fixture();
+  f.source.layerOriginFrame.width = 99.9999995;
+  f.source.layerOriginFrame.height = 59.9999995;
+  const node = render(f);
+  assert.equal(node.convertedFrom?.exportLayerId, 'export');
+  assert.ok(node.style.background.includes('complete.png'));
+  assert.ok(!node.style.background.includes('x-oss-process'));
+  const image = fixture();
+  image.source.type = 'shape';
+  image.source.ddsType = 'rectangle';
+  image.source.fills = [{ type: 'color', color: { r: 10, g: 20, b: 30, a: 1 } }];
+  image.source.layerOriginFrame.width = 99.9999995;
+  image.source.layerOriginFrame.height = 59.9999995;
+  image.data.info = [image.source];
+  image.schema = { ...image.schema, type: 'lanhuimage', data: { value: image.source.ddsImage.imageUrl },
+    props: { style: { width: 100, height: 60 } }, children: [] };
+  const imageNode = render(image);
+  assert.equal(imageNode.type, 'image');
+  assert.equal(imageNode.src, 'https://assets.test/complete.png');
+  assert.equal(imageNode.convertedFrom?.exportLayerId, 'export');
+  for (const [key, value] of [['width', 99.99998], ['height', 59.99998]]) {
+    const mismatch = fixture();
+    mismatch.source.layerOriginFrame[key] = value;
+    assert.equal(render(mismatch).convertedFrom?.exportLayerId, undefined, key);
+  }
+});
+
 test('complete slice identity works for backgroundImage and already resolved image URLs', () => {
   for (const key of ['background', 'backgroundImage']) {
     const f = fixture();

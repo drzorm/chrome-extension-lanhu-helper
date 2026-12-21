@@ -21,6 +21,7 @@ interface SourceBoxEvidence {
   radius?: number;
   centeredBorder?: string;
   centeredOuterShadow?: string;
+  centeredDecoration?: Record<string, unknown>;
 }
 
 const staticPosition: readonly unknown[] = [undefined, 'static'];
@@ -31,7 +32,7 @@ export const applySourceBoxPatch = (
   nextNode: SourceBoxNode,
   sourceBox: SourceBoxEvidence | null | undefined,
   scopedLoopContext: unknown
-): void => {
+): { style: Record<string, unknown> } | null => {
   if (sourceBox?.outline) {
     delete nextNode.style.border;
     nextNode.style.outline = sourceBox.outline;
@@ -101,6 +102,14 @@ export const applySourceBoxPatch = (
     nextNode.style.overflow = 'hidden';
     if (sourceBox.radius !== undefined) nextNode.style.borderRadius = sourceBox.radius;
   }
+  if (sourceBox?.centeredDecoration) {
+    nextNode.style.border = sourceBox.centeredBorder ?? '1px solid transparent';
+    if (!['relative', 'absolute', 'fixed', 'sticky'].includes(String(nextNode.style.position ?? ''))) {
+      nextNode.style.position = 'relative';
+    }
+    nextNode.style.isolation = 'isolate';
+    return { style: sourceBox.centeredDecoration };
+  }
   if (sourceBox?.centeredBorder) {
     nextNode.style.border = sourceBox.centeredBorder;
     if (sourceBox.centeredOuterShadow) {
@@ -111,4 +120,5 @@ export const applySourceBoxPatch = (
           : sourceBox.centeredOuterShadow;
     }
   }
+  return null;
 };

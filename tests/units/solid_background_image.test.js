@@ -58,3 +58,9 @@ test('solid background fact keeps neutral border/radius declarations only', () =
   });
   assert.equal(resolve(node(), style({ opacity: 0.5 })), null);
 });
+
+test('padding and auto box dimensions do not change the full-cover background proof', () => {
+  assert.deepEqual(resolve(node(), style({ padding: '12px 16px' })), { backgroundColor: '#ffffff' });
+  assert.deepEqual(resolve(node(), style({ width: undefined, height: 'auto' })), { backgroundColor: '#ffffff' });
+  assert.equal(resolve(node(), style({ width: 101 })), null);
+});

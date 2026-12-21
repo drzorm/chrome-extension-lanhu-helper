@@ -4,6 +4,8 @@ import type { InlineTextEvidence } from '../source/box-evidence.mts';
 import type { SideBarDecoration, StatusLabelDecoration } from '../source/vector-groups.mts';
 import type { VectorAliasIndex, VectorFactRecords, VectorFactSlot, VectorFacts } from '../source/vector-index.mts';
 import type { ConversionProvenance, ConvertedNode } from './converted-node.mts';
+import type { ExpandedExportBackgroundDecoration } from './rules/layout/expanded-export-background.mts';
+import type { GradientBorderShadowDecoration } from './rules/layout/gradient-border-shadow-background.mts';
 import type { PaddedImageDecoration } from './rules/layout/image-consumption.mts';
 import type { GutterStyle, LoopPosition } from './rules/layout/loop-gutters.mts';
 import type { LoopPaddedDecoration } from './rules/layout/loop-inline-gap.mts';
@@ -11,6 +13,7 @@ import type { OmittedDividerDecoration } from './rules/layout/omitted-dividers.m
 import type { ProgressDecoration } from './rules/layout/progress-image.mts';
 import type { ExportEvidence } from './rules/paint/export-consumption.mts';
 import type { ReparentedBitmapDecoration } from './rules/paint/reparented-bitmap.mts';
+import type { ShapeLayerPaintDecoration } from './rules/paint/shape-layer-paint.mts';
 import type { NotchDecoration } from './rules/paint/source-decoration.mts';
 import type { LayerPaintDecoration } from './rules/paint/vector-paint.mts';
 
@@ -31,8 +34,9 @@ export type SourceLayoutStyle = Record<string, unknown>;
 // Fact prefixes the recursive parser, style, image, child-finishing, preparation
 // and page-band stages read through `layerDataIndex`, either directly or through
 // the resolver ports below. Each prefix names its reader:
-//   pointText (source-nowrap), bitmapLeaf (reparented-bitmap), gradientStroke and
-//   notch (source-decoration), innerGlow (inner-glow, style and image stages),
+//   pointText (source-nowrap), bitmapLeaf (reparented-bitmap), gradientStroke,
+//   shapeGroupSvg and notch (source-decoration), innerGlow (inner-glow, style and image stages),
+//   innerGlowSvg (inner-glow-svg paint), shapeLayerPaint (shape-layer-paint),
 //   plainColor (solid-background-image), svgSlice (inline-svg-slice),
 //   coveredText and textRotation (parse-node), background (source-background),
 //   export/artwork/slice (export-consumption), shape/unpainted (slice proofs,
@@ -40,11 +44,19 @@ export type SourceLayoutStyle = Record<string, unknown>;
 //   loop-inline-gap), dividers (omitted-dividers), crop (clipped-card-row),
 //   box (match-source-box), page (page-band), radius (flipped-radius) and
 //   placed (placed-image), clippedPeer (clipped-peer-bitmap), labelLayer
-//   (label-layer). textEffects/frameEffects feed the text effect ports.
+//   (label-layer), loopRow (loop-item-style), adjustedMap (adjusted-map),
+//   clippedGroupExport (clipped-group-export-image), centeredTextOverflow
+//   (centered-text-overflow), dashedBorder (ps-dashed-border), inlineGap
+//   (inline-text-gap). textEffects/frameEffects
+//   feed the text effect ports.
 export type StageFactPrefix =
+  | 'adjustedMap'
   | 'pointText'
   | 'bitmapLeaf'
   | 'gradientStroke'
+  | 'shapeGroupSvg'
+  | 'innerGlowSvg'
+  | 'shapeLayerPaint'
   | 'notch'
   | 'innerGlow'
   | 'plainColor'
@@ -64,7 +76,12 @@ export type StageFactPrefix =
   | 'crop'
   | 'box'
   | 'clippedPeer'
+  | 'clippedGroupExport'
+  | 'centeredTextOverflow'
+  | 'dashedBorder'
+  | 'inlineGap'
   | 'labelLayer'
+  | 'loopRow'
   | 'page'
   | 'radius'
   | 'placed'
@@ -140,6 +157,9 @@ export interface CompiledDecorationStyles {
   omittedDivider: OmittedDividerDecoration;
   loopPadded: LoopPaddedDecoration;
   layerPaint: LayerPaintDecoration;
+  gradientBorderShadow: GradientBorderShadowDecoration;
+  expandedExportBackground: ExpandedExportBackgroundDecoration;
+  shapeLayerPaint: ShapeLayerPaintDecoration;
   sideBar: SideBarDecoration;
   statusLabel: StatusLabelDecoration;
 }

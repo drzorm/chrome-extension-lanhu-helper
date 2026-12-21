@@ -2044,7 +2044,7 @@ test('converts circular group backgrounds without dropping nested text or accept
   assert.equal(resolveVectorStyles(`url(${url})`, buildLayerDataIndex({ info: [group, circle, { ...placeholder, opacity: 100 }] })), null);
 });
 
-test('union-tagged horizontal and vertical dividers paint their actual CSS boxes', () => {
+test('union-tagged fractional dividers keep subpixel coverage through background and shadow', () => {
   const { buildTreeData } = require('../../src/extension/design-conversion.mts');
   const layer = { type: 'shape', isClosed: false, booleanOperation: 0, ddsImage: { imageUrl: url },
     points: [0, 1].map((x) => ({ point: { x, y: 0.5 }, hasCurveFrom: false, hasCurveTo: false })),
@@ -2058,15 +2058,17 @@ test('union-tagged horizontal and vertical dividers paint their actual CSS boxes
       ddsOriginFrame: { x: 725, y: 479, width: 2, height: 245 } } : layer;
     const index = buildLayerDataIndex({ info: [candidate] });
     const style = vertical ? { width: 1, height: 245, marginTop: 12 } : { width: 245, height: 1, marginTop: 12 };
+    const paint = { background: 'rgba(229,230,235,0.5019607843137255)',
+      boxShadow: vertical ? '1px 0px 0 0 rgba(229,230,235,0.5019607843137255)'
+        : '0px 1px 0 0 rgba(229,230,235,0.5019607843137255)' };
+    assert.deepEqual(resolveVectorStyles(`url(${url})`, index, style), paint);
     const [node] = buildTreeData({ type: 'lanhuimage', props: { src: url, style } }, null, { layerDataIndex: index });
     assert.equal(node.type, 'block');
     assert.equal(node.src, undefined);
-    assert_node_style(node.style, { ...style, background: 'rgba(229,230,235,1)' });
+    assert_node_style(node.style, { ...style, ...paint });
     const reversed = { ...candidate, points: [...candidate.points].reverse() };
     const reversedBefore = JSON.stringify(reversed);
-    const [reversedNode] = buildTreeData({ type: 'lanhuimage', props: { src: url, style } }, null,
-      { layerDataIndex: buildLayerDataIndex({ info: [reversed] }) });
-    assert.deepEqual(reversedNode, node);
+    assert.deepEqual(resolveVectorStyles(`url(${url})`, buildLayerDataIndex({ info: [reversed] }), style), paint);
     assert.equal(JSON.stringify(reversed), reversedBefore);
     for (const patch of [{ booleanOperation: 1 }, { borderOptions: { dashPattern: [2, 2] } },
       { startMarkerType: 1 }, { blur: { isEnabled: true } },
@@ -2074,6 +2076,19 @@ test('union-tagged horizontal and vertical dividers paint their actual CSS boxes
       assert.equal(resolveVectorStyles(`url(${url})`, buildLayerDataIndex({ info: [{ ...candidate, ...patch }] }), style), null);
     }
   }
+  const quarterPixel = { ...layer,
+    layerOriginFrame: { x: 96, y: 725.25, width: 557.99995427865417, height: 1 },
+    ddsOriginFrame: { x: 96, y: 725, width: 558, height: 2 } };
+  assert.deepEqual(resolveVectorStyles(`url(${url})`, buildLayerDataIndex({ info: [quarterPixel] }),
+    { width: 558, height: 1 }), {
+    background: 'rgba(229,230,235,0.7490196078431373)',
+    boxShadow: '0px 1px 0 0 rgba(229,230,235,0.25098039215686274)'
+  });
+  const aligned = { ...layer,
+    layerOriginFrame: { x: 479, y: 187, width: 244.99995427865417, height: 1 },
+    ddsOriginFrame: { x: 479, y: 186, width: 245, height: 2 } };
+  assert.deepEqual(resolveVectorStyles(`url(${url})`, buildLayerDataIndex({ info: [aligned] }),
+    { width: 245, height: 1 }), { background: 'rgba(229,230,235,1)' });
 });
 
 test('unpainted exports are removed only after verifying every pixel is transparent', async () => {
@@ -2190,7 +2205,8 @@ test('converts divider images to backgrounds while preserving layout and mapped 
   }, { layerDataIndex: index, imageScale: 2 });
   assert.equal(node.type, 'block');
   assert.equal(Object.hasOwn(node, 'src'), false);
-  assert_node_style(node.style, { ...style, background: 'rgba(226,233,242,0.25098039215686274)' });
+  assert_node_style(node.style, { ...style, background: 'rgba(226,233,242,0.5019607843137255)',
+    transform: 'translateY(-0.5px)' });
   assert.equal(node.children[0].text, 'kept');
   for (const extra of [
     { rotation: 1 }, { startMarkerType: 1 }, { borderOptions: { dashPattern: [2, 2] } },
@@ -2342,7 +2358,8 @@ test('edge-anchored dividers cropped along their stroke keep the exported length
     backgroundPosition: '0 0', backgroundRepeat: 'no-repeat', backgroundSize: '1225px 100%' });
   const uncropped = { ...layer, ddsOriginFrame: { ...layer.ddsOriginFrame, width: 1705 } };
   assert.deepEqual(resolveVectorStyles(`url(${url})`, buildLayerDataIndex({ info: [uncropped] }),
-    { width: 1705, height: 1 }), { background: 'rgba(255,255,255,0.4980392156862745)' });
+    { width: 1705, height: 1 }), { background: 'rgba(255,255,255,0.4980392156862745)',
+    boxShadow: '0px -1px 0 0 rgba(255,255,255,0.5019607843137255)' });
   for (const patch of [
     { ddsOriginFrame: { ...layer.ddsOriginFrame, y: 58 } },
     { borders: [{ ...layer.borders[0], thickness: 2 }] },
@@ -2644,4 +2661,52 @@ test('uses percent opacity for layers and fractional opacity for individual effe
   assert.equal(styles.boxShadow, '0px 1px 2px 0px rgba(10,20,30,0.25)');
   assert.equal(resolve({ fills: [{ type: 'color', color, opacity: 100 }] }), null);
   assert.equal(resolve({ layerOriginFrame: { x: 0, y: 0, width: 10, height: 10 }, ddsOriginFrame: { x: -2, y: 0, width: 12, height: 10 } }), null);
+});
+
+test('translucent 1px stroke image keeps its bitmap instead of an opaque CSS box', async () => {
+  const { buildTreeData } = require('../../src/extension/design-conversion.mts');
+  const layer = {
+    id: 'dash', type: 'shape', ddsType: 'rectangle', ddsImage: { imageUrl: url },
+    isClosed: true, booleanOperation: -1, opacity: 100, blendMode: 0, layers: [], rotation: 0,
+    hasClippingMask: false, shouldBreakMaskChain: false,
+    fills: [{ type: 'color', isEnabled: true, opacity: 1, color: { r: 255, g: 255, b: 255, a: 1 } }],
+    borders: [{ type: 'color', position: '中心边框', thickness: 1, isEnabled: true,
+      opacity: 1, color: { r: 0, g: 107, b: 255, a: 1 } }],
+    layerOriginFrame: { x: 0, y: 0, width: 343, height: 46 },
+    ddsOriginFrame: { x: -1, y: -1, width: 345, height: 48 },
+    points: [[1, 0], [1, 1], [0, 1], [0, 0]].map(([x, y]) => ({
+      point: { x, y }, cornerRadius: 4, hasCurveFrom: false, hasCurveTo: false, curveMode: 1,
+    })),
+  };
+  const index = buildLayerDataIndex({ info: [layer] });
+  assert.ok(index['box:dash']);
+  const originals = { createImageBitmap: globalThis.createImageBitmap, OffscreenCanvas: globalThis.OffscreenCanvas };
+  globalThis.createImageBitmap = async () => ({ width: 100, height: 2, close() {} });
+  globalThis.OffscreenCanvas = class {
+    getContext() {
+      return {
+        drawImage() {},
+        getImageData() {
+          const data = new Uint8ClampedArray(100 * 2 * 4);
+          for (let x = 0; x < 100; x++) {
+            data[x * 4 + 3] = 128;
+            data[(100 + x) * 4 + 3] = 64;
+          }
+          return { data };
+        },
+      };
+    }
+  };
+  try {
+    await verifySolidShapeGroups(index, async () => ({ ok: true, blob: async () => new Blob() }));
+  } finally {
+    Object.assign(globalThis, originals);
+  }
+  assert.equal(index['box:dash'], undefined);
+  assert.equal(index[url], undefined);
+  const [node] = buildTreeData({ type: 'lanhublock', style: { width: 343, height: 46,
+    background: `url(${url})`, backgroundSize: '345px 48px' } }, null, { layerDataIndex: index });
+  assert.equal(node.type, 'block');
+  assert.match(node.style.background, /card\.png/);
+  assert.equal(node.style.boxShadow, undefined);
 });

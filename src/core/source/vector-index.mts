@@ -1,10 +1,17 @@
+import type { AdjustedMapEvidence } from './adjusted-map.mts';
 import type { BitmapLeafEvidence, PageBandEvidence, VectorAnalyzers } from './build-vector-index.mts';
+import type { CenteredTextOverflowEvidence } from './centered-text-overflow.mts';
+import type { ClippedGroupExportEvidence } from './clipped-group-export.mts';
 import type { ClippedPeerEvidence } from './clipped-peer.mts';
+import type { DashedBorderEvidence } from './dashed-border.mts';
 import type { PlainColorImageEvidence, SvgSliceEvidence } from './image-facts.mts';
+import type { InlineGapEvidence } from './inline-gap.mts';
 import type { InnerGlowEvidence } from './inner-glow.mts';
 import type { LabelLayerEvidence } from './label-layer.mts';
+import type { LoopRowEvidence } from './loop-row.mts';
 import type { OmittedLineEvidence } from './omitted-line.mts';
 import type { FrameEffectFactRecord, TextEffectFactRecord } from './ps/layer-effects.mts';
+import type { SvgSliceFrameEvidence } from './svg-slice-frame.mts';
 import type { resolveMergedRectangles } from './vector-merge-groups.mts';
 import type { WrapperShadowEvidence } from './wrapper-shadow.mts';
 
@@ -28,20 +35,27 @@ export interface CoveredTextEvidence {
 // Slot names are fixed here so a typo cannot silently disable a rule; the runtime list is
 // imported by the wire test only, so it never reaches a bundle.
 export const VECTOR_FACT_PREFIXES = [
+  'adjustedMap',
   'artwork',
   'background',
   'bitmapLeaf',
   'box',
+  'centeredTextOverflow',
+  'clippedGroupExport',
   'clippedPeer',
   'coveredText',
   'crop',
+  'dashedBorder',
   'dividers',
   'export',
   'gradientStroke',
   'image',
   'inline',
+  'inlineGap',
   'innerGlow',
+  'innerGlowSvg',
   'labelLayer',
+  'loopRow',
   'merge',
   'notch',
   'omittedLine',
@@ -51,8 +65,11 @@ export const VECTOR_FACT_PREFIXES = [
   'pointText',
   'radius',
   'shape',
+  'shapeGroupSvg',
+  'shapeLayerPaint',
   'slice',
   'svgSlice',
+  'svgSliceFrame',
   'textRotation',
   'unpainted',
   'wrapperShadow',
@@ -63,20 +80,27 @@ export type VectorFactPrefix = (typeof VECTOR_FACT_PREFIXES)[number];
 // records from the actual analyzer ports so facts cannot drift from producers.
 type Proof<Port extends keyof VectorAnalyzers> = NonNullable<ReturnType<VectorAnalyzers[Port]>>;
 export interface VectorFactRecords {
+  adjustedMap: AdjustedMapEvidence;
   artwork: Proof<'compile_exported_artwork'>[number];
   background: Proof<'compile_source_background'>;
   bitmapLeaf: BitmapLeafEvidence;
   box: Proof<'compile_source_box'>;
+  centeredTextOverflow: CenteredTextOverflowEvidence;
+  clippedGroupExport: ClippedGroupExportEvidence;
   clippedPeer: ClippedPeerEvidence;
   coveredText: CoveredTextEvidence;
   crop: Proof<'compile_clipped_card_row'>;
+  dashedBorder: DashedBorderEvidence;
   dividers: Proof<'compile_omitted_dividers'>;
   export: Proof<'compile_exported_slice'>;
   gradientStroke: Proof<'compile_ps_gradient_stroke'>;
   image: Proof<'compile_padded_image'>;
   inline: Proof<'compile_inline_box'>;
+  inlineGap: InlineGapEvidence;
   innerGlow: InnerGlowEvidence;
+  innerGlowSvg: Proof<'compile_ps_inner_glow_svg'>;
   labelLayer: LabelLayerEvidence;
+  loopRow: LoopRowEvidence;
   merge:
     | NonNullable<ReturnType<typeof resolveMergedRectangles>>
     | Proof<
@@ -95,8 +119,11 @@ export interface VectorFactRecords {
   pointText: Proof<'compile_ps_point_text'>;
   radius: Proof<'compile_flipped_radius'>;
   shape: Proof<'compile_rounded_shape'>;
+  shapeGroupSvg: Proof<'compile_ps_shape_group_svg'>;
+  shapeLayerPaint: Proof<'compile_ps_shape_layer_paint'>;
   slice: Proof<'compile_exported_mask_group'>;
   svgSlice: SvgSliceEvidence;
+  svgSliceFrame: SvgSliceFrameEvidence;
   textRotation: TextRotationEvidence;
   unpainted: Proof<'compile_unpainted_source'>;
   wrapperShadow: WrapperShadowEvidence;

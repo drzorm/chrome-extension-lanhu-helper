@@ -10,11 +10,13 @@ import type {
   NodeStyleEvidence,
 } from '../../src/core/conversion/ir.mts';
 import { compiledDecorations, wireDecorations } from '../../src/core/conversion/ir.mts';
+import type { resolveExpandedExportBackground } from '../../src/core/conversion/rules/layout/expanded-export-background.mts';
 import type { resolvePaddedImage } from '../../src/core/conversion/rules/layout/image-consumption.mts';
 import type { LoopPaddedDecoration } from '../../src/core/conversion/rules/layout/loop-inline-gap.mts';
 import type { resolveOmittedDividers } from '../../src/core/conversion/rules/layout/omitted-dividers.mts';
 import type { createProgressImageResolver } from '../../src/core/conversion/rules/layout/progress-image.mts';
 import type { separateReparentedBitmapPaint } from '../../src/core/conversion/rules/paint/reparented-bitmap.mts';
+import type { resolveShapeLayerPaint } from '../../src/core/conversion/rules/paint/shape-layer-paint.mts';
 import type { restoreNotchCard } from '../../src/core/conversion/rules/paint/source-decoration.mts';
 import type { renderLayerPaint } from '../../src/core/conversion/rules/paint/vector-paint.mts';
 import { createAssetIndex } from '../../src/core/source/asset-index.mts';
@@ -35,6 +37,12 @@ it('couples compiled decoration styles to the rules that actually produce them',
   >();
   expectTypeOf<NonNullable<ReturnType<typeof separateReparentedBitmapPaint>>['decorations'][number]>().toExtend<
     CompiledDecorationStyles['reparentedBitmap']
+  >();
+  expectTypeOf<
+    NonNullable<NonNullable<ReturnType<typeof resolveShapeLayerPaint>>['decorations']>[number]
+  >().toEqualTypeOf<CompiledDecorationStyles['shapeLayerPaint']>();
+  expectTypeOf<NonNullable<ReturnType<typeof resolveExpandedExportBackground>>['decoration']>().toEqualTypeOf<
+    CompiledDecorationStyles['expandedExportBackground']
   >();
   expectTypeOf<CompiledDecorationStyles['exportPaint']['backgroundSize']>().toEqualTypeOf<'100% 100%'>();
   expectTypeOf<CompiledDecorationStyles['reparentedBitmap']['width']>().toBeUnknown();

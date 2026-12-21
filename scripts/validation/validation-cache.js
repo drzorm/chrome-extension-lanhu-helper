@@ -6,6 +6,8 @@ const { parseDesignUrl, assertNodes } = require('./validate-json');
 const { buildTreeData, normalizeImageData, getImageRewriteStats } = require('../../src/extension/design-conversion.mts');
 const { buildLayerDataIndex } = require('../../src/extension/vector-composition.mts');
 const { verifySolidShapeGroups } = require('../../src/extension/platform/verify-vector-assets.mts');
+const { hasVerifiedRoundedCorners } = require('../../src/core/source/image-facts.mts');
+const { PNG } = require('pngjs');
 const { stringifyNodeForCopy } = require('../../src/core/output/json.mts');
 
 const cacheRoot = path.resolve(__dirname, '../../validation/.cache');
@@ -255,6 +257,32 @@ function migrateCache(directory, apply = false, root = cacheRoot) {
   writeJson(receipt, { ...mapping, reused, completedAt: new Date().toISOString() });
   return { ...mapping, reused, receipt };
 }
+
+function markRoundedCorners(index, directory, manifest) {
+  if (!index || typeof index !== 'object' || !Array.isArray(manifest?.assets)) return;
+  for (const [key, fact] of Object.entries(index)) {
+    if (!key.startsWith('shape:')) continue;
+    const layer = fact?.layer;
+    const image = layer?.ddsImage?.imageUrl;
+    if (typeof image !== 'string' || layer.roundedCornersVerified === true) continue;
+    let radii;
+    if (fact?.circle === true) radii = [1, 1, 1, 1];
+    else if (Array.isArray(fact?.radii) && fact.radii.length === 4 && fact.radii.every((value) => Number.isFinite(value)))
+      radii = fact.radii;
+    else if (Number.isFinite(fact?.radius)) {
+      const radius = fact.radius;
+      radii = radius > 0 ? [radius, radius, radius, radius] : null;
+    }
+    if (!radii || !radii.some((radius) => radius > 0)) continue;
+    const asset = manifest.assets.find((entry) => entry.url === image);
+    if (!asset) continue;
+    try {
+      const png = PNG.sync.read(fs.readFileSync(path.join(directory, asset.file)));
+      if (hasVerifiedRoundedCorners(png.data, png.width, png.height, radii)) layer.roundedCornersVerified = true;
+    } catch { /* leave unverified */ }
+  }
+}
+
 async function generateCase(directory, caseDirectory, options = {}) {
   const cached = inspectCache(directory), { manifest } = cached;
   const imageScale = options.imageScale ?? 1, imageFormat = options.imageFormat ?? 'png';
@@ -270,8 +298,9 @@ async function generateCase(directory, caseDirectory, options = {}) {
     if (!asset) { missingAssets.add(url); return { ok: false }; }
     const bytes = fs.readFileSync(path.join(cached.directory, asset.file));
     return { ok: true, text: async () => bytes.toString('utf8'), blob: async () => new Blob([bytes]) };
-  });
+  }, { decodeStroke: async (blob) => PNG.sync.read(Buffer.from(await blob.arrayBuffer())) });
   const imageData = normalizeImageData(readJson(path.join(cached.directory, 'image-data.json')));
+  markRoundedCorners(index, cached.directory, manifest);
   const roots = buildTreeData(readJson(path.join(cached.directory, 'schema.json')), imageData, {
     imageScale, imageFormat, layerDataIndex: index
   });
@@ -280,7 +309,7 @@ async function generateCase(directory, caseDirectory, options = {}) {
   // the release-build default. The renderer never applies bounds either way.
   const json = stringifyNodeForCopy(roots[0], { includeNodeIds: options.includeNodeIds ?? false, includeBounds: true });
   assertNodes(JSON.parse(json));
-  const tools = ['scripts/validation/validation-cache.js', 'src/extension/design-conversion.mts', 'src/core/conversion/ir.mts', 'src/extension/vector-composition.mts', 'src/extension/vector-analyzers.mts', 'src/core/source/adapters/dds-conversion.mts', 'src/core/source/adapters/vector-document.mts', 'src/core/output/json.mts', 'src/core/style/css-values.mts', 'src/core/conversion/rules/typography/gradient-text.mts', 'src/core/conversion/passes/flex-sizing.mts', 'src/core/conversion/passes/text-line-boxes.mts', 'src/core/source/layer-index.mts', 'src/core/assets/image-url.mts', 'src/core/source/asset-index.mts', 'src/core/source/dds/image-assets.mts', 'src/core/assets/image-references.mts', 'src/core/conversion/passes/font-families.mts', 'src/core/conversion/bindings.mts', 'src/core/style/declarations.mts', 'src/core/conversion/rules/paint/frame-effects.mts', 'src/core/style/box-lengths.mts', 'src/core/conversion/rules/layout/border-spacing.mts', 'src/core/conversion/rules/layout/loop-gutters.mts', 'src/core/source/dds/node-fields.mts', 'src/core/conversion/finalize-output.mts', 'src/core/source/vector-url-keys.mts', 'src/core/assets/bitmap-pixels.mts', 'src/extension/platform/vector-asset-loader.mts', 'src/extension/platform/verify-vector-assets.mts', 'src/core/conversion/rules/paint/vector-fill.mts', 'src/core/conversion/rules/paint/vector-svg-paint.mts', 'src/core/conversion/rules/paint/vector-paint.mts', 'src/core/source/vector-groups.mts', 'src/core/source/vector-merge-groups.mts', 'src/core/conversion/merged-styles.mts', 'src/core/source/vector-aliases.mts', 'src/core/assets/image-usage.mts', 'src/core/conversion/prepare-source-tree.mts', 'src/core/conversion/rules/layout/inline-row-widths.mts', 'src/core/conversion/assemble-style.mts', 'src/core/conversion/rules/typography/split-text.mts', 'src/core/conversion/rules/paint/empty-paint-order.mts', 'src/core/assets/card-svg.mts', 'src/core/conversion/loop-tree.mts', 'src/core/conversion/rules/layout/flex-image-minimum.mts', 'src/core/conversion/rules/paint/gradient-card-asset.mts', 'src/core/conversion/rules/typography/source-nowrap.mts', 'src/core/conversion/rules/paint/reparented-bitmap.mts', 'src/core/conversion/rules/paint/source-decoration.mts', 'src/core/conversion/rules/layout/source-box-patch.mts', 'src/core/conversion/resolve-node-style.mts', 'src/core/conversion/converted-node.mts', 'src/core/conversion/convert-node-image.mts', 'src/core/conversion/finish-node-children.mts', 'src/core/conversion/parse-node.mts', 'src/core/conversion/pipeline.mts', 'src/core/source/build-vector-index.mts', 'src/core/source/ps/canonical-board.mts', 'src/core/source/ps/placed-image.mts', 'src/core/source/dds/overflow-offset.mts', 'src/core/source/shape-facts.mts', 'src/core/source/box-evidence.mts', 'src/core/source/flipped-radius.mts', 'src/core/conversion/rules/paint/flipped-radius.mts', 'src/core/source/rectangle.mts', 'src/core/source/ps/layer-effects.mts', 'src/core/source/ps/effect-match.mts', 'src/core/source/ps/text-and-stroke.mts', 'src/core/source/dds/padded-image.mts', 'src/core/source/ps/notch-card.mts', 'src/core/source/export-evidence.mts', 'src/core/source/export-groups.mts', 'src/core/source/curve-shapes.mts', 'src/core/source/paint-normalization.mts', 'src/core/source/rounded-shape.mts', 'src/core/source/progress-bar.mts', 'src/core/conversion/rules/paint/slice-coverage.mts', 'src/core/conversion/rules/paint/border-equivalence.mts', 'src/core/conversion/rules/paint/text-frame-effects.mts', 'src/core/conversion/rules/layout/match-source-box.mts', 'src/core/source/cropped-axis-paint.mts', 'src/core/conversion/rules/layout/page-band.mts', 'src/core/source/source-background.mts', 'src/core/conversion/rules/paint/export-consumption.mts', 'src/core/conversion/rules/paint/source-background.mts', 'src/core/conversion/rules/paint/slice-proof-resolvers.mts', 'src/core/source/page-band.mts', 'src/core/source/clipped-card-row.mts', 'src/core/source/omitted-dividers.mts', 'src/core/conversion/rules/layout/clipped-card-row.mts', 'src/core/conversion/rules/layout/omitted-dividers.mts', 'src/core/conversion/rules/layout/image-consumption.mts', 'src/core/conversion/rules/layout/plain-shape-image.mts', 'src/core/conversion/rules/layout/progress-image.mts', 'src/core/conversion/rules/paint/plain-mask-background.mts', 'src/core/assets/vector-equivalence.mts'];
+  const tools = ['scripts/validation/validation-cache.js', 'src/extension/design-conversion.mts', 'src/core/conversion/ir.mts', 'src/extension/vector-composition.mts', 'src/extension/vector-analyzers.mts', 'src/core/source/adapters/dds-conversion.mts', 'src/core/source/adapters/vector-document.mts', 'src/core/output/json.mts', 'src/core/style/css-values.mts', 'src/core/conversion/rules/typography/gradient-text.mts', 'src/core/conversion/passes/flex-sizing.mts', 'src/core/conversion/passes/text-line-boxes.mts', 'src/core/source/layer-index.mts', 'src/core/assets/image-url.mts', 'src/core/source/asset-index.mts', 'src/core/source/dds/image-assets.mts', 'src/core/assets/image-references.mts', 'src/core/conversion/passes/font-families.mts', 'src/core/conversion/bindings.mts', 'src/core/style/declarations.mts', 'src/core/conversion/rules/paint/frame-effects.mts', 'src/core/style/box-lengths.mts', 'src/core/conversion/rules/layout/border-spacing.mts', 'src/core/conversion/rules/layout/loop-gutters.mts', 'src/core/source/dds/node-fields.mts', 'src/core/conversion/finalize-output.mts', 'src/core/source/vector-url-keys.mts', 'src/core/assets/bitmap-pixels.mts', 'src/extension/platform/vector-asset-loader.mts', 'src/extension/platform/verify-vector-assets.mts', 'src/core/conversion/rules/paint/vector-fill.mts', 'src/core/conversion/rules/paint/vector-svg-paint.mts', 'src/core/conversion/rules/paint/vector-paint.mts', 'src/core/source/vector-groups.mts', 'src/core/source/vector-merge-groups.mts', 'src/core/conversion/merged-styles.mts', 'src/core/source/vector-aliases.mts', 'src/core/source/image-facts.mts', 'src/core/assets/image-usage.mts', 'src/core/conversion/prepare-source-tree.mts', 'src/core/conversion/rules/layout/inline-row-widths.mts', 'src/core/conversion/assemble-style.mts', 'src/core/conversion/rules/typography/split-text.mts', 'src/core/conversion/rules/paint/empty-paint-order.mts', 'src/core/assets/card-svg.mts', 'src/core/conversion/loop-tree.mts', 'src/core/conversion/rules/layout/flex-image-minimum.mts', 'src/core/conversion/rules/paint/gradient-card-asset.mts', 'src/core/conversion/rules/typography/source-nowrap.mts', 'src/core/conversion/rules/paint/reparented-bitmap.mts', 'src/core/conversion/rules/paint/source-decoration.mts', 'src/core/conversion/rules/layout/source-box-patch.mts', 'src/core/conversion/resolve-node-style.mts', 'src/core/conversion/converted-node.mts', 'src/core/conversion/convert-node-image.mts', 'src/core/conversion/finish-node-children.mts', 'src/core/conversion/parse-node.mts', 'src/core/conversion/pipeline.mts', 'src/core/source/build-vector-index.mts', 'src/core/source/ps/canonical-board.mts', 'src/core/source/ps/placed-image.mts', 'src/core/source/dds/overflow-offset.mts', 'src/core/source/shape-facts.mts', 'src/core/source/box-evidence.mts', 'src/core/source/flipped-radius.mts', 'src/core/conversion/rules/paint/flipped-radius.mts', 'src/core/source/rectangle.mts', 'src/core/source/ps/layer-effects.mts', 'src/core/source/ps/effect-match.mts', 'src/core/source/ps/text-and-stroke.mts', 'src/core/source/dds/padded-image.mts', 'src/core/source/ps/notch-card.mts', 'src/core/source/export-evidence.mts', 'src/core/source/export-groups.mts', 'src/core/source/curve-shapes.mts', 'src/core/source/paint-normalization.mts', 'src/core/source/rounded-shape.mts', 'src/core/source/progress-bar.mts', 'src/core/conversion/rules/paint/slice-coverage.mts', 'src/core/conversion/rules/paint/border-equivalence.mts', 'src/core/conversion/rules/paint/text-frame-effects.mts', 'src/core/conversion/rules/layout/match-source-box.mts', 'src/core/source/cropped-axis-paint.mts', 'src/core/conversion/rules/layout/page-band.mts', 'src/core/source/source-background.mts', 'src/core/conversion/rules/paint/export-consumption.mts', 'src/core/conversion/rules/paint/source-background.mts', 'src/core/conversion/rules/paint/slice-proof-resolvers.mts', 'src/core/source/page-band.mts', 'src/core/source/clipped-card-row.mts', 'src/core/source/omitted-dividers.mts', 'src/core/conversion/rules/layout/clipped-card-row.mts', 'src/core/conversion/rules/layout/omitted-dividers.mts', 'src/core/conversion/rules/layout/image-consumption.mts', 'src/core/conversion/rules/layout/plain-shape-image.mts', 'src/core/conversion/rules/layout/progress-image.mts', 'src/core/conversion/rules/paint/plain-mask-background.mts', 'src/core/assets/vector-equivalence.mts'];
   const receipt = {
     source: 'raw-cache-regression/not-real-plugin-copy', generatedAt: new Date().toISOString(),
     runtime: { node: process.version, platform: process.platform, arch: process.arch },
@@ -291,7 +320,7 @@ async function generateCase(directory, caseDirectory, options = {}) {
     imageRewriteStats: getImageRewriteStats(roots, imageData, { imageScale, imageFormat }),
     verification: { bitmap: 'unavailable-in-node', missingAssets: [...missingAssets] },
     limitations: ['离线转换器回归，不验证扩展加载、请求监听、面板状态或剪贴板链路',
-      'Node 无浏览器 Canvas 位图核验；相关转换保守回退，与真实扩展可能不同',
+      'Node 仅通过 pngjs 核验居中描边；其它 Canvas 位图核验不可用，与真实扩展可能不同',
       '未缓存的 SVG 核验资源保留原图；生成不联网，输出中的远程图片仍须在渲染时检查',
       '缓存身份/版本来自首次采集，不证明蓝湖当前版本未变化；DDS 只代表原采集环境']
   };

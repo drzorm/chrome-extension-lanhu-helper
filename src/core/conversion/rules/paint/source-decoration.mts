@@ -1,4 +1,4 @@
-import type { VectorFactIndex } from '../../../source/vector-index.mts';
+import { readVectorFact, type VectorFactIndex } from '../../../source/vector-index.mts';
 import { readSignedPixelLength } from '../../../style/box-lengths.mts';
 
 type Style = Record<string, unknown>;
@@ -6,9 +6,15 @@ interface SourceLayer {
   type?: unknown;
   layerId?: unknown;
 }
+interface ShapeGroupSvgNode extends SourceLayer {
+  loopType?: unknown;
+  condition?: unknown;
+  styleObj?: unknown;
+  props?: { styleObj?: unknown };
+}
 // Read producer-owned facts through the shared type view, without loading source analysis.
 interface SourceDecorationOptions {
-  layerDataIndex?: VectorFactIndex<'gradientStroke' | 'notch'>;
+  layerDataIndex?: VectorFactIndex<'gradientStroke' | 'shapeGroupSvg' | 'notch'>;
 }
 // Compiled only by the notch rule below; raw decorationNodes in vector wire
 // are not instances of this evidence type.
@@ -25,6 +31,48 @@ export interface NotchDecoration {
   borderBottom: string;
 }
 const positioned: readonly unknown[] = ['relative', 'absolute', 'fixed', 'sticky'];
+const rejectedSvgStyleKey =
+  /^(?:background(?:Color|Image|Position|Repeat|BlendMode|Clip|Origin)?|border(?:[A-Z]|$)|boxShadow|transform|transformOrigin|filter|backdropFilter|mask|maskImage|clipPath|clip|outline|outlineOffset|opacity|mixBlendMode|isolation|padding)/;
+const neutralSvgStyle = new Set<unknown>([undefined, null, '', 'none', 'transparent', 0, '0', '0px']);
+
+// A proven PS shape-group export carries its complete vector paint. Replace the
+// matching bitmap background only when the node still owns the same box and URL.
+export const resolveShapeGroupSvg = (
+  node: ShapeGroupSvgNode | null | undefined,
+  index: VectorFactIndex<'shapeGroupSvg'> | null | undefined,
+  style: Style,
+  key: string
+): Style | null => {
+  const fact = readVectorFact(index, 'shapeGroupSvg', node?.layerId);
+  if (
+    !fact ||
+    !node ||
+    node.type !== 'lanhublock' ||
+    node.loopType ||
+    node.condition ||
+    Object.keys(node.styleObj || {}).length ||
+    Object.keys(node.props?.styleObj || {}).length
+  )
+    return null;
+  const value = style[key];
+  if (typeof value !== 'string') return null;
+  const source = /url\(\s*(['"]?)(.*?)\1\s*\)/i.exec(value);
+  if (!source || source[2] !== fact.image) return null;
+  const backgroundKeys = ['background', 'backgroundImage'].filter(
+    (name) => typeof style[name] === 'string' && (style[name] as string).includes('url(')
+  );
+  if (backgroundKeys.length !== 1 || backgroundKeys[0] !== key) return null;
+  if (style.backgroundSize !== undefined && style.backgroundSize !== '100% 100%') return null;
+  const close = (value: unknown, expected: number) =>
+    readSignedPixelLength(value) !== null && Math.abs((readSignedPixelLength(value) as number) - expected) <= 0.5;
+  if (!close(style.width, fact.width) || !close(style.height, fact.height)) return null;
+  for (const [name, entry] of Object.entries(style)) {
+    if (name === key || name === 'backgroundSize' || name === 'width' || name === 'height') continue;
+    if (name === 'opacity' && (entry === 1 || entry === '1')) continue;
+    if (rejectedSvgStyleKey.test(name) && !neutralSvgStyle.has(entry)) return null;
+  }
+  return { background: fact.background };
+};
 
 // Keep the border declaration for the existing spacing rules.
 export const restoreGradientStroke = (node: SourceLayer, style: Style, options: SourceDecorationOptions) => {

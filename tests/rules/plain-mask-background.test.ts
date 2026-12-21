@@ -24,7 +24,7 @@ const node = (overrides: Record<string, unknown> = {}) => ({
   props: { style: {} },
   ...overrides,
 });
-const style = (overrides: Record<string, unknown> = {}) => ({
+const style = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
   background: `url("${url}") 100% no-repeat`,
   backgroundSize: '100% 100%',
   width: 80,
@@ -39,6 +39,9 @@ describe('plain clipping-mask background', () => {
     expect(run()).toEqual({ backgroundColor: 'rgba(255,255,255,1)', borderRadius: '3px', overflow: 'hidden' });
     expect(run(node(), evidence({ circle: true, radius: null }))).toBeNull();
     expect(run(node(), evidence({ radius: 0 }))).toBeNull();
+    // The plate proof names one uniform radius; per-corner evidence keeps the bitmap.
+    const perCorner = { ...evidence(), radius: undefined, radii: [3, 3, 3, 3] } as unknown as ShapeEvidence;
+    expect(run(node(), perCorner)).toBeNull();
     expect(run(node(), evidence({ color: 'rgba(254,255,255,1)' }))).toBeNull();
     expect(run(node(), evidence({ layer: { ...evidence().layer, hasClippingMask: false } }))).toBeNull();
     expect(run(node({ type: 'lanhuimage' }))).toBeNull();
@@ -68,5 +71,18 @@ describe('plain clipping-mask background', () => {
     expect(run(node(), evidence(), style({ width: 81 }))).toBeNull();
     expect(run(node(), evidence(), style({ backgroundSize: '80px 40px' }))).toBeNull();
     expect(run(node(), evidence(), { ...style(), background: `url("${url}?x") 100% no-repeat` })).toBeNull();
+  });
+
+  it('pins flex shrink for auto-sized masks that gain overflow clipping', () => {
+    const auto: Record<string, unknown> = { ...style() };
+    delete auto.width;
+    delete auto.height;
+    expect(run(node(), evidence(), auto)).toEqual({
+      backgroundColor: 'rgba(255,255,255,1)',
+      borderRadius: '3px',
+      overflow: 'hidden',
+      flexShrink: 0,
+    });
+    expect(run(node(), evidence(), style())).not.toHaveProperty('flexShrink');
   });
 });

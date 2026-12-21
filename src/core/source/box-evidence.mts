@@ -26,7 +26,7 @@ interface BoxLayer extends SourceEffectView, RawLayer {
   font?: FontView;
   fills?: unknown;
   textBehaviour?: unknown;
-  ddsImage?: { imageUrl?: unknown };
+  ddsImage?: { imageUrl?: unknown; size?: { width?: unknown; height?: unknown } };
   borderOptions?: { dashPattern?: { length?: unknown } };
   radius?: unknown;
   points?: unknown;
@@ -124,7 +124,7 @@ export interface SourceBoxEvidence {
   frame: SourceFrame;
   outside: { width: number; color: unknown[] } | null;
   clip: number | null;
-  centered: { width: number; color: unknown[] } | null;
+  centered: { width: number; color: unknown[]; imageSize?: true; transparent?: true } | null;
 }
 // Sketch stores uniform rectangle rounding on the four path points, not on a
 // `radius` field. Publish only an equal, positive radius set; squares stay null.
@@ -138,17 +138,22 @@ const pointCornerRadius = (points: unknown): number | null => {
     : null;
 };
 
-const hasOpaqueSolidFill = (layer: BoxLayer) => {
-  const fills = enabledSourceEffects(layer.fills);
+const centeredFillState = (layer: BoxLayer): 'opaque' | 'transparent' | null => {
+  // Preserve the original single observable read of layer.fills for centered candidates.
+  const rawFills = layer.fills;
+  if (rawFills === undefined || rawFills === null) return 'transparent';
+  if (!Array.isArray(rawFills)) return null;
+  const fills = enabledSourceEffects(rawFills);
+  if (fills.length === 0) return 'transparent';
   const fill = fills[0];
-  return (
-    fills.length === 1 &&
+  return fills.length === 1 &&
     fill?.type === 'color' &&
     supportsVectorEffect(fill) &&
     (fill.opacity ?? 1) === 1 &&
     fill.color?.a === 1 &&
     Boolean(colorCss(fill.color))
-  );
+    ? 'opaque'
+    : null;
 };
 
 export const compileSourceBox = (layer: BoxLayer, isRectangle: RectangleTest): SourceBoxEvidence | null => {
@@ -190,7 +195,23 @@ export const compileSourceBox = (layer: BoxLayer, isRectangle: RectangleTest): S
       : null;
   const frame = layer.layerOriginFrame;
   const exported = layer.ddsOriginFrame;
-  const centered =
+  const imageSize = layer.ddsImage?.size;
+  const centeredImageSize = Boolean(
+    imageSize &&
+      isFiniteNumber(imageSize.width) &&
+      isFiniteNumber(imageSize.height) &&
+      exported &&
+      isFiniteNumber(exported.width) &&
+      isFiniteNumber(exported.height) &&
+      Math.abs(imageSize.width - exported.width) <= 0.5 &&
+      Math.abs(imageSize.height - exported.height) <= 0.5
+  );
+  // A centered stroke can frame an unpainted transparent box as well as an
+  // opaque solid fill. Preserve the original short-circuit read order: fills are
+  // only observed after all border/color gates pass. Missing/null/empty or
+  // disabled-only fills prove transparency; malformed non-arrays and non-empty
+  // translucent, gradient or image fills stay unproven.
+  const centeredBorder =
     border &&
     centeredPositions.includes(border.position) &&
     border.type === 'color' &&
@@ -198,24 +219,32 @@ export const compileSourceBox = (layer: BoxLayer, isRectangle: RectangleTest): S
     (border.opacity ?? 1) === 1 &&
     border.thickness === 1 &&
     colorCss(border.color) &&
-    (border.color as Color).a === 1 &&
-    hasOpaqueSolidFill(layer) &&
-    frame &&
-    exported &&
-    frameKeys.every((key, i) => {
-      const expected = [frame.x - 1, frame.y - 1, frame.width + 2, frame.height + 2][i];
-      return isFiniteNumber(exported[key]) && Math.abs((exported[key] as number) - expected) <= 1e-6;
-    })
-      ? {
-          width: 1,
-          color: [
-            (border.color as Color).r,
-            (border.color as Color).g,
-            (border.color as Color).b,
-            (border.color as Color).a,
-          ],
-        }
-      : null;
+    (border.color as Color).a === 1;
+  let centered: SourceBoxEvidence['centered'] = null;
+  if (centeredBorder) {
+    const centeredFill = centeredFillState(layer);
+    if (
+      centeredFill !== null &&
+      frame &&
+      exported &&
+      frameKeys.every((key, i) => {
+        const expected = [frame.x - 1, frame.y - 1, frame.width + 2, frame.height + 2][i];
+        return isFiniteNumber(exported[key]) && Math.abs((exported[key] as number) - expected) <= 1e-6;
+      })
+    ) {
+      centered = {
+        width: 1,
+        color: [
+          (border.color as Color).r,
+          (border.color as Color).g,
+          (border.color as Color).b,
+          (border.color as Color).a,
+        ],
+        ...(centeredImageSize ? { imageSize: true as const } : {}),
+        ...(centeredFill === 'transparent' ? { transparent: true as const } : {}),
+      };
+    }
+  }
   const radii = Array.isArray(layer.radius)
     ? layer.radius
     : layer.radius !== undefined

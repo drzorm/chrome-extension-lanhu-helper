@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { resolvePaddedImage } from '../../src/core/conversion/rules/layout/image-consumption.mts';
 import type { createPlainShapeImageResolver } from '../../src/core/conversion/rules/layout/plain-shape-image.mts';
 import type { createProgressImageResolver } from '../../src/core/conversion/rules/layout/progress-image.mts';
+import type { resolveInnerGlowSvg } from '../../src/core/conversion/rules/paint/inner-glow-svg.mts';
 import type { restoreGradientStroke } from '../../src/core/conversion/rules/paint/source-decoration.mts';
 import type {
   VectorAliasIndex,
@@ -92,7 +93,10 @@ describe('mixed index readers separate typed facts from alias values', () => {
       VectorAliasIndex & VectorFactIndex<'shape'>
     >();
     expectTypeOf<NonNullable<Parameters<typeof restoreGradientStroke>[2]['layerDataIndex']>>().toEqualTypeOf<
-      VectorFactIndex<'gradientStroke' | 'notch'>
+      VectorFactIndex<'gradientStroke' | 'shapeGroupSvg' | 'notch'>
+    >();
+    expectTypeOf<NonNullable<Parameters<typeof resolveInnerGlowSvg>[1]>>().toEqualTypeOf<
+      VectorFactIndex<'innerGlowSvg'>
     >();
     expectTypeOf<keyof VectorFactIndex<'image'>>().toEqualTypeOf<`image:${string}`>();
   });

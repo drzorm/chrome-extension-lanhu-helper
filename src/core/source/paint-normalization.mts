@@ -28,6 +28,7 @@ export interface PaintLayer extends RectangleSource {
   isFlippedHorizontal?: unknown;
   isFlippedVertical?: unknown;
   hasClippingMask?: unknown;
+  clippingMaskMode?: unknown;
   shouldBreakMaskChain?: unknown;
   isVisible?: unknown;
   exportable?: unknown;

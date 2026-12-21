@@ -82,8 +82,12 @@ describe('export / slice / artwork / unpainted evidence views', () => {
       layer: unknown;
       frame: SourceFrame;
     }>();
-    // The rounded-shape proof is discriminated, so circle/radius narrow together.
-    expectTypeOf<RoundedShapeEvidence>().toExtend<{ circle: true; radius: null } | { circle: false; radius: number }>();
+    // The rounded-shape proof is discriminated, so circle/radius/[per-corner] narrow together.
+    expectTypeOf<RoundedShapeEvidence>().toExtend<
+      | { circle: true; radius: null }
+      | { circle: false; radius: number }
+      | { circle: false; radii: [number, number, number, number] }
+    >();
   });
 
   it('keeps the artwork paint frame complete after the incremental source reads', () => {
@@ -110,6 +114,17 @@ describe('export / slice / artwork / unpainted evidence views', () => {
     };
     const direct = compileExportedSlice(directLayer, new Map(), new Map([['direct', 1]]));
     expect(direct?.direct).toBe(true);
+    expect(direct?.svgPreview).toBeUndefined();
+    const svgDirect = compileExportedSlice(
+      {
+        ...directLayer,
+        image: { ...image('https://assets.test/new.png'), isNew: true, svgUrl: 'https://assets.test/direct.svg' },
+        ddsImage: image('https://assets.test/legacy.png'),
+      },
+      new Map(),
+      new Map([['direct', 1]])
+    );
+    expect(svgDirect?.svgPreview).toBe(true);
     const index: NonNullable<Parameters<typeof resolveExportedMaskGroup>[1]> = {
       'export:direct': direct,
       'slice:mask': slice,

@@ -86,7 +86,7 @@ Chrome Manifest V3 扩展，用于查看蓝湖设计稿结构并复制节点 JSO
 - 同设计内切换图片参数或接收新数据会保留备注、折叠、选中和滚动状态；切换设计或刷新页面不保留。结构重排后不保证备注跟随业务对象，重绘会关闭未提交的备注弹窗。
 - 重复 ID、循环共享 ID 或无原始 ID 的节点可在面板内操作，但不猜测官方 DOM 实例，不执行页面联动。
 - 复杂曲线、照片、截图、无法验证的裁剪/旋转/效果继续使用图片。真实 JSON 还原验证见 [验证目录](validation/README.md)。
-- 文字排版依赖本机字体；跨平台缺少原字体会改变换行位置、度量和对齐。输出将 `PingFangSC-Regular` 转换为 `PingFangSC-Medium`，并把蓝湖导出的 PostScript 风格名字改写为浏览器可匹配的家族名：`MicrosoftYaHei*` → `Microsoft Ya Hei`、`AlibabaPuHuiTi-Bold` → `Alibaba PuHuiTi`、`DIN-Bold` → `DIN`、`DINPro-Medium` → `DINPro`、`FZFW-QingYinTiS-E--GB1-0` → `FZFW Qing Yin TiS E`、`AdobeHeitiStd-Regular` → `Adobe Heiti Std`。显式 `fontWeight` 始终优先，仅 `MicrosoftYaHeiSemibold` 在源字重为 `normal` 时补 `600`；其余原始 `fontFamily` 保留，`FontName` 等源稿占位符文名不改写并可由 `getFontRewriteStats` 统计；插件无法提供字体文件。请合法安装或加载原字体；使用回退字体后需重新检查排版。
+- 文字排版依赖本机字体；跨平台缺少原字体会改变换行位置、度量和对齐。输出将 `PingFangSC-Regular` 转换为 `PingFangSC-Medium`，并把蓝湖导出的 PostScript 风格名字改写为浏览器可匹配的家族名：`MicrosoftYaHei*` → `Microsoft Ya Hei`、`AlibabaPuHuiTi-Bold` → `Alibaba PuHuiTi`、`AlibabaPuHuiTi_2_95_ExtraBold` → `"Alibaba PuHuiTi 3.0"`、`DIN-Bold` → `DIN`、`DINPro-Medium` → `DINPro`、`FZFW-QingYinTiS-E--GB1-0` → `FZFW Qing Yin TiS E`、`AdobeHeitiStd-Regular` → `Adobe Heiti Std`。显式 `fontWeight` 始终优先：`MicrosoftYaHeiSemibold` 在源字重为 `normal` 时补 `600`，`AlibabaPuHuiTi_2_95_ExtraBold` 在源字重未声明/`normal` 时补 `800`（目标为已安装 `Alibaba PuHuiTi 3.0` ExtraBold；仅有 v2 而无 v3 的环境由平台回退）；其余原始 `fontFamily` 保留，`FontName` 等源稿占位符文名不改写并可由 `getFontRewriteStats` 统计；插件无法提供字体文件。请合法安装或加载原字体；使用回退字体后需重新检查排版。
 
 ## 故障排除
 

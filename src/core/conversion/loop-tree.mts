@@ -6,6 +6,7 @@ import { normalizeLoopGutter } from './rules/layout/loop-gutters.mts';
 interface LoopContext {
   index: number;
   item: unknown;
+  scoped?: true;
 }
 interface ChildSource<Raw> extends LoopTemplate {
   children?: (Raw | null | undefined)[];
@@ -39,6 +40,7 @@ export const getScopedLoopContext = (
     return {
       index: loopContext.index,
       item: scopedItem,
+      scoped: true,
     };
   }
 

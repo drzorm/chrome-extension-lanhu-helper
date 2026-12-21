@@ -73,6 +73,38 @@ const dividerFixture = () => {
   return { schema, layers: [group, plate, title, line, footer] };
 };
 
+const clipPoints = (radius = 8) => [
+  { point: { x: 1, y: 0 }, hasCurveFrom: false, hasCurveTo: false, curveMode: 1, cornerRadius: radius },
+  { point: { x: 0.9970930218696594, y: 1 }, hasCurveFrom: false, hasCurveTo: false, curveMode: 1, cornerRadius: radius },
+  { point: { x: 0, y: 1 }, hasCurveFrom: false, hasCurveTo: false, curveMode: 1, cornerRadius: radius },
+  { point: { x: 0.0029069767333567142, y: 0 }, hasCurveFrom: false, hasCurveTo: false, curveMode: 1, cornerRadius: radius },
+];
+
+const clipDividerFixture = () => {
+  const f = frame(16, 267, 344, 187);
+  const plate = {
+    id: 'plate', type: 'shape', parentID: 'group',
+    hasClippingMask: true, clippingMaskMode: 0, shouldBreakMaskChain: false,
+    isClosed: true, booleanOperation: -1, points: clipPoints(8),
+    rotation: 0, isFlippedHorizontal: false, isFlippedVertical: false,
+    opacity: 100, blendMode: 0, isVisible: true,
+    layerOriginFrame: f, ddsOriginFrame: f,
+    ddsImage: { imageUrl: 'https://assets.test/plate.png', size: { width: 344, height: 187 } },
+    fills: [{ type: 'color', color: { r: 242, g: 247, b: 253, a: 1 } }],
+    borders: [], shadow: [],
+  };
+  const line = { ...solid('line', frame(28, 403, 320, 0.5), [229, 230, 235]), parentID: 'group' };
+  const title = { id: 'title', parentID: 'group', type: 'text', layerOriginFrame: frame(32, 283, 240, 22) };
+  const footer = { id: 'footer', parentID: 'group', type: 'text', layerOriginFrame: frame(32, 373, 112, 22) };
+  const group = { id: 'group', type: 'layer-group', layerOriginFrame: f, layers: [] };
+  const schema = {
+    type: 'lanhublock', layerId: 'plate', rowDims: { left: 16, top: 267, width: 344, height: 187 }, style: { width: 344 },
+    props: { style: { background: 'url(https://assets.test/plate.png) 100% no-repeat', backgroundSize: '100% 100%', display: 'flex', flexDirection: 'column' } },
+    children: [title, footer].map(l => ({ type: 'lanhutext', layerId: l.id, rowDims: bounds(l.layerOriginFrame), value: l.id })),
+  };
+  return { schema, layers: [group, plate, title, line, footer] };
+};
+
 test('omitted same-group hairlines return as non-layout decorations without invented IDs', () => {
   const f = dividerFixture(); const before = JSON.stringify(f);
   const node = render(f.schema, f.layers);
@@ -113,4 +145,134 @@ test('omitted divider recovery rejects uncertain ownership, paint, layout and al
     const f = dividerFixture(); mutate(f);
     assert.ok(render(f.schema, f.layers).children.every(n => n.style.position !== 'absolute'), mutate.toString());
   }
+});
+
+test('omitted divider recovery accepts declared source width when converted width is auto', () => {
+  const f = dividerFixture();
+  delete f.schema.props.style.width;
+  f.schema.style = { width: 343 };
+  const node = render(f.schema, f.layers);
+  assert.equal(node.style.width, undefined);
+  const decoration = node.children.find(n => n.style.position === 'absolute');
+  assert.ok(decoration);
+  assert.equal(decoration.style.width, 319);
+  for (const mutate of [
+    f => { f.schema.style.width = 344; },
+    f => { delete f.schema.style; },
+    f => { f.schema.props.style.width = 344; },
+  ]) {
+    const changed = dividerFixture();
+    delete changed.schema.props.style.width;
+    changed.schema.style = { width: 343 };
+    mutate(changed);
+    assert.ok(render(changed.schema, changed.layers).children.every(n => n.style.position !== 'absolute'), mutate.toString());
+  }
+});
+
+test('clipping-mask card plate restores its omitted 0.5px divider over the matching export', () => {
+  const f = clipDividerFixture();
+  const before = JSON.stringify(f);
+  const node = render(f.schema, f.layers);
+  assert.equal(node.style.position, 'relative');
+  const decoration = node.children.find(n => n.style.position === 'absolute');
+  assert.ok(decoration);
+  assert.equal(decoration.id, '');
+  assert.equal(decoration.layerId, undefined);
+  assert.equal(decoration.style.left, 12);
+  assert.equal(decoration.style.top, 136);
+  assert.equal(decoration.style.width, 320);
+  assert.equal(decoration.style.height, 0.5);
+  assert.equal(decoration.style.background,
+    'linear-gradient(180deg, rgba(229,230,235,1) 0.5px, transparent 0.5px)');
+  assert.deepEqual(node.children.filter(n => n.type === 'text').map(n => n.text), ['title', 'footer']);
+  assert.equal(JSON.stringify(f), before);
+});
+
+test('clipped clipping-mask plate uses its exported visible frame for the divider', () => {
+  const f = clipDividerFixture();
+  f.layers[1].ddsOriginFrame = frame(16, 267, 344, 147);
+  f.layers[1].ddsImage.size = { width: 344, height: 147 };
+  f.schema.rowDims.height = 147;
+  const node = render(f.schema, f.layers);
+  const decoration = node.children.find(n => n.style.position === 'absolute');
+  assert.ok(decoration);
+  assert.equal(decoration.style.top, 136);
+  const clippedEdge = clipDividerFixture();
+  clippedEdge.layers[1].ddsOriginFrame = frame(16, 267, 344, 147);
+  clippedEdge.layers[1].ddsImage.size = { width: 344, height: 147 };
+  clippedEdge.schema.rowDims.height = 147;
+  clippedEdge.layers[3].layerOriginFrame = frame(16, 408, 320, 0.5);
+  assert.ok(render(clippedEdge.schema, clippedEdge.layers).children.every(n => n.style.position !== 'absolute'));
+});
+
+test('loop-scoped clipping-mask cards restore the same relative divider on every instance', () => {
+  const f = clipDividerFixture();
+  for (const child of f.schema.children) {
+    child.style = { width: child.rowDims.width, height: child.rowDims.height, whiteSpace: 'nowrap' };
+  }
+  f.schema.children[1].styleObj = { color: 'item.color' };
+  const loopSchema = {
+    type: 'lanhublock', loopType: true, loop: [{ color: 'red' }, { color: 'blue' }],
+    props: { style: { display: 'flex', flexDirection: 'column' } },
+    children: [f.schema],
+  };
+  const node = render(loopSchema, f.layers);
+  assert.equal(node.children.length, 2);
+  for (const card of node.children) {
+    const decoration = card.children.find(n => n.style.position === 'absolute');
+    assert.ok(decoration);
+    assert.equal(decoration.style.left, 12);
+    assert.equal(decoration.style.top, 136);
+    assert.equal(decoration.style.width, 320);
+    assert.equal(decoration.style.height, 0.5);
+  }
+  for (const mutate of [
+    f => { f.schema.children[1].styleObj = { width: 'item.width' }; },
+    f => { f.schema.children[0].style.whiteSpace = 'normal'; },
+    f => { f.schema.children[0].props = { styleObj: { transform: 'item.transform' } }; },
+  ]) {
+    const changed = clipDividerFixture();
+    for (const child of changed.schema.children) {
+      child.style = { width: child.rowDims.width, height: child.rowDims.height, whiteSpace: 'nowrap' };
+    }
+    mutate({ schema: changed.schema });
+    const changedLoop = { ...loopSchema, children: [changed.schema] };
+    const cards = render(changedLoop, changed.layers).children;
+    assert.ok(cards.every(card => card.children.every(n => n.style.position !== 'absolute')), mutate.toString());
+  }
+});
+
+test('clipping-mask divider recovery rejects mismatched paint, geometry and clipped-corner lines', () => {
+  for (const mutate of [
+    f => { f.layers[1].hasClippingMask = false; },
+    f => { f.layers[1].clippingMaskMode = 1; },
+    f => { f.layers[1].shouldBreakMaskChain = true; },
+    f => { f.layers[1].rotation = 1; },
+    f => { f.layers[1].isFlippedHorizontal = true; },
+    f => { f.layers[1].opacity = 50; },
+    f => { f.layers[1].blendMode = 1; },
+    f => { f.layers[1].isVisible = false; },
+    f => { f.layers[1].borders = [{ isEnabled: true }]; },
+    f => { f.layers[1].shadow = [{ isEnabled: true }]; },
+    f => { f.layers[1].fills[0].color.a = 0.5; },
+    f => { f.layers[1].fills[0].type = 'gradient'; },
+    f => { f.layers[1].points[0].point.x = 0.5; },
+    f => { f.layers[1].points[0].hasCurveFrom = true; },
+    f => { f.layers[1].points[0].cornerRadius = -1; },
+    f => { f.layers[1].booleanOperation = 0; },
+    f => { delete f.layers[1].ddsImage; },
+    f => { f.layers[1].ddsImage.size = { width: 342, height: 187 }; },
+    f => { f.schema.props.style.background = 'url(https://assets.test/other.png) 100% no-repeat'; },
+    f => { f.schema.props.style.backgroundSize = '50% 50%'; },
+    f => { f.layers[3].layerOriginFrame = frame(16, 268, 320, 0.5); },
+    f => { f.layers[3].layerOriginFrame = frame(16, 267, 320, 0.5); },
+    f => { f.layers.push(structuredClone(f.layers[1])); },
+    f => { f.schema.loopType = true; },
+  ]) {
+    const f = clipDividerFixture(); mutate(f);
+    assert.ok(render(f.schema, f.layers).children.every(n => n.style.position !== 'absolute'), mutate.toString());
+  }
+  const noBackground = clipDividerFixture();
+  delete noBackground.schema.props.style.background;
+  assert.ok(render(noBackground.schema, noBackground.layers).children.some(n => n.style.position === 'absolute'));
 });

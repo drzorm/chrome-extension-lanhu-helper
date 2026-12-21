@@ -46,6 +46,17 @@ const offsets: readonly (readonly [number, Offset])[] = [
   [3, 'left'],
 ];
 const oneOf = (allowed: readonly unknown[], value: unknown): boolean => allowed.includes(value);
+const relativeOffset = (style: BorderSpacingStyle) =>
+  (['top', 'right', 'bottom', 'left'] as const).some((side) => {
+    const value = style[side];
+    return value !== undefined && value !== null && value !== '' && value !== 0 && value !== '0' && value !== '0px';
+  });
+// Proven rotated text keeps its schema layout bounds; allow the absolute border
+// origin correction instead of treating its CSS rotate() as an unknown transform.
+const rotationOffsetStyles = new WeakSet<object>();
+export const markRotationBorderOffset = (style: unknown): void => {
+  if (style !== null && typeof style === 'object') rotationOffsetStyles.add(style);
+};
 
 export const normalizeBorderSpacing = (node: BorderSpacingNode, firstChildOnly = false): void => {
   const style = node.style;
@@ -114,11 +125,11 @@ export const normalizeBorderSpacing = (node: BorderSpacingNode, firstChildOnly =
       !childBounds ||
       !margin ||
       !margin.every((value): value is number => value !== null) ||
-      childStyle.transform ||
+      (childStyle.transform && !(childStyle.position === 'absolute' && rotationOffsetStyles.has(childStyle))) ||
       childStyle.display === 'none' ||
       childStyle.direction === 'rtl' ||
       childStyle.position === 'fixed' ||
-      childStyle.position === 'relative' ||
+      (childStyle.position === 'relative' && relativeOffset(childStyle)) ||
       childStyle.order ||
       childStyle.flex ||
       childStyle.flexGrow ||

@@ -12,6 +12,7 @@ const aliases = new Map<string, FamilyAlias>([
   ['MicrosoftYaHeiRegular', { fontFamily: 'Microsoft YaHei' }],
   ['MicrosoftYaHeiSemibold', { fontFamily: 'Microsoft YaHei', fontWeight: 600 }],
   ['AlibabaPuHuiTi-Bold', { fontFamily: 'Alibaba PuHuiTi' }],
+  ['AlibabaPuHuiTi_2_95_ExtraBold', { fontFamily: '"Alibaba PuHuiTi 3.0"', fontWeight: 800 }],
   ['DIN-Bold', { fontFamily: 'DIN' }],
   ['DINPro-Medium', { fontFamily: 'DINPro' }],
   ['FZFW-QingYinTiS-E--GB1-0', { fontFamily: 'FZFW Qing Yin TiS E' }],

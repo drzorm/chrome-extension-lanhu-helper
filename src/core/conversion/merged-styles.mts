@@ -1,5 +1,5 @@
 import type { SourceFrame as LayerPaintBox } from '../source/shape-facts.mts';
-import { readVectorFact, type VectorIndex } from '../source/vector-index.mts';
+import { readVectorFact, type VectorFactIndex } from '../source/vector-index.mts';
 import type { MergedEvidence, MergedRecord, MergedRectanglesEvidence } from '../source/vector-merge-groups.mts';
 import {
   parseUnsignedCssPixels as css_pixels,
@@ -111,7 +111,7 @@ const plateCoversBox = (style: Style, frame: LayerPaintBox, remainder: string, u
 // merged bitmap never replaces independent children or a stroke it does not carry.
 export const resolveMergedStyles = (
   value: unknown,
-  index: VectorIndex | null | undefined,
+  index: VectorFactIndex<'merge'> | null | undefined,
   layerId: unknown,
   originalStyle: Style = {},
   children: LayeredNode[] = []

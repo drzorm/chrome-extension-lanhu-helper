@@ -2,12 +2,69 @@ import { normalizeImageFormat, normalizeImageScale } from '../assets/image-url.m
 
 // A word-separating `&nbsp;` between ASCII tokens suppresses the wrap the design
 // performs (DDS text content keeps a normal space there). Leading/trailing and
-// CJK-adjacent nbsp stay untouched.
+// CJK-adjacent nbsp stay untouched unless source inline text proves the source
+// character was a normal space.
 const ENTITY_WORD_NBSP = /([A-Za-z0-9])&nbsp;(?=[A-Za-z0-9])/g;
+const SOURCE_NBSP_ENTITY = /^(?:&nbsp;|&#0*160;|&#x0*a0;)/i;
+
+// DDS schema text can encode ordinary source spaces as `&nbsp;`, changing line
+// break opportunities when adjacent to CJK text. Restore only spaces when the
+// source inline text proof matches the decoded schema text position by position;
+// tags, unknown entities, mismatched content and intentional source NBSP stay
+// untouched. Leading, trailing and consecutive source spaces keep NBSP width so
+// HTML whitespace collapsing cannot move text under adjacent decorations; only
+// the last space of an internal run becomes a breakable ordinary space.
+const restoreSourceSpaces = (value: string, source: string | null): string => {
+  if (!source || value.includes('<') || value.includes('>') || /[\r\n]/.test(source)) return value;
+  const pieces: { raw: string; char: string }[] = [];
+  for (let index = 0; index < value.length; ) {
+    if (value[index] === '&') {
+      const match = SOURCE_NBSP_ENTITY.exec(value.slice(index));
+      if (!match) return value;
+      pieces.push({ raw: match[0], char: '\u00a0' });
+      index += match[0].length;
+    } else {
+      pieces.push({ raw: value[index], char: value[index] });
+      index += 1;
+    }
+  }
+  if (pieces.length !== source.length) return value;
+  const matchesSource = pieces.every(
+    (piece, index) => piece.char === source[index] || (piece.char === '\u00a0' && source[index] === ' ')
+  );
+  if (!matchesSource) return value;
+  const breakable = new Array<boolean>(pieces.length).fill(false);
+  for (let start = 0; start < source.length; ) {
+    if (source[start] !== ' ') {
+      start += 1;
+      continue;
+    }
+    let end = start;
+    while (end + 1 < source.length && source[end + 1] === ' ') end += 1;
+    if (start > 0 && end < source.length - 1) breakable[end] = true;
+    start = end + 1;
+  }
+  let changed = false;
+  const restored = pieces.map((piece, index) => {
+    if (piece.char === '\u00a0' && source[index] === ' ' && breakable[index]) {
+      changed = true;
+      return ' ';
+    }
+    return piece.raw;
+  });
+  return changed ? restored.join('') : value;
+};
 
 import type { DdsNode as SourceNode } from '../source/adapters/dds-conversion.mts';
 import type { AssetIndex } from '../source/asset-index.mts';
 import { readNodeBounds, readNodeClassName, readNodeText, readNodeType } from '../source/dds/node-fields.mts';
+import {
+  activeGroupOpacityText,
+  appliedGroupOpacityOn,
+  GROUP_OPACITY_TEXT_FACTS,
+  type GroupOpacityFacts,
+  markGroupOpacityApplied,
+} from '../source/group-opacity.mts';
 import type { EffectFactIndex } from '../source/ps/effect-match.mts';
 import { readVectorFact, type VectorFactIndex } from '../source/vector-index.mts';
 import { normalizeLengths } from '../style/declarations.mts';
@@ -21,16 +78,55 @@ import type { NodeParseContext, ParseOptions } from './ir.mts';
 import { annotateLoop, buildChildren, getScopedLoopContext } from './loop-tree.mts';
 import type { PaintResolvers } from './resolve-node-style.mts';
 import { resolveNodeStyle } from './resolve-node-style.mts';
+import { markRotationBorderOffset } from './rules/layout/border-spacing.mts';
 import { collapseCoveredBorderPaint } from './rules/paint/border-equivalence.mts';
 import type { resolveFlippedRadius } from './rules/paint/flipped-radius.mts';
 import type { resolveOutsetTextFrame, resolveTextEffects } from './rules/paint/text-frame-effects.mts';
+import { applyTextLayerOpacity } from './rules/typography/text-layer-opacity.mts';
 
 type LoopContext = NonNullable<Parameters<typeof getScopedLoopContext>[1]>;
 type ParserSource = SourceNode;
 
+const applyLoopTextGroupOpacity = (
+  style: Record<string, unknown>,
+  layerId: unknown,
+  loopContext: LoopContext | null,
+  parentStyle: unknown,
+  layerDataIndex: unknown,
+  text: unknown
+): void => {
+  if (
+    !loopContext ||
+    typeof layerId !== 'string' ||
+    typeof text !== 'string' ||
+    !Object.hasOwn(style, 'color') ||
+    style.opacity !== undefined
+  )
+    return;
+  const facts =
+    activeGroupOpacityText ?? (layerDataIndex as GroupOpacityFacts | null | undefined)?.[GROUP_OPACITY_TEXT_FACTS];
+  const product = facts?.get(text);
+  if (typeof product !== 'number' || !(product > 0 && product < 1)) return;
+  const parentApplied = appliedGroupOpacityOn(parentStyle);
+  let appliedProduct = parentApplied;
+  if (parentApplied !== undefined) {
+    if (parentApplied > 0) {
+      const extra = product / parentApplied;
+      if (extra < 1 && extra >= 0) {
+        style.opacity = extra;
+        appliedProduct = product;
+      }
+    }
+  } else {
+    style.opacity = product;
+    appliedProduct = product;
+  }
+  if (appliedProduct !== undefined) markGroupOpacityApplied(style, appliedProduct);
+};
+
 const normalizeRotatedText = (value: unknown): string | null => {
   if (typeof value !== 'string' || !value || value.includes('<') || value.includes('>')) return null;
-  return value.replace(/\u00a0/g, ' ');
+  return value.replace(/&nbsp;|&#0*160;|&#x0*a0;/gi, '\u00a0').replace(/\u00a0/g, ' ');
 };
 
 // The source layer frame is the axis-aligned box; the schema width/height may
@@ -139,6 +235,7 @@ export const createNodeParser = (readImageMappings: (value: unknown) => AssetInd
     };
     const type = readNodeType(node);
     const facts = parseOptions.layerDataIndex;
+    let textRotationApplied = false;
     if (type === 'text' && readVectorFact(facts, 'coveredText', node.layerId)) return null;
     const scopedLoopContext = getScopedLoopContext(node, loopContext);
     if (!loopConditionMatches(node.condition, scopedLoopContext?.item)) return null;
@@ -188,7 +285,25 @@ export const createNodeParser = (readImageMappings: (value: unknown) => AssetInd
         parseOptions.layerDataIndex,
         scopedLoopContext
       );
-      if (textRotation) Object.assign(nextNode.style, textRotation);
+      if (textRotation) {
+        Object.assign(nextNode.style, textRotation);
+        textRotationApplied = true;
+      } else if (typeof nextNode.text === 'string' && nextNode.style.whiteSpace !== 'nowrap') {
+        const inline =
+          typeof node.layerId === 'string' && parseOptions.layerDataIndex
+            ? parseOptions.layerDataIndex[`inline:${node.layerId}`]
+            : undefined;
+        if (inline?.kind === 'text') nextNode.text = restoreSourceSpaces(nextNode.text, inline.text);
+      }
+      applyTextLayerOpacity(node, nextNode, scopedLoopContext, parseOptions.layerDataIndex);
+      applyLoopTextGroupOpacity(
+        nextNode.style,
+        nextNode.layerId,
+        loopContext,
+        options.parentStyle,
+        parseOptions.layerDataIndex,
+        nextNode.text
+      );
     }
 
     const { imageDecorations, emptyPaint } = convertNodeImage(
@@ -212,7 +327,10 @@ export const createNodeParser = (readImageMappings: (value: unknown) => AssetInd
         children: [],
       })
     );
+    const groupOpacity = appliedGroupOpacityOn(resolvedStyle.style);
     nextNode.style = normalizeLengths(nextNode.style);
+    if (groupOpacity !== undefined) markGroupOpacityApplied(nextNode.style, groupOpacity);
+    if (textRotationApplied) markRotationBorderOffset(nextNode.style);
     if (!scopedLoopContext && !styleEvidence) {
       const radius = resolveSourceRadius(node, nextNode, parseOptions.layerDataIndex);
       if (radius) nextNode.style.borderRadius = radius;

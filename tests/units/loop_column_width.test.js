@@ -70,12 +70,92 @@ test('keeps generated sizing when the source column box is missing or conflicts'
   }
 });
 
+test('does not copy the template width to a later instance when the child repeats the parent loop array', () => {
+  const schema = row();
+  schema.children[0].loop = JSON.parse(JSON.stringify(schema.loopData));
+  const before = JSON.stringify(schema);
+  const [root] = buildTreeData(schema);
+  assert.equal(root.children.length, 2);
+  assert.equal(root.children[0].style.width, 80);
+  assert.equal(root.children[1].style.width, undefined);
+  assert.deepEqual(root.children[0].children.map((child) => child.style.width), [149, 155]);
+  assert.equal(JSON.stringify(schema), before);
+});
+
+test('restores repeated child-loop column width when loopRow proves equal-size cells', () => {
+  const schema = row();
+  schema.children[0].layerId = 'cell-0';
+  schema.children[0].loop = JSON.parse(JSON.stringify(schema.loopData));
+  const before = JSON.stringify(schema);
+  const cells = Array.from({ length: 2 }, (_, index) => ({
+    layerId: `cell-${index}`,
+    frame: { x: 24 + index * 117, y: 212, width: 80, height: 60 },
+    fill: [248, 248, 248, 1],
+    border: null,
+  }));
+  const [root] = buildTreeData(schema, {}, { layerDataIndex: { 'loopRow:cell-0': { cells } } });
+  assert.deepEqual(root.children.map((child) => child.style.width), [80, 80]);
+  assert.deepEqual(root.children[0].children.map((child) => child.style.width), [149, 155]);
+  assert.equal(JSON.stringify(schema), before);
+
+  const uneven = JSON.parse(JSON.stringify(cells));
+  uneven[1].frame.width = 81;
+  const [mismatch] = buildTreeData(schema, {}, { layerDataIndex: { 'loopRow:cell-0': { cells: uneven } } });
+  assert.deepEqual(mismatch.children.map((child) => child.style.width), [80, undefined]);
+  const [short] = buildTreeData(schema, {}, { layerDataIndex: { 'loopRow:cell-0': { cells: cells.slice(0, 1) } } });
+  assert.deepEqual(short.children.map((child) => child.style.width), [80, undefined]);
+});
+
 test('leaves a normal loop card alone when the generated style already carries the width', () => {
   const schema = row();
   schema.children[0].props.style.width = 80;
   schema.children[0].style.width = 80;
   const [root] = buildTreeData(schema);
   assert.deepEqual(root.children.map((child) => child.style.width), [80, 80]);
+});
+
+const nestedButton = () => ({
+  type: 'lanhublock',
+  style: { position: 'static', left: 276, top: 412, width: 72, height: 34 },
+  rowDims: { left: 276, top: 412, width: 72, height: 34 },
+  props: { style: { display: 'flex', flexDirection: 'column', padding: '6px 22px' } },
+  children: [],
+});
+
+const nestedCard = (button = nestedButton()) => ({
+  type: 'lanhublock',
+  loop: [{}, {}],
+  style: { width: 160, height: 34 },
+  rowDims: { left: 188, top: 412, width: 160, height: 34 },
+  props: { style: { display: 'flex', flexDirection: 'row', justifyContent: 'space-between', width: 160 } },
+  children: [button],
+});
+
+const nestedCards = (card = nestedCard()) => ({
+  type: 'lanhublock',
+  loopType: true,
+  loopData: [{}, {}],
+  props: { style: { display: 'flex', flexDirection: 'column' } },
+  children: [card],
+});
+
+test('restores fixed column width for every repeated card template with scoped loop data', () => {
+  const schema = nestedCards();
+  const before = JSON.stringify(schema);
+  const [root] = buildTreeData(schema);
+  assert.equal(root.children.length, 2);
+  assert.deepEqual(root.children.map((card) => card.children[0].style.width), [72, 72]);
+  assert.equal(JSON.stringify(schema), before);
+
+  const unscopedCard = nestedCard();
+  delete unscopedCard.loop;
+  const [plain] = buildTreeData(nestedCards(unscopedCard));
+  assert.deepEqual(plain.children.map((card) => card.children[0].style.width), [72, undefined]);
+
+  const conflicting = nestedCard();
+  conflicting.children[0].rowDims.width = 73;
+  const [mismatch] = buildTreeData(nestedCards(conflicting));
+  assert.deepEqual(mismatch.children.map((card) => card.children[0].style.width), [undefined, undefined]);
 });
 
 test('does not restore a non-column or non-flex parent template', () => {

@@ -101,7 +101,13 @@ export const resolvePaddedImage = (
         !inertValues.includes(style[key])
     ) ||
     lockedSizes.some((key) => style[key] !== undefined) ||
-    !rowKeys.every((key, i) => node.rowDims?.[key] === Math.round(entry.frame[frameKeys[i]])) ||
+    // Schema rowDims/width/height are integer-quantized from the source frame;
+    // accept only half-pixel quantization while still rejecting a 1px box change.
+    !rowKeys.every((key, i) => {
+      const value = node.rowDims?.[key];
+      const source = entry.frame[frameKeys[i]];
+      return typeof value === 'number' && Math.abs(value - source) <= 0.5 + 1e-9;
+    }) ||
     // Keep the two reads of each dimension: a changing getter can make the
     // second comparison differ, and caching would silently accept it.
     !dimensions.every(
@@ -110,14 +116,22 @@ export const resolvePaddedImage = (
   )
     return null;
   // Only the original export or its exact size/format rewrite proves ownership.
-  // A different asset must stay on the regular resolved image path.
-  if (
-    output &&
-    output.resolvedSrc !== src &&
-    output.resolvedSrc !== appendImageProcess(src, entry.paint, output.scale, output.format)
-  )
-    return null;
-  const paintSrc = output ? appendExportProcess(src, entry.paint, output.scale, output.format) : src;
+  // imageData may canonicalize either declared same-size export URL (image or
+  // ddsImage) to the layer's image URL; accept only the two source exports,
+  // while a different asset stays on the regular resolved image path.
+  let paintSource = typeof src === 'string' ? src : undefined;
+  if (output) {
+    const owns = (candidate: unknown) =>
+      typeof candidate === 'string' &&
+      (output.resolvedSrc === candidate ||
+        output.resolvedSrc === appendImageProcess(candidate, entry.paint, output.scale, output.format));
+    if (!owns(src)) {
+      if (owns(entry.image)) paintSource = entry.image as string;
+      else if (owns(entry.sourceImage)) paintSource = entry.sourceImage as string;
+      else return null;
+    }
+  }
+  const paintSrc = output ? appendExportProcess(paintSource, entry.paint, output.scale, output.format) : src;
   const main = (parentStyle?.flexDirection as string | undefined)?.startsWith('column') ? 'Height' : 'Width';
   // Glow is an optional source fact. Do not read the absent property on the
   // wire (the image-consumption trace has no such read); the real PS

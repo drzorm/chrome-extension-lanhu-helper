@@ -1,6 +1,7 @@
 import type { VectorFactIndex } from '../../../source/vector-index.mts';
 
 interface SourceOverrides {
+  layerId?: unknown;
   condition?: unknown;
   loopType?: unknown;
   styleObj?: unknown;
@@ -18,7 +19,7 @@ interface RadiusNode {
 type RadiusIndex = VectorFactIndex<'radius'>;
 
 export const resolveFlippedRadius = (raw: SourceOverrides, node: RadiusNode, index: RadiusIndex | null | undefined) => {
-  const source = index?.[`radius:${node.layerId}`];
+  const source = index?.[`radius:${raw.layerId ?? node.layerId}`];
   const style = node.style;
   if (
     !source ||

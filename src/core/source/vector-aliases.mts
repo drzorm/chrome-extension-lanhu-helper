@@ -2,6 +2,10 @@ import type { VectorAliasIndex } from './vector-index.mts';
 
 export const VECTOR_CONFLICTS = Symbol.for('lanhuVectorConflicts');
 
+// Equivalent URL claims collapse to one alias, but each layout box needs the bitmap verdict.
+export const CENTERED_BOXES = Symbol('centeredBoxes');
+export type CenteredBoxes = Map<string, `box:${string}`[]>;
+
 type VectorAliasSlots = VectorAliasIndex;
 type Conflicts = Map<string, unknown[]>;
 

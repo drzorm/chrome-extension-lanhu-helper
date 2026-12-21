@@ -13,6 +13,7 @@ export interface OmittedDividerDecoration extends Style {
   boxSizing: 'border-box';
 }
 interface SourceSlot {
+  type?: unknown;
   layerId?: unknown;
   children?: SourceSlot[];
   style?: Style;
@@ -33,15 +34,27 @@ const rowKeys = ['left', 'top', 'width', 'height'] as const;
 const frameKeys = ['x', 'y', 'width', 'height'] as const;
 const justifyValues: readonly unknown[] = [undefined, 'normal', 'start', 'flex-start'];
 const outOfFlow: readonly unknown[] = ['absolute', 'fixed', 'sticky'];
+const paintBindingKeys: readonly string[] = ['background', 'backgroundColor', 'color'];
+const paintBindingsOnly = (value: unknown) =>
+  Object.keys((value as Record<string, unknown> | undefined) || {}).every((key) => paintBindingKeys.includes(key));
+// A clipping-mask plate may only add decorations over its own full export. The
+// converted node background must be that exact image and cover the whole box.
+const matchesPlateBackground = (style: Style, image: string) => {
+  if (style.backgroundImage !== undefined || typeof style.background !== 'string') return false;
+  const match = /^url\((?:["']?)([^)"']+)(?:["']?)\)\s+100%\s+no-repeat$/.exec(style.background.trim());
+  return match?.[1] === image && (style.backgroundSize === undefined || style.backgroundSize === '100% 100%');
+};
 
 export const resolveOmittedDividers = (
   raw: SourceSlot,
   node: RenderedSlot,
-  index: DividerIndex | null | undefined
+  index: DividerIndex | null | undefined,
+  loopScoped = false
 ): OmittedDividerDecoration[] => {
   const source = index?.[`dividers:${node.layerId}`];
   const style = node.style;
   const box = node.bounds;
+  const width = style.width === undefined ? Number(raw.style?.width) : Number(style.width);
   if (
     !source ||
     !box ||
@@ -51,15 +64,16 @@ export const resolveOmittedDividers = (
     (style.position !== undefined && style.position !== 'static') ||
     style.transform ||
     style.border ||
-    style.background ||
-    style.backgroundImage ||
+    ((style.background !== undefined || style.backgroundImage !== undefined) &&
+      !(typeof source.image === 'string' && matchesPlateBackground(style, source.image))) ||
     style.opacity !== undefined ||
     style.filter ||
     style.flexWrap ||
     style.direction ||
     style.writingMode ||
     !justifyValues.includes(style.justifyContent) ||
-    Number(style.width) !== box.width ||
+    !Number.isFinite(width) ||
+    width !== box.width ||
     (style.height !== undefined && Number(style.height) !== box.height) ||
     rowKeys.some((key, i) => Math.abs(box[key] - source.frame[frameKeys[i]]) > 0.5001)
   )
@@ -69,8 +83,13 @@ export const resolveOmittedDividers = (
     if (
       slot.loopType ||
       slot.condition ||
-      Object.keys(slot.styleObj || {}).length ||
-      Object.keys(slot.props?.styleObj || {}).length ||
+      !(
+        (loopScoped && paintBindingsOnly(slot.styleObj) && paintBindingsOnly(slot.props?.styleObj)) ||
+        (!loopScoped && !Object.keys(slot.styleObj || {}).length && !Object.keys(slot.props?.styleObj || {}).length)
+      ) ||
+      (loopScoped &&
+        slot.type === 'lanhutext' &&
+        (slot.style?.whiteSpace !== 'nowrap' || !Number.isFinite(Number(slot.style?.height)))) ||
       [slot.style, slot.props?.style].some(
         (candidate) => candidate && (candidate.transform || candidate.filter || outOfFlow.includes(candidate.position))
       )

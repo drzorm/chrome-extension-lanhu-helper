@@ -11,6 +11,7 @@ interface SourceBoxNode {
   children?: { bounds?: { left?: unknown; top?: unknown; width?: unknown; height?: unknown } }[];
 }
 type BoxIndex = VectorFactIndex<'box'>;
+type Style = Record<string, unknown>;
 const dimensions = ['width', 'height'] as const;
 const hasOutside = (box: BoxEvidence): box is BoxEvidence & { outside: NonNullable<BoxEvidence['outside']> } =>
   Boolean(box.outside);
@@ -18,6 +19,47 @@ const hasOutside = (box: BoxEvidence): box is BoxEvidence & { outside: NonNullab
 // A mask that clips nothing visible must not add corner clipping to an unrelated
 // plate. Only the new covering-image fallback uses this proof; an already declared
 // radius keeps the original clip gate.
+const parseUniformRadius = (value: unknown): number | null => {
+  if (value === undefined || value === null || value === '') return 0;
+  if (typeof value === 'number') return finite(value) && value >= 0 ? value : null;
+  if (typeof value !== 'string' || /[%/]/.test(value)) return null;
+  const tokens = value.trim().split(/\s+/);
+  if (!tokens.length || tokens.length > 4) return null;
+  const values: number[] = [];
+  for (const token of tokens) {
+    const match = /^(\d+(?:\.\d+)?)(?:px)?$/.exec(token);
+    if (!match) return null;
+    const radius = Number(match[1]);
+    if (!finite(radius) || radius < 0) return null;
+    values.push(radius);
+  }
+  return values.every((radius) => Math.abs(radius - values[0]) <= 1e-6) ? values[0] : null;
+};
+const round6 = (value: number) => Math.round(value * 1e6) / 1e6;
+const noClipping = (style: Style) =>
+  [style.overflow, style.overflowX, style.overflowY].every(
+    (value) => value === undefined || value === null || value === '' || value === 'visible'
+  );
+const noShadow = (style: Style) =>
+  style.boxShadow === undefined || style.boxShadow === null || style.boxShadow === '' || style.boxShadow === 'none';
+const hasNeutralBackground = (style: Style) => {
+  const color = style.backgroundColor;
+  const transparentColor =
+    color === undefined ||
+    color === null ||
+    color === '' ||
+    color === 'transparent' ||
+    /^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*0(?:\.0+)?\s*\)$/.test(String(color).trim());
+  return (
+    transparentColor &&
+    [style.background, style.backgroundImage].every(
+      (value) => value === undefined || value === null || value === '' || value === 'none'
+    )
+  );
+};
+const hasCenteredBackground = (style: Style, centered: NonNullable<BoxEvidence['centered']>) =>
+  centered.transparent === true ? hasNeutralBackground(style) : isOpaqueSolidColor(style.backgroundColor);
+
 const provesOverflow = (node: SourceBoxNode, bounds: NonNullable<SourceBoxNode['bounds']>) => {
   if (![bounds.left, bounds.top, bounds.width, bounds.height].every(finite)) return false;
   const left = bounds.left as number,
@@ -83,6 +125,7 @@ export const resolveSourceBox = (node: SourceBoxNode, index: BoxIndex | null | u
     radius?: number;
     centeredBorder?: string;
     centeredOuterShadow?: string;
+    centeredDecoration?: Record<string, unknown>;
   } = {};
   const border: RegExpExecArray | null = Reflect.apply(
     RegExp.prototype.exec,
@@ -93,7 +136,7 @@ export const resolveSourceBox = (node: SourceBoxNode, index: BoxIndex | null | u
     same &&
     box.centered &&
     border &&
-    isOpaqueSolidColor(style.backgroundColor) &&
+    hasCenteredBackground(style, box.centered) &&
     close(Number(border[1]), box.centered.width)
   ) {
     const tokens = border[2].split(',').map((v) => Number(v.trim()));
@@ -102,8 +145,43 @@ export const resolveSourceBox = (node: SourceBoxNode, index: BoxIndex | null | u
       tokens.every((v) => Number.isFinite(v)) &&
       tokens.every((v, i) => close(v, box.centered?.color[i]))
     ) {
-      result.centeredBorder = `1px solid rgba(${tokens[0]}, ${tokens[1]}, ${tokens[2]}, 0.5)`;
-      result.centeredOuterShadow = `0 0 0 1px rgba(${tokens[0]}, ${tokens[1]}, ${tokens[2]}, 0.5)`;
+      const width = box.centered.width;
+      const radius = parseUniformRadius(style.borderRadius);
+      const bounds = node.bounds;
+      if (
+        box.centered.imageSize === true &&
+        noClipping(style) &&
+        noShadow(style) &&
+        !box.clip &&
+        radius !== null &&
+        bounds &&
+        finite(bounds.width) &&
+        finite(bounds.height) &&
+        bounds.width > 0 &&
+        bounds.height > 0
+      ) {
+        const boxWidth = round6(bounds.width);
+        const boxHeight = round6(bounds.height);
+        const outerWidth = round6(boxWidth + 2 * width);
+        const outerHeight = round6(boxHeight + 2 * width);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${outerWidth}" height="${outerHeight}" viewBox="0 0 ${outerWidth} ${outerHeight}"><rect x="${width}" y="${width}" width="${boxWidth}" height="${boxHeight}"${radius > 0 ? ` rx="${round6(radius)}"` : ''} fill="none" stroke="rgb(${tokens[0]},${tokens[1]},${tokens[2]})" stroke-width="${width}"/></svg>`;
+        result.centeredBorder = `${width}px solid transparent`;
+        result.centeredDecoration = {
+          position: 'absolute',
+          left: -2 * width,
+          top: -2 * width,
+          width: outerWidth,
+          height: outerHeight,
+          background: `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg).replace(/\(/g, '%28').replace(/\)/g, '%29')}") 0 0 / 100% 100% no-repeat`,
+          backgroundSize: '100% 100%',
+          pointerEvents: 'none',
+          zIndex: -1,
+          boxSizing: 'border-box',
+        };
+      } else {
+        result.centeredBorder = `1px solid rgba(${tokens[0]}, ${tokens[1]}, ${tokens[2]}, 0.5)`;
+        result.centeredOuterShadow = `0 0 0 1px rgba(${tokens[0]}, ${tokens[1]}, ${tokens[2]}, 0.5)`;
+      }
     }
   }
   if (

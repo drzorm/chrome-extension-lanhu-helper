@@ -1,8 +1,14 @@
 import { resolveStyleImageReferences } from '../assets/image-references.mts';
 import { appendImageProcess } from '../assets/image-url.mts';
 import type { DdsNode as SourceNode } from '../source/adapters/dds-conversion.mts';
-import { activeGroupOpacity } from '../source/group-opacity.mts';
-import type { VectorAliasIndex, VectorFactIndex, VectorIndex } from '../source/vector-index.mts';
+import {
+  activeGroupOpacity,
+  appliedGroupOpacityOn,
+  GROUP_OPACITY_FACTS,
+  type GroupOpacityFacts,
+  markGroupOpacityApplied,
+} from '../source/group-opacity.mts';
+import type { VectorAliasIndex, VectorFactIndex } from '../source/vector-index.mts';
 import {
   normalizeBorder,
   normalizeDashBorder,
@@ -18,15 +24,26 @@ import {
   type StyleOptions,
   wireDecorations,
 } from './ir.mts';
+import { resolveExpandedExportBackground } from './rules/layout/expanded-export-background.mts';
+import { resolveGradientBorderShadowBackground } from './rules/layout/gradient-border-shadow-background.mts';
+import { resolveGradientMaskBackground } from './rules/layout/gradient-mask-background.mts';
 import { resolveInlineSvgSlice } from './rules/layout/inline-svg-slice.mts';
 import { applyInnerGlow } from './rules/layout/inner-glow.mts';
 import { applyNthConfig } from './rules/layout/loop-gutters.mts';
+import { applyLoopItemStyle } from './rules/layout/loop-item-style.mts';
+import { resolveOuterGradientBorderBackground } from './rules/layout/outer-gradient-border-background.mts';
+import { resolvePlainGradientBorderBackground } from './rules/layout/plain-gradient-border-background.mts';
+import { resolveRoundedBackgroundImage } from './rules/layout/rounded-background-image.mts';
 import { resolveSolidBackgroundImage } from './rules/layout/solid-background-image.mts';
+import { collapseDashedThinBorderPaint } from './rules/paint/border-equivalence.mts';
+import { resolveCircleBorderShadow } from './rules/paint/circle-border-shadow.mts';
 import { applyClippedPeerBitmap } from './rules/paint/clipped-peer-bitmap.mts';
 import type { ExportEvidence } from './rules/paint/export-consumption.mts';
+import { resolveInnerGlowSvg } from './rules/paint/inner-glow-svg.mts';
 import { separateReparentedBitmapPaint } from './rules/paint/reparented-bitmap.mts';
+import { resolveShapeLayerPaint } from './rules/paint/shape-layer-paint.mts';
 import type { resolveSourceBackground } from './rules/paint/source-background.mts';
-import { restoreGradientStroke, restoreNotchCard } from './rules/paint/source-decoration.mts';
+import { resolveShapeGroupSvg, restoreGradientStroke, restoreNotchCard } from './rules/paint/source-decoration.mts';
 import { applySourceNoWrap } from './rules/typography/source-nowrap.mts';
 import { isSourceSplitText, normalizeTextRunFont, restoreSplitTextSpacing } from './rules/typography/split-text.mts';
 
@@ -48,7 +65,7 @@ export interface PaintResolvers {
   resolveVectorStyles(style: unknown, index: VectorAliasIndex | null | undefined, original?: Style): Style | null;
   resolveMergedStyles(
     style: unknown,
-    index: VectorIndex | null | undefined,
+    index: VectorFactIndex<'merge'> | null | undefined,
     layerId: unknown,
     original: Style,
     children: SourceNode[] | undefined
@@ -84,7 +101,7 @@ const positioned: readonly unknown[] = ['relative', 'absolute', 'fixed', 'sticky
 // URL keys and asset reading at the composition root.
 export const resolveNodeStyle = (
   node: SourceNode,
-  loopContext: { item?: unknown } | null,
+  loopContext: { item?: unknown; index?: unknown; scoped?: unknown } | null,
   options: StyleOptions,
   {
     resolveSourceBackground,
@@ -96,22 +113,50 @@ export const resolveNodeStyle = (
   }: PaintResolvers
 ): NodeStyleResult => {
   const style = assembleStyle(node, loopContext, options, isSourceSplitText);
+  applyLoopItemStyle(node, loopContext, style, options.layerDataIndex);
   // DDS keeps ancestor group opacity only in the layer tree. Apply the proven
   // product once, on the element that owns the paint: descendants inherit CSS
   // opacity from their parent, so re-applying it to text/children would compound
-  // (0.9703²) and dim them more than the design group does. Never override an
-  // opacity the source style already set.
-  const groupOpacity = typeof node.layerId === 'string' ? activeGroupOpacity?.get(node.layerId) : undefined;
+  // (0.9703²) and dim them more than the design group does. Flattened schema
+  // subtrees may omit the source group node; the WeakMap marker carries the
+  // already-applied product down the DOM so child paint owners do not re-apply
+  // it, while nested groups still apply only the remaining ratio. Never override
+  // an opacity the source style already set.
+  const parentApplied = appliedGroupOpacityOn(options.parentStyle);
+  const groupOpacityFacts = activeGroupOpacity
+    ? undefined
+    : (options.layerDataIndex as GroupOpacityFacts | null | undefined)?.[GROUP_OPACITY_FACTS];
+  const groupOpacity =
+    typeof node.layerId === 'string' || typeof node.layerId === 'number'
+      ? (activeGroupOpacity ?? groupOpacityFacts)?.get(String(node.layerId))
+      : undefined;
   // hasOwn does not invoke getters, so the style read trace stays unchanged.
-  const ownsPaint = Object.hasOwn(style, 'background') || Object.hasOwn(style, 'backgroundColor');
-  if (
-    ownsPaint &&
-    typeof groupOpacity === 'number' &&
-    groupOpacity > 0 &&
-    groupOpacity < 1 &&
-    style.opacity === undefined
-  )
-    style.opacity = groupOpacity;
+  // A text leaf with an explicit color paints glyphs even when the schema has
+  // flattened away the raw ancestor group node; color is a paint owner too.
+  // Loop templates are resolved later against their bound item text because one
+  // template layerId may alias only one raw loop item's opacity.
+  const ownsPaint =
+    Object.hasOwn(style, 'background') ||
+    Object.hasOwn(style, 'backgroundColor') ||
+    (Object.hasOwn(style, 'color') && !loopContext) ||
+    (Object.hasOwn(style, 'border') && !Object.hasOwn(style, 'backgroundImage'));
+  const groupProduct =
+    typeof groupOpacity === 'number' && groupOpacity > 0 && groupOpacity < 1 ? groupOpacity : undefined;
+  let appliedProduct = parentApplied;
+  if (parentApplied !== undefined) {
+    const extra = groupProduct === undefined ? 1 : groupProduct / parentApplied;
+    if (extra < 1 && extra >= 0 && ownsPaint && style.opacity === undefined) {
+      style.opacity = extra;
+      appliedProduct = groupProduct;
+    }
+  } else if (groupProduct !== undefined && ownsPaint && style.opacity === undefined) {
+    style.opacity = groupProduct;
+    appliedProduct = groupProduct;
+  }
+  const finish = (result: NodeStyleResult): NodeStyleResult => {
+    if (appliedProduct !== undefined) markGroupOpacityApplied(result.style, appliedProduct);
+    return result;
+  };
 
   applyNthConfig(node, options, style);
   normalizeFlexAlignment(style);
@@ -127,6 +172,7 @@ export const resolveNodeStyle = (
         parentStyle: options.parentStyle,
       })
     : null;
+  collapseDashedThinBorderPaint(style);
   for (const key of ['border', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft', 'outline']) {
     if (Object.hasOwn(style, key)) style[key] = normalizeDashBorder(style[key]);
   }
@@ -146,14 +192,14 @@ export const resolveNodeStyle = (
         options.imageFormat
       )}") 100% no-repeat`,
     };
-    return {
+    return finish({
       style: { ...resolved, ...paint },
       convertedFrom: {
         sourceImage: background.sourceImage,
         sourceStyle: { ...style },
         ...(background.exportLayerId ? { exportLayerId: background.exportLayerId } : {}),
       },
-    };
+    });
   }
   const exported =
     !loopContext &&
@@ -185,7 +231,7 @@ export const resolveNodeStyle = (
       ])
         delete nextStyle[key];
       if (!positioned.includes(nextStyle.position)) nextStyle.position = 'relative';
-      return {
+      return finish({
         style: nextStyle,
         flattened: true,
         convertedFrom,
@@ -201,33 +247,110 @@ export const resolveNodeStyle = (
             backgroundSize: '100% 100%',
           },
         ]),
-      };
+      });
     }
     const nextStyle = { ...resolved };
     delete nextStyle.backgroundImage;
-    return { style: { ...nextStyle, background: `url("${image}") 100% no-repeat` }, flattened: true, convertedFrom };
+    return finish({
+      style: { ...nextStyle, background: `url("${image}") 100% no-repeat` },
+      flattened: true,
+      convertedFrom,
+    });
   }
   const reparented = !loopContext && separateReparentedBitmapPaint(node, resolved, options);
   if (reparented)
-    return {
+    return finish({
       ...reparented,
       decorations: compiledDecorations('reparentedBitmap', reparented.decorations),
-    };
+    });
   // Do not flatten multiple independent background declarations or layers.
   const keys = ['background', 'backgroundImage'].filter(
     (key) => typeof style[key] === 'string' && style[key].includes('url(')
   );
   if (keys.length !== 1) {
     if (applyClippedPeerBitmap(node, resolved, options))
-      return { style: resolved, ...(restoredChildren ? { restoredChildren } : {}) };
-    return {
-      style: restoreGradientStroke(node, resolved, options) || resolved,
-      ...(restoredChildren ? { restoredChildren } : {}),
-    };
+      return finish({ style: resolved, ...(restoredChildren ? { restoredChildren } : {}) });
+    const restored = restoreGradientStroke(node, resolved, options);
+    if (restored) return finish({ style: restored, ...(restoredChildren ? { restoredChildren } : {}) });
+    const plainGradientBorder =
+      keys.length === 0 ? resolvePlainGradientBorderBackground(node, options.layerDataIndex, style, resolved) : null;
+    if (plainGradientBorder)
+      return finish({ ...plainGradientBorder, ...(restoredChildren ? { restoredChildren } : {}) });
+    const circleBorder =
+      keys.length === 0 ? resolveCircleBorderShadow(node, options.layerDataIndex, style, resolved) : null;
+    if (circleBorder) return finish({ ...circleBorder, ...(restoredChildren ? { restoredChildren } : {}) });
+    const outerGradientBorder =
+      keys.length === 0 ? resolveOuterGradientBorderBackground(node, options.layerDataIndex, style, resolved) : null;
+    if (outerGradientBorder)
+      return finish({ ...outerGradientBorder, ...(restoredChildren ? { restoredChildren } : {}) });
+    return finish({ style: resolved, ...(restoredChildren ? { restoredChildren } : {}) });
   }
   const notchCard = restoreNotchCard(node, style, resolved, options);
-  if (notchCard) return { ...notchCard, decorations: compiledDecorations('notch', notchCard.decorations) };
+  if (notchCard) return finish({ ...notchCard, decorations: compiledDecorations('notch', notchCard.decorations) });
   const key = keys[0];
+  const roundedPaint = resolveRoundedBackgroundImage(node, options.layerDataIndex, style, key);
+  if (roundedPaint) {
+    const nextStyle = { ...resolved, ...roundedPaint };
+    for (const name of ['background', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat'])
+      if (!Object.hasOwn(roundedPaint, name)) delete nextStyle[name];
+    return finish({
+      style: nextStyle,
+      convertedFrom: {
+        sourceImage: /url\(\s*(['"]?)(.*?)\1\s*\)/.exec(style[key] as string)?.[2],
+        sourceStyle: { ...style },
+      },
+    });
+  }
+  const gradientMask = resolveGradientMaskBackground(node, options.layerDataIndex, style, key);
+  if (gradientMask) {
+    const nextStyle = { ...resolved };
+    for (const name of ['background', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat'])
+      delete nextStyle[name];
+    Object.assign(nextStyle, gradientMask);
+    return finish({
+      style: nextStyle,
+      convertedFrom: {
+        sourceImage: /url\(\s*(['"]?)(.*?)\1\s*\)/.exec(style[key] as string)?.[2],
+        sourceStyle: { ...style },
+      },
+      ...(restoredChildren ? { restoredChildren } : {}),
+    });
+  }
+  const gradientBorderShadow = resolveGradientBorderShadowBackground(
+    node,
+    options.layerDataIndex,
+    style,
+    resolved,
+    key
+  );
+  if (gradientBorderShadow) {
+    return finish({
+      style: gradientBorderShadow.style,
+      convertedFrom: gradientBorderShadow.convertedFrom,
+      decorations: compiledDecorations('gradientBorderShadow', [gradientBorderShadow.decoration]),
+      ...(restoredChildren ? { restoredChildren } : {}),
+    });
+  }
+  const shapeLayerPaint = resolveShapeLayerPaint(node, options.layerDataIndex, style, resolved, key);
+  if (shapeLayerPaint) {
+    return finish({
+      style: shapeLayerPaint.style,
+      convertedFrom: shapeLayerPaint.convertedFrom,
+      ...(shapeLayerPaint.decorations?.length
+        ? { decorations: compiledDecorations('shapeLayerPaint', shapeLayerPaint.decorations) }
+        : {}),
+      ...(restoredChildren ? { restoredChildren } : {}),
+    });
+  }
+  const expandedExport = resolveExpandedExportBackground(node, options.layerDataIndex, style, resolved, key);
+  if (expandedExport) {
+    return finish({
+      style: expandedExport.style,
+      convertedFrom: expandedExport.convertedFrom,
+      decorations: compiledDecorations('expandedExportBackground', [expandedExport.decoration]),
+      ...(restoredChildren ? { restoredChildren } : {}),
+    });
+  }
   // Conversion may replace a shorthand and reset its color. Keep independent background
   // paint untouched until the converter can preserve its compositing with translucent images.
   const independentPaint = [
@@ -239,10 +362,13 @@ export const resolveNodeStyle = (
       (value) => value !== undefined && value !== null && value !== '' && value !== 'none' && value !== 'transparent'
     )
   )
-    return { style: resolved };
+    return finish({ style: resolved });
   const factPaint =
     resolveSolidBackgroundImage(node, options.layerDataIndex, style, key) ||
-    resolveInlineSvgSlice(node, options.layerDataIndex, style, key);
+    resolveRoundedBackgroundImage(node, options.layerDataIndex, style, key) ||
+    resolveInlineSvgSlice(node, options.layerDataIndex, style, key) ||
+    resolveShapeGroupSvg(node, options.layerDataIndex, style, key) ||
+    resolveInnerGlowSvg(node, options.layerDataIndex, style, key);
   if (factPaint) {
     const nextStyle = { ...resolved, ...factPaint };
     if (!Object.hasOwn(factPaint, 'background')) delete nextStyle.background;
@@ -251,13 +377,13 @@ export const resolveNodeStyle = (
     delete nextStyle.backgroundPosition;
     delete nextStyle.backgroundRepeat;
     if (!Object.hasOwn(factPaint, 'backgroundColor')) delete nextStyle.backgroundColor;
-    return {
+    return finish({
       style: nextStyle,
       convertedFrom: {
         sourceImage: /url\(\s*(['"]?)(.*?)\1\s*\)/.exec(style[key] as string)?.[2],
         sourceStyle: { ...style },
       },
-    };
+    });
   }
   const vectorStyles =
     resolveVectorStyles(style[key], options.layerDataIndex, style) ||
@@ -275,11 +401,11 @@ export const resolveNodeStyle = (
     // when no other source paint is proven for this node; dropping it keeps the node,
     // its box and its children untouched.
     const unpainted = !loopContext && resolveUnpaintedBackground(node, options.layerDataIndex, options.sourceSchema);
-    if (!unpainted) return { style: resolved };
+    if (!unpainted) return finish({ style: resolved });
     const nextStyle = { ...resolved };
     for (const k of ['background', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat'])
       delete nextStyle[k];
-    return {
+    return finish({
       style: nextStyle,
       emptyPaint: true,
       convertedFrom: {
@@ -287,7 +413,7 @@ export const resolveNodeStyle = (
         sourceBackgroundSize: style.backgroundSize,
         sourceStyle: { ...style },
       },
-    };
+    });
   }
   delete resolved.background;
   delete resolved.backgroundImage;
@@ -295,7 +421,7 @@ export const resolveNodeStyle = (
   delete resolved.backgroundPosition;
   delete resolved.backgroundRepeat;
   const { decorationNodes, ...paintStyles } = vectorStyles;
-  return {
+  return finish({
     style: { ...resolved, ...paintStyles, ...(style.boxSizing !== undefined ? { boxSizing: style.boxSizing } : {}) },
     emptyPaint: Object.keys(vectorStyles).length === 0,
     convertedFrom: {
@@ -316,5 +442,5 @@ export const resolveNodeStyle = (
           )
         : []
     ),
-  };
+  });
 };

@@ -1,0 +1,361 @@
+{
+  "info": [
+    {
+      "id": "ps-titlebar",
+      "type": "layerSection",
+      "name": "弹框标题",
+      "visible": true,
+      "clipped": false,
+      "blendOptions": { "mode": "passThrough" },
+      "generatorSettings": false,
+      "layers": [
+        {
+          "id": "ps-titlebar-bar",
+          "type": "shapeLayer",
+          "name": "竖-短",
+          "visible": true,
+          "clipped": false,
+          "fill": {
+            "dither": true,
+            "reverse": false,
+            "angle": { "value": -90, "units": "angleUnit" },
+            "type": "linear",
+            "align": true,
+            "scale": { "value": 100, "units": "percentUnit" },
+            "offset": {
+              "horizontal": { "value": 0, "units": "percentUnit" },
+              "vertical": { "value": 0, "units": "percentUnit" }
+            },
+            "gradient": {
+              "name": "自定",
+              "gradientForm": "customStops",
+              "colors": [
+                {
+                  "color": { "red": 11.0037, "green": 183.001, "blue": 223.997 },
+                  "location": 1268,
+                  "midpoint": 50
+                },
+                {
+                  "color": { "red": 213.997, "green": 243, "blue": 249.996 },
+                  "location": 4096,
+                  "midpoint": 50
+                }
+              ],
+              "transparency": [
+                { "opacity": { "value": 100, "units": "percentUnit" }, "location": 0, "midpoint": 50 },
+                { "opacity": { "value": 100, "units": "percentUnit" }, "location": 4096, "midpoint": 50 }
+              ]
+            },
+            "class": "gradientLayer"
+          },
+          "strokeStyle": {
+            "strokeStyleVersion": 2,
+            "strokeEnabled": false,
+            "fillEnabled": true,
+            "strokeStyleLineWidth": 0.5,
+            "strokeStyleLineDashOffset": { "value": 0, "units": "pointsUnit" },
+            "strokeStyleMiterLimit": 100,
+            "strokeStyleLineCapType": "strokeStyleButtCap",
+            "strokeStyleLineJoinType": "strokeStyleMiterJoin",
+            "strokeStyleLineAlignment": "strokeStyleAlignCenter",
+            "strokeStyleScaleLock": false,
+            "strokeStyleStrokeAdjust": false,
+            "strokeStyleBlendMode": "normal",
+            "strokeStyleOpacity": { "value": 100, "units": "percentUnit" },
+            "strokeStyleContent": { "color": { "red": 0, "green": 0, "blue": 0 } },
+            "strokeStyleResolution": 72
+          },
+          "generatorSettings": false,
+          "path": {
+            "pathComponents": [
+              {
+                "shapeOperation": "add",
+                "subpathListKey": [
+                  {
+                    "closedSubpath": true,
+                    "points": [
+                      { "anchor": { "x": 130, "y": 60.012 } },
+                      { "anchor": { "x": 136, "y": 60.012 } },
+                      { "anchor": { "x": 136, "y": 83.012 } },
+                      { "anchor": { "x": 130, "y": 83.012 } }
+                    ]
+                  }
+                ],
+                "origin": { "type": "rect", "bounds": { "top": 60, "left": 130, "bottom": 83, "right": 136 } }
+              }
+            ],
+            "bounds": { "top": 60, "left": 130, "bottom": 83, "right": 136 },
+            "defaultFill": false
+          },
+          "isAsset": false,
+          "isSlice": false,
+          "_orgBounds": { "top": 60, "left": 130, "bottom": 83, "right": 136 },
+          "width": 6,
+          "height": 23,
+          "top": 60,
+          "left": 130
+        },
+        {
+          "id": "ps-titlebar-line",
+          "type": "shapeLayer",
+          "name": "线",
+          "visible": true,
+          "clipped": false,
+          "fill": {
+            "dither": true,
+            "reverse": false,
+            "angle": { "value": 0, "units": "angleUnit" },
+            "type": "linear",
+            "align": true,
+            "scale": { "value": 100, "units": "percentUnit" },
+            "offset": {
+              "horizontal": { "value": 0, "units": "percentUnit" },
+              "vertical": { "value": 0, "units": "percentUnit" }
+            },
+            "gradient": {
+              "name": "自定",
+              "gradientForm": "customStops",
+              "colors": [
+                {
+                  "color": { "red": 11.0037, "green": 183.001, "blue": 223.997 },
+                  "location": 0,
+                  "midpoint": 50
+                },
+                {
+                  "color": { "red": 213.997, "green": 243, "blue": 249.996 },
+                  "location": 4096,
+                  "midpoint": 50
+                }
+              ],
+              "transparency": [
+                { "opacity": { "value": 100, "units": "percentUnit" }, "location": 0, "midpoint": 50 },
+                { "opacity": { "value": 0, "units": "percentUnit" }, "location": 4096, "midpoint": 50 }
+              ]
+            },
+            "class": "gradientLayer"
+          },
+          "strokeStyle": {
+            "strokeStyleVersion": 2,
+            "strokeEnabled": true,
+            "fillEnabled": false,
+            "strokeStyleLineWidth": 1,
+            "strokeStyleLineDashOffset": { "value": 0, "units": "pointsUnit" },
+            "strokeStyleMiterLimit": 100,
+            "strokeStyleLineCapType": "strokeStyleButtCap",
+            "strokeStyleLineJoinType": "strokeStyleMiterJoin",
+            "strokeStyleLineAlignment": "strokeStyleAlignInside",
+            "strokeStyleScaleLock": false,
+            "strokeStyleStrokeAdjust": false,
+            "strokeStyleBlendMode": "normal",
+            "strokeStyleOpacity": { "value": 100, "units": "percentUnit" },
+            "strokeStyleContent": {
+              "dither": true,
+              "reverse": false,
+              "angle": { "value": 0, "units": "angleUnit" },
+              "type": "linear",
+              "align": true,
+              "scale": { "value": 100, "units": "percentUnit" },
+              "offset": {
+                "horizontal": { "value": 0, "units": "percentUnit" },
+                "vertical": { "value": 0, "units": "percentUnit" }
+              },
+              "gradient": {
+                "name": "自定",
+                "gradientForm": "customStops",
+                "colors": [
+                  {
+                    "color": { "red": 11.0037, "green": 183.001, "blue": 223.997 },
+                    "location": 0,
+                    "midpoint": 50
+                  },
+                  {
+                    "color": { "red": 213.997, "green": 243, "blue": 249.996 },
+                    "location": 4096,
+                    "midpoint": 50
+                  }
+                ],
+                "transparency": [
+                  { "opacity": { "value": 100, "units": "percentUnit" }, "location": 0, "midpoint": 50 },
+                  { "opacity": { "value": 0, "units": "percentUnit" }, "location": 4096, "midpoint": 50 }
+                ]
+              }
+            },
+            "strokeStyleResolution": 72
+          },
+          "generatorSettings": false,
+          "layerEffects": {
+            "masterFXSwitch": false,
+            "innerGlow": {
+              "enabled": true,
+              "present": true,
+              "showInDialog": true,
+              "mode": "overlay",
+              "color": { "red": 255, "green": 255, "blue": 255 },
+              "opacity": { "value": 100, "units": "percentUnit" },
+              "glowTechnique": "softMatte",
+              "chokeMatte": 0,
+              "blur": 12,
+              "noise": { "value": 0, "units": "percentUnit" },
+              "shadingNoise": { "value": 0, "units": "percentUnit" },
+              "antiAlias": false,
+              "inputRange": { "value": 50, "units": "percentUnit" },
+              "innerGlowSource": "edgeGlow"
+            }
+          },
+          "path": {
+            "pathComponents": [
+              {
+                "shapeOperation": "add",
+                "subpathListKey": [
+                  {
+                    "closedSubpath": true,
+                    "points": [
+                      { "anchor": { "x": 112.079, "y": 50.009 } },
+                      { "anchor": { "x": 400, "y": 50.009 } },
+                      { "anchor": { "x": 400, "y": 89.992 } },
+                      { "anchor": { "x": 100, "y": 89.992 } },
+                      { "anchor": { "x": 100, "y": 62.061 } }
+                    ]
+                  }
+                ],
+                "origin": { "type": "rect", "bounds": { "top": 50, "left": 100, "bottom": 90, "right": 400 } }
+              }
+            ],
+            "bounds": { "top": 50, "left": 100, "bottom": 90, "right": 400 },
+            "defaultFill": false
+          },
+          "isAsset": false,
+          "isSlice": false,
+          "_orgBounds": { "top": 50, "left": 100, "bottom": 90, "right": 400 },
+          "width": 300,
+          "height": 40,
+          "top": 50,
+          "left": 100
+        },
+        {
+          "id": "ps-titlebar-fill",
+          "type": "shapeLayer",
+          "name": "框",
+          "visible": true,
+          "clipped": false,
+          "blendOptions": { "fillOpacity": { "value": 0, "units": "percentUnit" } },
+          "fill": { "color": { "red": 255, "green": 255, "blue": 255 }, "class": "solidColorLayer" },
+          "generatorSettings": false,
+          "layerEffects": {
+            "gradientFill": {
+              "enabled": true,
+              "present": true,
+              "showInDialog": true,
+              "mode": "normal",
+              "opacity": { "value": 100, "units": "percentUnit" },
+              "gradient": {
+                "name": "自定",
+                "gradientForm": "customStops",
+                "colors": [
+                  {
+                    "color": { "red": 13.9998, "green": 199.001, "blue": 239 },
+                    "location": 0,
+                    "midpoint": 50
+                  },
+                  {
+                    "color": { "red": 13.9998, "green": 199.001, "blue": 239 },
+                    "location": 4096,
+                    "midpoint": 50
+                  }
+                ],
+                "transparency": [
+                  { "opacity": { "value": 40, "units": "percentUnit" }, "location": 0, "midpoint": 50 },
+                  { "opacity": { "value": 0, "units": "percentUnit" }, "location": 4096, "midpoint": 50 }
+                ]
+              },
+              "angle": { "value": 0, "units": "angleUnit" },
+              "type": "linear",
+              "reverse": false,
+              "dither": false,
+              "align": true,
+              "scale": { "value": 100, "units": "percentUnit" },
+              "offset": {
+                "horizontal": { "value": 0, "units": "percentUnit" },
+                "vertical": { "value": 0, "units": "percentUnit" }
+              }
+            }
+          },
+          "path": {
+            "pathComponents": [
+              {
+                "shapeOperation": "add",
+                "subpathListKey": [
+                  {
+                    "closedSubpath": true,
+                    "points": [
+                      { "anchor": { "x": 111.991, "y": 50.009 } },
+                      { "anchor": { "x": 400, "y": 50.009 } },
+                      { "anchor": { "x": 400, "y": 89.992 } },
+                      { "anchor": { "x": 100, "y": 89.992 } },
+                      { "anchor": { "x": 100, "y": 62.079 } }
+                    ]
+                  }
+                ],
+                "origin": { "type": "rect", "bounds": { "top": 50, "left": 100, "bottom": 90, "right": 400 } }
+              }
+            ],
+            "bounds": { "top": 50, "left": 100, "bottom": 90, "right": 400 },
+            "defaultFill": false
+          },
+          "isAsset": false,
+          "isSlice": false,
+          "_orgBounds": { "top": 50, "left": 100, "bottom": 90, "right": 400 },
+          "width": 300,
+          "height": 40,
+          "top": 50,
+          "left": 100
+        }
+      ],
+      "isAsset": false,
+      "isSlice": false,
+      "_orgBounds": { "top": 50, "left": 100, "bottom": 90, "right": 400 },
+      "width": 300,
+      "height": 40,
+      "top": 50,
+      "left": 100,
+      "images": {},
+      "realFrame": { "left": 100, "top": 50, "width": 300, "height": 40 },
+      "ddsImages": { "orgUrl": "https://assets.test/ps-titlebar.png", "base": "Web @1x" },
+      "hasExportDDSImage": true
+    }
+  ],
+  "schema": {
+    "type": "lanhupage",
+    "layerId": "ps-board",
+    "children": [
+      {
+        "type": "lanhublock",
+        "layerId": "ps-titlebar",
+        "rowDims": { "left": 100, "top": 50, "width": 300, "height": 40 },
+        "style": {
+          "zIndex": 9,
+          "position": "static",
+          "left": 100,
+          "top": 50,
+          "width": 300,
+          "height": 40,
+          "background": "url(https://assets.test/ps-titlebar.png) 100% no-repeat",
+          "backgroundSize": "100% 100%",
+          "marginTop": 0
+        },
+        "props": {
+          "className": "titlebar",
+          "style": {
+            "width": 300,
+            "height": 40,
+            "background": "url(https://assets.test/ps-titlebar.png) 100% no-repeat",
+            "backgroundSize": "100% 100%",
+            "flexDirection": "row",
+            "display": "flex"
+          }
+        },
+        "children": []
+      }
+    ]
+  }
+}

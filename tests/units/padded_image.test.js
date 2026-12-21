@@ -275,3 +275,104 @@ test('PS padded export proof rejects clipping masks, tight exports, foreign geom
   }
 });
 
+// PS slice assets export realFrame pixels 1:1 (48×49) while the DDS schema keeps
+// the logical 48×48 box at fractional local top 218.5. The export paints at its
+// own frame without reflowing the flex slot.
+const sliceFixture = () => {
+  const url = 'https://assets.test/close-slice.png';
+  const layer = {
+    id: 'close-slice', type: 'layerSection', name: '关闭', visible: true, clipped: false,
+    blendOptions: { mode: 'passThrough' }, layers: [], isAsset: true, isSlice: true,
+    _orgBounds: { top: 2521.53, left: 4814, bottom: 2569.53, right: 4862 },
+    left: 4814, top: 218.5, width: 48, height: 48,
+    images: { svg: 'https://assets.test/close-slice.svg' },
+    ddsImages: { orgUrl: url, base: 'Web @1x' },
+    realFrame: { left: 4814, top: 218, width: 48, height: 49 },
+    hasExportDDSImage: true,
+  };
+  const image = {
+    id: 'close-slice-image', layerId: layer.id, type: 'lanhuimage',
+    rowDims: { left: 4814, top: 218, width: 48, height: 48 },
+    style: { zIndex: 14 }, data: { value: url }, props: { src: url,
+      style: { width: 48, height: 48, margin: '32px 56px 0 1774px' } },
+  };
+  return {
+    layer, image,
+    data: { info: [layer] },
+    schema: { type: 'lanhublock',
+      props: { style: { display: 'flex', flexDirection: 'row', width: 2800, height: 114 } },
+      children: [image] },
+  };
+};
+const renderSlice = (f) => buildTreeData(f.schema, normalizeImageData(f.data),
+  { layerDataIndex: buildLayerDataIndex(f.data) })[0].children[0];
+
+test('PS slice exports paint their 1:1 realFrame without changing the logical flex box', () => {
+  const f = sliceFixture();
+  const before = JSON.stringify(f);
+  const node = renderSlice(f);
+  assert.equal(node.type, 'block');
+  assert.equal(node.id, f.image.id);
+  assert.equal(node.layerId, f.layer.id);
+  assert.deepEqual(node.bounds, f.image.rowDims);
+  assert.equal(node.style.width, 48);
+  assert.equal(node.style.height, 48);
+  assert.equal(node.style.margin, f.image.props.style.margin);
+  assert.equal(node.style.position, 'relative');
+  assert.equal(node.style.minWidth, 48);
+  assert.equal(node.src, undefined);
+  assert.equal(node.convertedFrom.sourceImage, f.image.data.value);
+  assert.equal(node.children.length, 1);
+  assert.deepEqual(node.children[0].style, {
+    boxSizing: 'border-box', position: 'absolute', left: 0, top: 0,
+    width: 48, height: 49, pointerEvents: 'none',
+    background: `url("${f.image.data.value}") 0 0 / 100% 100% no-repeat`,
+  });
+  assert.equal(JSON.stringify(f), before);
+});
+
+test('PS slice export proof rejects non-slice, unstable, uncovered and mismatched frames', () => {
+  for (const change of [
+    f => { f.layer.isSlice = false; },
+    f => { f.layer.isAsset = false; },
+    f => { f.layer.hasExportDDSImage = false; },
+    f => { f.layer.clipped = true; },
+    f => { f.layer.layers = [{ id: 'child' }]; },
+    f => { f.layer.blendOptions = { mode: 'multiply' }; },
+    f => { f.layer.blendOptions = { mode: 'passThrough', opacity: { value: 50, units: 'percentUnit' } }; },
+    f => { f.layer.rotation = 5; },
+    f => { f.layer.isFlippedHorizontal = true; },
+    f => { f.layer.isClippingMask = true; },
+    f => { f.layer.shouldBreakMaskChain = true; },
+    f => { f.layer.visible = false; },
+    f => { f.layer.ddsImages.orgUrl = 'http://assets.test/insecure.png'; },
+    f => { f.layer._orgBounds.right += 1; },
+    f => { f.layer.realFrame.left = 4815; },
+    f => { f.layer.realFrame = { left: 4814, top: 218.5, width: 48, height: 49 }; },
+    f => { f.layer.realFrame = { left: 4814, top: 218.5, width: 48, height: 48 }; },
+    f => { f.layer.top = 218; f.layer.realFrame = { left: 4814, top: 218, width: 48, height: 48 }; },
+    f => { f.image.rowDims.top += 2; },
+    f => { f.image.data.value = 'https://assets.test/other.png'; },
+    f => { f.image.rowDims.width = 49; },
+    f => { f.image.props.style.objectFit = 'contain'; },
+    f => { f.image.props.style.border = '1px solid red'; },
+    f => { f.image.loopType = true; },
+    f => { f.schema.props.style.display = 'block'; },
+  ]) {
+    const f = sliceFixture(); change(f);
+    assert.equal(renderSlice(f).type, 'image', change.toString());
+  }
+});
+
+test('PS slice export proof publishes identical repeated aliases and tombstones conflicts', () => {
+  const identical = sliceFixture();
+  identical.data.info.push(structuredClone(identical.layer));
+  assert.equal(renderSlice(identical).type, 'block');
+
+  const conflict = sliceFixture();
+  const duplicate = structuredClone(conflict.layer);
+  duplicate.realFrame = { left: 4814, top: 217, width: 48, height: 50 };
+  conflict.data.info.push(duplicate);
+  assert.equal(renderSlice(conflict).type, 'image');
+});
+

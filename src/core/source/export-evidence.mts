@@ -3,6 +3,8 @@ import { enabledSourceEffects as enabled, type SourceFrame } from './shape-facts
 
 interface Image {
   imageUrl?: unknown;
+  svgUrl?: unknown;
+  isNew?: unknown;
   size?: { width?: unknown; height?: unknown };
 }
 export interface ExportLayer {
@@ -42,6 +44,8 @@ const hasExportFrame = (layer: ExportLayer): layer is ExportLayer & { ddsOriginF
 // Preserve RegExp's coercion without claiming the original URL value is a string.
 const hasHttpsImage = (image: Image | undefined): image is Image =>
   /^https:\/\//.test((image?.imageUrl || '') as string);
+const matchesExportSize = (actual: unknown, expected: number): boolean =>
+  finite(actual) && Math.abs(actual - expected) <= 1e-6;
 
 // A clipping mask paints nothing itself, but DDS merges the clipped group into the node
 // background. Prove the whole group paints nothing instead of trusting that bitmap:
@@ -156,8 +160,8 @@ export const compileExportedSlice = (
     ) ||
     frame.width <= 0 ||
     frame.height <= 0 ||
-    layer.image.size?.width !== frame.width ||
-    layer.image.size?.height !== frame.height ||
+    !matchesExportSize(layer.image.size?.width, frame.width) ||
+    !matchesExportSize(layer.image.size?.height, frame.height) ||
     layer.rotation ||
     layer.isFlippedHorizontal ||
     layer.isFlippedVertical ||
@@ -181,6 +185,12 @@ export const compileExportedSlice = (
     ids.add(current.id);
     return [...new Set([...(current.layers || []), ...(childrenByParent.get(current.id) || [])])].every(visit);
   };
+  const svgPreview =
+    layer.image.isNew === true &&
+    typeof layer.image.svgUrl === 'string' &&
+    layer.image.svgUrl.length > 0 &&
+    typeof layer.ddsImage?.imageUrl === 'string' &&
+    layer.ddsImage.imageUrl !== layer.image.imageUrl;
   return visit(layer)
     ? {
         direct: true,
@@ -189,6 +199,7 @@ export const compileExportedSlice = (
         sourceImage: layer.ddsImage?.imageUrl || layer.image.imageUrl,
         frame,
         layerIds: [...ids],
+        ...(svgPreview ? { svgPreview: true as const } : {}),
       }
     : null;
 };

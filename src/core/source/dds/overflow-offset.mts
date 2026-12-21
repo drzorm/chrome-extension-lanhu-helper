@@ -14,7 +14,8 @@ interface OverflowSource {
 }
 const includes = (values: readonly unknown[], value: unknown): boolean => values.includes(value);
 
-// Restore only a pre-container child with a proven matching main-axis size.
+// Restore only an isolated flow child with a proven matching main-axis size
+// whose source frame overflows before or after the column container.
 export const resolveSourceOverflowOffset = <Child extends OverflowSource>(
   node: (OverflowSource & { children?: Child[] }) | null | undefined
 ): [Child, Record<string, number>][] | null => {
@@ -69,9 +70,10 @@ export const resolveSourceOverflowOffset = <Child extends OverflowSource>(
   // These assertions describe arithmetic operands, not a validated box snapshot.
   if (Math.abs((childBox[main] as number) - (box[main] as number)) > 0.5) return null;
   const delta = Math.round(((childBox[origin] as number) - (box[origin] as number)) * 10000) / 10000;
-  if (delta >= -0.5 || delta <= -Math.min(box[main] as number, 64)) return null;
-  // Centered containers split the negative free space around the margin box, so the
-  // margin has to carry the offset twice to land the child on its source origin.
+  const limit = Math.min(box[main] as number, 64);
+  if ((delta >= -0.5 && delta <= 0.5) || Math.abs(delta) >= limit) return null;
+  // Centered containers split the positive or negative free space around the
+  // margin box, so the margin carries the offset twice to land on source origin.
   const margin = style.justifyContent === 'center' ? delta * 2 : delta;
   return [[child, { [`margin${side}`]: margin }]];
 };

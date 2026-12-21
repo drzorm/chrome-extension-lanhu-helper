@@ -47,4 +47,19 @@ describe('bitmap leaf evidence view', () => {
     source.ddsImage.size.width = 159;
     expect(buildLayerDataIndex({ info: [source] })?.['bitmapLeaf:bitmap']).toBeUndefined();
   });
+
+  it('marks a leaf cropped when its source layer frame differs from the export frame', () => {
+    const source = {
+      ...bitmapLayer(),
+      layerOriginFrame: { x: 10, y: 20, width: 200, height: 120 },
+    };
+    const index = buildLayerDataIndex({ info: [source] });
+    expect(index?.['bitmapLeaf:bitmap']).toMatchObject({
+      frame: source.ddsOriginFrame,
+      image: source.ddsImage.imageUrl,
+      cropped: true,
+    });
+    const fullFrame = { ...source, layerOriginFrame: { ...source.ddsOriginFrame } };
+    expect(buildLayerDataIndex({ info: [fullFrame] })?.['bitmapLeaf:bitmap']).not.toHaveProperty('cropped');
+  });
 });

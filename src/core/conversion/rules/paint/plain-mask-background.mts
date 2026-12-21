@@ -46,6 +46,9 @@ export const resolvePlainMaskBackground = (
     !entry ||
     !style ||
     'kind' in entry ||
+    ('boxShadow' in entry && entry.boxShadow) ||
+    // The mask plate carries one uniform radius; per-corner evidence keeps the bitmap.
+    'radii' in entry ||
     entry.circle ||
     entry.radius <= 0 ||
     entry.color !== 'rgba(255,255,255,1)' ||
@@ -98,5 +101,14 @@ export const resolvePlainMaskBackground = (
     (declaredRadii.length > 0 && !declaredRadii.every((value) => close(value, entry.radius)))
   )
     return null;
-  return { backgroundColor: entry.color, borderRadius: `${entry.radius}px`, overflow: 'hidden' };
+  const autoSized =
+    style.width === undefined || style.width === 'auto' || style.height === undefined || style.height === 'auto';
+  return {
+    backgroundColor: entry.color,
+    borderRadius: `${entry.radius}px`,
+    overflow: 'hidden',
+    // Clipping a flex item changes its automatic minimum size; auto-sized plates
+    // previously kept their content height/width, so pin that shrink behavior.
+    ...(autoSized ? { flexShrink: 0 } : {}),
+  };
 };

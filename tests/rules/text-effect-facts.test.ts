@@ -47,7 +47,7 @@ describe('source text/frame facts are the compiler input contract', () => {
     expectTypeOf<FrameEffectFactRecord['bounds']>().toEqualTypeOf<PsSourceBounds>();
     expectTypeOf<ReturnType<typeof compileTextEffects>>().toEqualTypeOf<Pick<
       TextEffectFactRecord,
-      'gradient' | 'shadow' | 'glow' | 'glowBlocked' | 'frame'
+      'gradient' | 'shadow' | 'glow' | 'glowBlocked' | 'frame' | 'opacity'
     > | null>();
     expectTypeOf<FrameEffectFacts>().toEqualTypeOf<Omit<FrameEffectFactRecord, 'bounds'>>();
     expectTypeOf<EffectFactIndex>().toEqualTypeOf<Pick<VectorFacts, 'frameEffects' | 'textEffects'>>();
@@ -111,6 +111,30 @@ describe('source text/frame facts are the compiler input contract', () => {
     expect(() => compileInsetGradientFrame({ width: '2', color: '1,2,3,1' }, inset)).toThrow(TypeError);
     expect(compileOutsetTextFrame({ width: '3', color: '1,2,3,1' }, text?.frame)).toBeNull();
     expect(compileInsetGradientFrame({ width: '3', color: '1,2,3,1' }, inset)).toBeNull();
+  });
+
+  it('carries only valid PS text layer opacity without requiring layerEffects', () => {
+    expect(
+      compileTextEffects({ type: 'textLayer', blendOptions: { opacity: { value: 60, units: 'percentUnit' } } })
+    ).toEqual({ opacity: 0.6 });
+    expect(
+      compileTextEffects({
+        type: 'textLayer',
+        layerEffects: { gradientFill: gradientFill() },
+        blendOptions: { opacity: { value: 60, units: 'percentUnit' } },
+      })
+    ).toMatchObject({ opacity: 0.6 });
+    for (const blendOptions of [
+      { opacity: { value: 100, units: 'percentUnit' } },
+      { opacity: { value: 0, units: 'percentUnit' } },
+      { opacity: { value: 60, units: 'ratio' } },
+      { opacity: null },
+      { opacity: [] },
+      [],
+      'invalid',
+    ]) {
+      expect(compileTextEffects({ type: 'textLayer', blendOptions }), JSON.stringify(blendOptions)).toBeNull();
+    }
   });
 
   it('retains a changing stop position through the existing JSON match and null arithmetic', () => {

@@ -1,13 +1,17 @@
 import { roundCssLength } from './css-values.mts';
 
 // DDS dash-segment dialect only; unknown border declarations pass through.
+// Accept both a single dash length and comma-separated dash/gap lists
+// (e.g. `0.6px 2,2 rgba(...)`), which Lanhu emits from dashPattern arrays.
 export const normalizeDashBorder = (value: unknown): unknown => {
   if (typeof value !== 'string') return value;
   const match =
-    /^(\d+(?:\.\d+)?(?:px|em|rem|pt)|0)\s+(\d+(?:\.\d+)?)\s+(#[\da-f]{3,8}|rgba?\([\d.,%\s]+\)|transparent|currentColor)$/i.exec(
+    /^(\d+(?:\.\d+)?(?:px|em|rem|pt)|0)\s+(\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?)*)\s+(#[\da-f]{3,8}|rgba?\([\d.,%\s]+\)|transparent|currentColor)$/i.exec(
       value.trim()
     );
-  if (!match || Number(match[2]) <= 0) return value;
+  if (!match) return value;
+  const dashSegments = match[2].split(',').map((segment) => Number(segment.trim()));
+  if (!dashSegments.every((segment) => Number.isFinite(segment) && segment > 0)) return value;
   if (match[3][0] === '#' && ![4, 5, 7, 9].includes(match[3].length)) return value;
   return `${match[1]} dashed ${match[3]}`;
 };

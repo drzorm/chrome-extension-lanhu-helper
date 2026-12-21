@@ -1,4 +1,5 @@
 import { isFiniteNumber, roundCssLength } from '../../style/css-values.mts';
+import type { PsSourceBounds } from './placed-image.mts';
 
 interface EffectColor {
   red?: unknown;
@@ -42,6 +43,7 @@ interface LayerEffect {
 }
 interface EffectLayer {
   type?: unknown;
+  blendOptions?: { opacity?: { value?: unknown; units?: unknown } | null } | null;
   layerEffects?: {
     gradientFill?: LayerEffect;
     dropShadow?: LayerEffect;
@@ -53,6 +55,7 @@ interface EffectLayer {
 // Source reads may change between the color gate and the retained value.
 // Nullable fields describe the actual facts, not a revalidated compiler snapshot.
 export interface TextEffectFacts {
+  opacity?: number;
   gradient?: {
     angle: number;
     reverse: boolean;
@@ -76,6 +79,7 @@ export interface EffectBoundsView {
 export type FrameEffectFacts = NonNullable<ReturnType<typeof compileFrameEffect>>;
 export interface TextEffectFactRecord extends TextEffectFacts {
   bounds: EffectBoundsView;
+  layerBounds?: PsSourceBounds;
   text: unknown;
 }
 export interface FrameEffectFactRecord extends FrameEffectFacts {
@@ -102,10 +106,25 @@ export const normalizeSourceText = (value: unknown) =>
         .replace(/\s+/g, '')
     : '';
 
+const readLayerOpacity = (layer: EffectLayer): number | null => {
+  const options = layer.blendOptions;
+  if (!options || typeof options !== 'object' || Array.isArray(options)) return null;
+  const opacity = options.opacity;
+  if (!opacity || typeof opacity !== 'object' || Array.isArray(opacity)) return null;
+  const { value, units } = opacity;
+  if (!isFiniteNumber(value) || value <= 0 || value >= 100) return null;
+  if (units !== undefined && units !== 'percentUnit') return null;
+  return roundCssLength(value / 100);
+};
+
 export const compileTextEffects = (value: unknown) => {
   const layer = value as EffectLayer | null | undefined;
-  if (!layer || !textTypes.includes(layer.type) || !layer.layerEffects) return null;
+  if (!layer || !textTypes.includes(layer.type)) return null;
   const effects = layer.layerEffects;
+  if (!effects) {
+    const opacity = readLayerOpacity(layer);
+    return opacity === null ? null : { opacity };
+  }
   const result: TextEffectFacts = {};
   const fill = effects.gradientFill;
   const gradient = fill?.gradient;
@@ -188,6 +207,8 @@ export const compileTextEffects = (value: unknown) => {
   ) {
     result.frame = { position: frame.style, size: roundCssLength(frame.size), color: readEffectColor(frame.color) };
   }
+  const opacity = readLayerOpacity(layer);
+  if (opacity !== null) result.opacity = opacity;
   return Object.keys(result).length ? result : null;
 };
 

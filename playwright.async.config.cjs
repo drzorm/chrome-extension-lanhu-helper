@@ -15,7 +15,7 @@ if (!worker) {
 }
 module.exports = defineConfig({
   testDir: './tests/browser',
-  testMatch: ['**/async-ui.spec.js', '**/webmcp.spec.js'],
+  testMatch: ['**/async-ui.spec.js', '**/webmcp.spec.js', '**/centered-stroke.spec.js'],
   fullyParallel: false,
   workers: 1,
   retries: 0,

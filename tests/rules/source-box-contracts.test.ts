@@ -84,6 +84,89 @@ describe('source box evidence view', () => {
     ).toBeNull();
   });
 
+  it('proves a centered stroke around an unpainted transparent box and keeps fill mismatches unproven', () => {
+    const layer = shape({
+      ddsOriginFrame: { x: 9, y: 19, width: 82, height: 42 },
+      borders: [{ type: 'color', position: '中心边框', thickness: 1, color: { r: 8, g: 112, b: 255, a: 1 } }],
+    });
+    const proof = compileSourceBox(layer, isRectangle);
+    expect(proof?.centered).toEqual({ width: 1, color: [8, 112, 255, 1], transparent: true });
+    expect(resolveSourceBox(node({ border: '1px solid rgba(8,112,255,1)' }), { 'box:box': proof })).toEqual({
+      centeredBorder: '1px solid rgba(8, 112, 255, 0.5)',
+      centeredOuterShadow: '0 0 0 1px rgba(8, 112, 255, 0.5)',
+    });
+    expect(
+      resolveSourceBox(node({ border: '1px solid rgba(8,112,255,1)', backgroundColor: 'transparent' }), {
+        'box:box': proof,
+      })
+    ).toEqual({
+      centeredBorder: '1px solid rgba(8, 112, 255, 0.5)',
+      centeredOuterShadow: '0 0 0 1px rgba(8, 112, 255, 0.5)',
+    });
+    expect(
+      resolveSourceBox(node({ border: '1px solid rgba(8,112,255,1)', backgroundColor: 'rgba(255,255,255,1)' }), {
+        'box:box': proof,
+      })
+    ).toBeNull();
+    expect(
+      resolveSourceBox(
+        node({ border: '1px solid rgba(8,112,255,1)', background: 'url(https://example.invalid/a.png)' }),
+        {
+          'box:box': proof,
+        }
+      )
+    ).toBeNull();
+    for (const fills of [
+      [{ type: 'color', color: { r: 255, g: 255, b: 255, a: 1 }, opacity: 0.5 }],
+      [{ type: 'image' }],
+      [{ type: 'gradient', gradient: { colors: [] } }],
+      { type: 'color' },
+      'fills',
+    ]) {
+      expect(compileSourceBox({ ...layer, fills }, isRectangle)).toBeNull();
+    }
+    const disabled = compileSourceBox(
+      {
+        ...layer,
+        fills: [{ type: 'color', isEnabled: false, color: { r: 255, g: 255, b: 255, a: 1 } }],
+      },
+      isRectangle
+    );
+    expect(disabled?.centered).toEqual({ width: 1, color: [8, 112, 255, 1], transparent: true });
+  });
+
+  it('reads fills once for a centered proof and not at all when border gates fail', () => {
+    let reads = 0;
+    const layer = {
+      ...shape({
+        ddsOriginFrame: { x: 9, y: 19, width: 82, height: 42 },
+        borders: [{ type: 'color', position: '中心边框', thickness: 1, color: { r: 8, g: 112, b: 255, a: 1 } }],
+      }),
+      get fills() {
+        reads++;
+        return undefined;
+      },
+    };
+    expect(compileSourceBox(layer, isRectangle)?.centered).toEqual({
+      width: 1,
+      color: [8, 112, 255, 1],
+      transparent: true,
+    });
+    expect(reads).toBe(1);
+    reads = 0;
+    const outside = {
+      ...shape({
+        borders: [{ type: 'color', position: 'outside', thickness: 2, color: { r: 1, g: 2, b: 3, a: 1 } }],
+      }),
+      get fills() {
+        reads++;
+        return undefined;
+      },
+    };
+    expect(compileSourceBox(outside, isRectangle)?.outside).toEqual({ width: 2, color: [1, 2, 3, 1] });
+    expect(reads).toBe(0);
+  });
+
   it('proves an outside stroke from the producer record without copying it', () => {
     const layer = shape({
       borders: [{ type: 'color', position: 'outside', thickness: 2, color: { r: 1, g: 2, b: 3, a: 1 } }],

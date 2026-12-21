@@ -15,10 +15,12 @@ import {
   wireDecorations,
 } from './ir.mts';
 import { alignBitmapPaintFrame } from './rules/layout/bitmap-paint-frame.mts';
+import { resolveClippedGroupExportImage } from './rules/layout/clipped-group-export-image.mts';
 import { retainsIntrinsicFlexImage } from './rules/layout/flex-image-minimum.mts';
 import type { PaintLookupIndex, resolvePaddedImage } from './rules/layout/image-consumption.mts';
 import { rememberLoopImageSource } from './rules/layout/loop-inline-gap.mts';
 import type { createProgressImageResolver } from './rules/layout/progress-image.mts';
+import { resolveSvgSliceImage } from './rules/layout/svg-slice-image.mts';
 
 type Style = ConvertedNode['style'];
 type ImageOptionView = Pick<
@@ -93,17 +95,33 @@ export const convertNodeImage = (
       rememberLoopImageSource(nextNode, resolveLoopBinding(src, scopedLoopContext.item), parseOptions.layerDataIndex);
     }
     const exportedImage = !scopedLoopContext && parseOptions.completeExports?.get(node);
+    const sourceStyle = { ...nextNode.style };
     const placedImage =
       !scopedLoopContext && !exportedImage ? resolvePlacedImage(node, parseOptions.layerDataIndex) : null;
+    const keepDeclaredSource =
+      exportedImage !== false &&
+      exportedImage !== undefined &&
+      exportedImage.svgPreview === true &&
+      parseOptions.imageScale === 1 &&
+      parseOptions.imageFormat === 'png' &&
+      typeof src === 'string' &&
+      src === exportedImage.sourceImage &&
+      src !== exportedImage.image &&
+      !src.includes('x-oss-process=') &&
+      !/\.(?:jpe?g|webp|gif|svg)(?:[?#]|$)/i.test(src);
     const resolvedSrc = exportedImage
-      ? appendExportProcess(exportedImage.image, exportedImage.frame, parseOptions.imageScale, parseOptions.imageFormat)
+      ? appendExportProcess(
+          keepDeclaredSource ? src : exportedImage.image,
+          exportedImage.frame,
+          parseOptions.imageScale,
+          parseOptions.imageFormat
+        )
       : resolveImageReference(
           resolveLoopBinding(src, scopedLoopContext?.item),
           parseOptions.imageData,
           parseOptions.imageScale,
           parseOptions.imageFormat
         );
-    const sourceStyle = { ...nextNode.style };
     const progressIndex = parseOptions.layerDataIndex;
     const progressEntry =
       node.layerId !== undefined && progressIndex && Object.hasOwn(progressIndex, `shape:${node.layerId}`);
@@ -128,17 +146,24 @@ export const convertNodeImage = (
     const parentStyle = options.parentStyle;
     const keepFlexImage = retainsIntrinsicFlexImage(parentStyle, sourceStyle);
     const shapeIndex = parseOptions.layerDataIndex;
+    // A source-proven plain shape may itself be a complete export; do not let the
+    // exported-image branch bypass its CSS proof.
     const plainImage =
-      !scopedLoopContext &&
-      !exportedImage &&
-      node.layerId !== undefined &&
-      shapeIndex &&
-      Object.hasOwn(shapeIndex, `shape:${node.layerId}`)
+      !scopedLoopContext && node.layerId !== undefined && shapeIndex
         ? resolvePlainShapeImage(node, parseOptions.layerDataIndex, src, nextNode.style)
         : null;
     if (plainImage) {
       nextNode.type = 'block';
-      nextNode.style = { ...nextNode.style, ...plainImage };
+      nextNode.style = {
+        ...nextNode.style,
+        ...plainImage,
+        // A replaced image cannot shrink below its intrinsic size; keep that
+        // flex behavior when the plain shape becomes a CSS block.
+        ...(keepFlexImage ? { flexShrink: 0 } : {}),
+      };
+      for (const key of ['background', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat']) {
+        if (!Object.hasOwn(plainImage, key)) delete nextNode.style[key];
+      }
       nextNode.convertedFrom = {
         sourceImage: resolveLoopBinding(src, scopedLoopContext?.item),
         sourceStyle,
@@ -183,6 +208,19 @@ export const convertNodeImage = (
         nextNode.type = 'block';
         nextNode.style = { ...nextNode.style, ...(paintStyles || dividerStyles) };
       } else {
+        const svgSliceImage =
+          !scopedLoopContext && !exportedImage
+            ? resolveSvgSliceImage(node, parseOptions.layerDataIndex, nextNode.style, src)
+            : null;
+        if (svgSliceImage) {
+          nextNode.type = 'block';
+          nextNode.style = { ...nextNode.style, ...svgSliceImage };
+          nextNode.convertedFrom = {
+            sourceImage: resolveLoopBinding(src, scopedLoopContext?.item),
+            sourceStyle,
+          };
+          return { imageDecorations: wireDecorations([]), emptyPaint };
+        }
         const paddedImage =
           !scopedLoopContext &&
           !exportedImage &&
@@ -191,10 +229,21 @@ export const convertNodeImage = (
             scale: parseOptions.imageScale,
             format: parseOptions.imageFormat,
           });
+        const clippedGroupExport =
+          !scopedLoopContext && !exportedImage && !paddedImage
+            ? resolveClippedGroupExportImage(node, parseOptions.layerDataIndex, nextNode.style, src, parentStyle, {
+                resolvedSrc,
+                scale: parseOptions.imageScale,
+                format: parseOptions.imageFormat,
+              })
+            : null;
         if (paddedImage) {
           nextNode.type = 'block';
           nextNode.style = { ...nextNode.style, ...paddedImage.style };
           imageDecorations = compiledDecorations('paddedImage', paddedImage.decorationNodes);
+        } else if (clippedGroupExport) {
+          nextNode.type = 'block';
+          nextNode.style = { ...nextNode.style, ...clippedGroupExport };
         } else if (placedImage) {
           // The source asset is a whole canvas; only the placed rectangle is visible.
           nextNode.type = 'block';

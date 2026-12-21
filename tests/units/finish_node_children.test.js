@@ -162,8 +162,9 @@ test('missing synthetic child is skipped without creating nodes', () => {
   assert.deepEqual(next.children, []);
 });
 
-test('loop context skips overflow and omitted-divider corrections', () => {
+test('loop context skips overflow while forwarding loop scope to omitted dividers', () => {
   const calls = [];
+  const dividerArgs = [];
   finish({
     loop: { item: {} },
     resolvers: resolvers({
@@ -171,13 +172,15 @@ test('loop context skips overflow and omitted-divider corrections', () => {
         calls.push('overflow');
         return [];
       },
-      resolveOmittedDividers: () => {
+      resolveOmittedDividers: (...args) => {
         calls.push('dividers');
+        dividerArgs.push(args);
         return [];
       },
     }),
   });
-  assert.deepEqual(calls, []);
+  assert.deepEqual(calls, ['dividers']);
+  assert.equal(dividerArgs[0][3], true);
 });
 
 test('null overflow evidence is a no-op', () => {

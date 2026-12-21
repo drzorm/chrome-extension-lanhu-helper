@@ -46,4 +46,8 @@ test('non-merge, multiple/outside leaves, or existing children are unchanged', (
   const child = block({ children: [{ type: 'text', style: {}, children: [] }] });
   applyMergeImageLeaf(child, { 'bitmapLeaf:qr': fact() }, '0/1');
   assert.equal(child.children.length, 1);
+  const cropped = block();
+  applyMergeImageLeaf(cropped, { 'bitmapLeaf:logo': { ...fact(), cropped: true } }, '0/1');
+  assert.equal(cropped.children.length, 0);
+  assert.equal(cropped.style.position, undefined);
 });

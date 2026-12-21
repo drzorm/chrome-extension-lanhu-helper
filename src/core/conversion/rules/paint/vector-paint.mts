@@ -40,7 +40,21 @@ export interface VectorPaintLayer extends SvgPaintLayer, RawLayer {
   cssLayerPaint?: LayerPaintEvidence;
   cssSideBar?: { width: number } & Style;
   cssShadowGroup?: unknown;
-  edgeLinePaint?: { side?: unknown; color?: unknown; edge?: unknown };
+  edgeLinePaint?: {
+    side?: unknown;
+    color?: unknown;
+    edge?: unknown;
+    pixelRounded?: unknown;
+    decorations?: {
+      kind?: unknown;
+      x?: unknown;
+      y?: unknown;
+      width?: unknown;
+      height?: unknown;
+      radius?: unknown;
+      color?: unknown;
+    }[];
+  };
   iconBackground?: Style;
   transparentGroup?: unknown;
   gradientCardStyles?: Style;
@@ -51,6 +65,7 @@ export interface VectorPaintLayer extends SvgPaintLayer, RawLayer {
   width?: number;
   height?: number;
   gradientPaintFrame?: SourceFrame;
+  gradientGlowLayers?: string[];
   circleBackground?: { x: number; y: number; rx: number; ry: number };
   straightCornerRectangle?: unknown;
   isVisible?: unknown;
@@ -116,6 +131,208 @@ const unsignedPixelToken = /^\d+(?:\.\d+)?(?:px)?$/;
 const overlayShorthandTokens =
   /^(?:[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:px|%)?|\/|auto|cover|contain|left|right|top|bottom|center|repeat|repeat-x|repeat-y|no-repeat|space|round|scroll|fixed|local|border-box|padding-box|content-box)$/;
 const noRepeatShorthand = /^-?\d+(?:\.\d+)?px\s+-?\d+(?:\.\d+)?px\s+no-repeat$/;
+const glowNeutral = new Set<unknown>([undefined, null, '', 'none', 'transparent', 0, '0', '0px']);
+const glowNeutralBorders = new Set<unknown>([undefined, null, '', 'none', '0', '0px']);
+const glowNeutralOverflow = new Set<unknown>([undefined, null, '', 'visible', 'hidden', 'clip']);
+const glowRadiusLonghands = [
+  'borderTopLeftRadius',
+  'borderTopRightRadius',
+  'borderBottomRightRadius',
+  'borderBottomLeftRadius',
+] as const;
+const glowNeutralValue = (value: unknown) =>
+  glowNeutral.has(value) || ['none', ''].includes(String(value ?? '').trim());
+const glowCloseBox = (value: unknown, expected: number) =>
+  finite(css_pixels(value)) && Math.abs(css_pixels(value) - expected) <= 0.5;
+const glowZeroLength = (value: unknown) => {
+  if (value === undefined || value === null || value === '' || value === 'none') return true;
+  if (typeof value === 'number') return value === 0;
+  if (typeof value !== 'string') return false;
+  return value
+    .trim()
+    .split(/\s+/)
+    .every((token) => token === '0' || token === '0px');
+};
+const glowExpandRadii = (values: readonly number[]): number[] =>
+  values.length === 1
+    ? [values[0], values[0], values[0], values[0]]
+    : values.length === 2
+      ? [values[0], values[1], values[0], values[1]]
+      : values.length === 3
+        ? [values[0], values[1], values[2], values[1]]
+        : [values[0], values[1], values[2], values[3]];
+const glowDeclaredRadiiMatch = (value: unknown, radii: readonly number[]) => {
+  if (value === undefined || value === null || value === '' || value === 'none') return true;
+  let values: number[];
+  if (typeof value === 'number') {
+    if (!finite(value) || value < 0) return false;
+    values = [value];
+  } else if (typeof value === 'string') {
+    if (value.includes('/') || value.includes('%')) return false;
+    const tokens = value.trim().split(/\s+/);
+    if (!tokens.length || tokens.length > 4) return false;
+    values = [];
+    for (const token of tokens) {
+      if (token === '0') {
+        values.push(0);
+        continue;
+      }
+      const match = /^(\d+(?:\.\d+)?)px$/.exec(token);
+      const radius = match ? Number(match[1]) : Number.NaN;
+      if (!finite(radius)) return false;
+      values.push(radius);
+    }
+  } else return false;
+  return glowExpandRadii(values).every((radius, index) => Math.abs(radius - radii[index]) <= 0.5);
+};
+const gradientGlowMaskImage = (layer: VectorPaintLayer): string | null => {
+  const exported = layer.ddsOriginFrame;
+  const frame = layer.layerOriginFrame;
+  if (!exported || !frame) return null;
+  const x = frame.x - exported.x;
+  const y = frame.y - exported.y;
+  const width = frame.width;
+  const height = frame.height;
+  if (
+    ![x, y, width, height, exported.width, exported.height].every(finite) ||
+    width <= 0 ||
+    height <= 0 ||
+    exported.width <= 0 ||
+    exported.height <= 0
+  )
+    return null;
+  const declared = Array.isArray(layer.radius) ? layer.radius : layer.radius === undefined ? [0] : [layer.radius];
+  if (!declared.length || declared.length > 4 || !declared.every((radius) => finite(radius) && radius >= 0))
+    return null;
+  const radii = glowExpandRadii(declared);
+  if (
+    radii[0] + radii[1] > width ||
+    radii[3] + radii[2] > width ||
+    radii[0] + radii[3] > height ||
+    radii[1] + radii[2] > height
+  )
+    return null;
+  const num = (value: number) => Math.round(value * 1e6) / 1e6;
+  let shape: string;
+  if (radii.every((radius) => radius === radii[0])) {
+    shape =
+      radii[0] > 0
+        ? `<rect x="${num(x)}" y="${num(y)}" width="${num(width)}" height="${num(height)}" rx="${num(radii[0])}" fill="white"/>`
+        : `<rect x="${num(x)}" y="${num(y)}" width="${num(width)}" height="${num(height)}" fill="white"/>`;
+  } else {
+    const [topLeft, topRight, bottomRight, bottomLeft] = radii;
+    const right = x + width;
+    const bottom = y + height;
+    const parts = [`M ${num(x + topLeft)} ${num(y)}`, `H ${num(right - topRight)}`];
+    parts.push(
+      topRight > 0
+        ? `A ${num(topRight)} ${num(topRight)} 0 0 1 ${num(right)} ${num(y + topRight)}`
+        : `L ${num(right)} ${num(y)}`
+    );
+    parts.push(`V ${num(bottom - bottomRight)}`);
+    parts.push(
+      bottomRight > 0
+        ? `A ${num(bottomRight)} ${num(bottomRight)} 0 0 1 ${num(right - bottomRight)} ${num(bottom)}`
+        : `L ${num(right)} ${num(bottom)}`
+    );
+    parts.push(`H ${num(x + bottomLeft)}`);
+    parts.push(
+      bottomLeft > 0
+        ? `A ${num(bottomLeft)} ${num(bottomLeft)} 0 0 1 ${num(x)} ${num(bottom - bottomLeft)}`
+        : `L ${num(x)} ${num(bottom)}`
+    );
+    parts.push(`V ${num(y + topLeft)}`);
+    parts.push(
+      topLeft > 0 ? `A ${num(topLeft)} ${num(topLeft)} 0 0 1 ${num(x + topLeft)} ${num(y)}` : `L ${num(x)} ${num(y)}`
+    );
+    parts.push('Z');
+    shape = `<path d="${parts.join(' ')}" fill="white"/>`;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${num(exported.width)}" height="${num(exported.height)}" viewBox="0 0 ${num(exported.width)} ${num(exported.height)}">${shape}</svg>`;
+  const encoded = encodeURIComponent(svg).replace(
+    /[!'()*]/g,
+    (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`
+  );
+  return `data:image/svg+xml,${encoded}`;
+};
+const validGradientGlowStyle = (layer: VectorPaintLayer, originalStyle: Style, value: unknown): boolean => {
+  const exported = layer.ddsOriginFrame;
+  if (!exported) return false;
+  const size = originalStyle.backgroundSize;
+  const sizeText = typeof size === 'string' ? size.trim().replace(/\s+/g, ' ') : size;
+  const imageSize = layer.ddsImage?.size;
+  const natural =
+    imageSize &&
+    finite(imageSize.width) &&
+    finite(imageSize.height) &&
+    Math.abs(imageSize.width - exported.width) <= 0.5 &&
+    Math.abs(imageSize.height - exported.height) <= 0.5;
+  const stretched = sizeText === '100% 100%';
+  const covers = stretched || (sizeText === '100%' && Boolean(natural)) || (sizeText === undefined && Boolean(natural));
+  if (
+    !covers ||
+    !glowCloseBox(originalStyle.width, exported.width) ||
+    (originalStyle.height !== undefined && !glowCloseBox(originalStyle.height, exported.height)) ||
+    (originalStyle.height === undefined && !stretched)
+  )
+    return false;
+  const otherBackground = originalStyle.background === value ? originalStyle.backgroundImage : originalStyle.background;
+  if (otherBackground !== undefined && !glowNeutralValue(otherBackground)) return false;
+  if (
+    !glowNeutralValue(originalStyle.backgroundColor) ||
+    (originalStyle.opacity !== undefined && originalStyle.opacity !== 1 && originalStyle.opacity !== '1') ||
+    !['overflow', 'overflowX', 'overflowY'].every((name) => glowNeutralOverflow.has(originalStyle[name])) ||
+    ![
+      originalStyle.backgroundClip === undefined ||
+        ['border-box', 'padding-box'].includes(String(originalStyle.backgroundClip).trim()),
+      originalStyle.backgroundOrigin === undefined ||
+        ['padding-box', 'border-box'].includes(String(originalStyle.backgroundOrigin).trim()),
+      originalStyle.backgroundBlendMode === undefined || String(originalStyle.backgroundBlendMode).trim() === 'normal',
+      originalStyle.backgroundAttachment === undefined ||
+        String(originalStyle.backgroundAttachment).trim() === 'scroll',
+    ].every(Boolean) ||
+    (originalStyle.boxSizing === 'content-box' &&
+      ['padding', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'].some(
+        (name) => originalStyle[name] !== undefined && !glowZeroLength(originalStyle[name])
+      )) ||
+    Object.keys(originalStyle).some(
+      (name) =>
+        /^border/.test(name) &&
+        name !== 'borderRadius' &&
+        !glowRadiusLonghands.includes(name as (typeof glowRadiusLonghands)[number]) &&
+        !glowNeutralBorders.has(originalStyle[name])
+    ) ||
+    glowRadiusLonghands.some((name) => originalStyle[name] !== undefined)
+  )
+    return false;
+  const declared = Array.isArray(layer.radius) ? layer.radius : layer.radius === undefined ? [0] : [layer.radius];
+  if (!glowDeclaredRadiiMatch(originalStyle.borderRadius, glowExpandRadii(declared))) return false;
+  return (
+    ![
+      'boxShadow',
+      'transform',
+      'transformOrigin',
+      'filter',
+      'backdropFilter',
+      'mask',
+      'maskImage',
+      'clipPath',
+      'outline',
+      'outlineOffset',
+    ].some((name) => originalStyle[name] !== undefined && !glowNeutralValue(originalStyle[name])) &&
+    !(originalStyle.clip !== undefined && !glowNeutralValue(originalStyle.clip) && originalStyle.clip !== 'auto') &&
+    !(
+      originalStyle.mixBlendMode !== undefined &&
+      !glowNeutralValue(originalStyle.mixBlendMode) &&
+      String(originalStyle.mixBlendMode).trim() !== 'normal'
+    ) &&
+    !(
+      originalStyle.isolation !== undefined &&
+      !glowNeutralValue(originalStyle.isolation) &&
+      String(originalStyle.isolation).trim() !== 'auto'
+    )
+  );
+};
 const urlPattern = /url\(\s*(['"]?)(.*?)\1\s*\)/;
 const urlPatternGlobal = /url\(\s*(['"]?)(.*?)\1\s*\)/g;
 const matchesUnsigned = (value: unknown) => Boolean(Reflect.apply(RegExp.prototype.test, unsignedPixelToken, [value]));
@@ -356,6 +573,404 @@ const resolveMultifillRectangle = (
   return { ...base, background };
 };
 
+const edgeLineNearInteger = (value: unknown): value is number =>
+  finite(value) && Math.abs(value - Math.round(value)) <= 1e-6;
+
+type EdgeLineSizeToken = { kind: 'auto' } | { kind: 'px' | 'percent'; value: number } | { kind: 'scale' };
+
+const edgeLineSizeToken = (token: string): EdgeLineSizeToken | null => {
+  if (token === 'auto') return { kind: 'auto' };
+  if (token === 'cover' || token === 'contain') return { kind: 'scale' };
+  const match = /^(\d+(?:\.\d+)?)(px|%)$/.exec(token);
+  if (!match) return null;
+  const value = Number(match[1]);
+  if (!finite(value) || value <= 0) return null;
+  return { kind: match[2] === '%' ? 'percent' : 'px', value };
+};
+
+const resolveEdgeLineSize = (
+  tokens: readonly string[],
+  boxWidth: number,
+  boxHeight: number,
+  naturalWidth: number,
+  naturalHeight: number
+): { width: number; height: number } | null => {
+  if (!tokens.length || tokens.length > 2) return null;
+  const parsed: EdgeLineSizeToken[] = [];
+  for (const token of tokens) {
+    const value = edgeLineSizeToken(token);
+    if (!value) return null;
+    parsed.push(value);
+  }
+  const first = parsed[0] as EdgeLineSizeToken;
+  const second: EdgeLineSizeToken = parsed[1] ?? { kind: 'auto' };
+  if (first.kind === 'scale' || second.kind === 'scale') return null;
+  if (first.kind === 'auto') {
+    if (second.kind === 'auto') return { width: naturalWidth, height: naturalHeight };
+    const height = second.kind === 'percent' ? (boxHeight * second.value) / 100 : second.value;
+    return { width: (height * naturalWidth) / naturalHeight, height };
+  }
+  const width = first.kind === 'percent' ? (boxWidth * first.value) / 100 : first.value;
+  if (second.kind === 'auto') return { width, height: (width * naturalHeight) / naturalWidth };
+  const height = second.kind === 'percent' ? (boxHeight * second.value) / 100 : second.value;
+  return { width, height };
+};
+
+type EdgeLinePositionToken =
+  | { kind: 'keyword'; keyword: 'left' | 'right' | 'top' | 'bottom' | 'center' }
+  | { kind: 'px' | 'percent'; value: number };
+
+const edgeLinePositionToken = (token: string): EdgeLinePositionToken | null => {
+  if (token === 'left' || token === 'right' || token === 'top' || token === 'bottom' || token === 'center')
+    return { kind: 'keyword', keyword: token };
+  const match = /^(-?\d+(?:\.\d+)?)(px|%)$/.exec(token);
+  if (match) {
+    const value = Number(match[1]);
+    if (!finite(value)) return null;
+    return { kind: match[2] === '%' ? 'percent' : 'px', value };
+  }
+  if (token === '0') return { kind: 'px', value: 0 };
+  return null;
+};
+
+const edgeLinePositionTokens = (tokens: readonly string[]): readonly [string, string] | null => {
+  if (!tokens.length) return ['0%', '0%'];
+  if (tokens.length > 2) return null;
+  if (tokens.length === 1) {
+    const one = edgeLinePositionToken(tokens[0]);
+    if (!one) return null;
+    if (one.kind === 'keyword' && (one.keyword === 'top' || one.keyword === 'bottom')) return ['center', tokens[0]];
+    if (one.kind === 'keyword' && one.keyword === 'center') return ['center', 'center'];
+    return [tokens[0], 'center'];
+  }
+  const first = edgeLinePositionToken(tokens[0]);
+  const second = edgeLinePositionToken(tokens[1]);
+  if (!first || !second) return null;
+  const horizontal = (token: EdgeLinePositionToken) =>
+    token.kind !== 'keyword' || token.keyword === 'left' || token.keyword === 'right' || token.keyword === 'center';
+  const vertical = (token: EdgeLinePositionToken) =>
+    token.kind !== 'keyword' || token.keyword === 'top' || token.keyword === 'bottom' || token.keyword === 'center';
+  const firstVerticalOnly = first.kind === 'keyword' && (first.keyword === 'top' || first.keyword === 'bottom');
+  const secondHorizontalOnly = second.kind === 'keyword' && (second.keyword === 'left' || second.keyword === 'right');
+  if (firstVerticalOnly && (secondHorizontalOnly || (second.kind === 'keyword' && second.keyword === 'center')))
+    return [tokens[1], tokens[0]];
+  if (first.kind === 'keyword' && first.keyword === 'center' && secondHorizontalOnly) return [tokens[1], tokens[0]];
+  if (!horizontal(first) || !vertical(second)) return null;
+  return [tokens[0], tokens[1]];
+};
+
+const resolveEdgeLinePosition = (token: string, box: number, size: number): number | null => {
+  const parsed = edgeLinePositionToken(token);
+  if (!parsed) return null;
+  if (parsed.kind === 'keyword') {
+    if (parsed.keyword === 'left' || parsed.keyword === 'top') return 0;
+    if (parsed.keyword === 'right' || parsed.keyword === 'bottom') return box - size;
+    return (box - size) / 2;
+  }
+  if (parsed.kind === 'percent') return ((box - size) * parsed.value) / 100;
+  return parsed.value;
+};
+
+interface EdgeLineRepeat {
+  x: 'repeat' | 'no-repeat';
+  y: 'repeat' | 'no-repeat';
+}
+
+const edgeLineRepeat = (tokens: readonly string[]): EdgeLineRepeat | null => {
+  if (!tokens.length) return { x: 'repeat', y: 'repeat' };
+  if (tokens.length === 1) {
+    switch (tokens[0]) {
+      case 'repeat':
+        return { x: 'repeat', y: 'repeat' };
+      case 'no-repeat':
+        return { x: 'no-repeat', y: 'no-repeat' };
+      case 'repeat-x':
+        return { x: 'repeat', y: 'no-repeat' };
+      case 'repeat-y':
+        return { x: 'no-repeat', y: 'repeat' };
+      default:
+        return null;
+    }
+  }
+  if (tokens.length === 2) {
+    const axis = (token: string) => (token === 'repeat' || token === 'no-repeat' ? token : null);
+    const x = axis(tokens[0]);
+    const y = axis(tokens[1]);
+    if (!x || !y) return null;
+    return { x, y };
+  }
+  return null;
+};
+
+const parseEdgeLineBackgroundTokens = (remainder: string) => {
+  const tokens = remainder.trim().split(/\s+/).filter(Boolean);
+  const position: string[] = [];
+  const size: string[] = [];
+  const repeat: string[] = [];
+  const boxes: string[] = [];
+  let attachment: string | undefined;
+  let slash = false;
+  for (const token of tokens) {
+    if (token === '/') {
+      if (slash) return null;
+      slash = true;
+      continue;
+    }
+    if (['no-repeat', 'repeat', 'repeat-x', 'repeat-y', 'space', 'round'].includes(token)) {
+      if (slash && !size.length) return null;
+      repeat.push(token);
+      continue;
+    }
+    if (['border-box', 'padding-box', 'content-box'].includes(token)) {
+      boxes.push(token);
+      continue;
+    }
+    if (['scroll', 'fixed', 'local'].includes(token)) {
+      if (attachment !== undefined) return null;
+      attachment = token;
+      continue;
+    }
+    if (slash) size.push(token);
+    else position.push(token);
+  }
+  if (position.length > 2 || size.length > 2 || repeat.length > 2 || boxes.length > 2) return null;
+  return { position, size, repeat, attachment };
+};
+
+type EdgeLinePlacement = {
+  size: { width: number; height: number };
+  position: { x: number; y: number };
+  probe?: boolean;
+};
+
+// Pixel-rounded slices are accepted only when the declared background paints the
+// natural bitmap unscaled over the whole node box, with the 1px line on the node edge.
+const edgeLinePixelRoundedCovers = (
+  layer: VectorPaintLayer,
+  style: Style,
+  remainder: string
+): EdgeLinePlacement | null => {
+  const { side } = layer.edgeLinePaint || {};
+  const horizontal = side === 'top' || side === 'bottom';
+  const vertical = side === 'left' || side === 'right';
+  if (!horizontal && !vertical) return null;
+  // Alias-equivalence probes resolve the paint without a node style. The box and
+  // background placement proof runs when a real node consumes the slice.
+  if (Object.keys(style).length === 0) return { size: { width: 0, height: 0 }, position: { x: 0, y: 0 }, probe: true };
+  const frame = layer.layerOriginFrame;
+  if (!frame) return null;
+  const frameWidth = frame.width;
+  const frameHeight = frame.height;
+  if (!finite(frameWidth) || !finite(frameHeight) || frameWidth <= 0 || frameHeight <= 0) return null;
+  const width = css_pixels(style.width);
+  const height = css_pixels(style.height);
+  if (!finite(width) || !finite(height) || width <= 0 || height <= 0) return null;
+  if (horizontal) {
+    if (!edgeLineNearInteger(frame.y) || !edgeLineNearInteger(frameHeight)) return null;
+    if (Math.abs(height - frameHeight) > 1e-6) return null;
+    if (Math.abs(width - frameWidth) > 0.5 + 1e-6) return null;
+  } else {
+    if (!edgeLineNearInteger(frame.x) || !edgeLineNearInteger(frameWidth)) return null;
+    if (Math.abs(width - frameWidth) > 1e-6) return null;
+    if (Math.abs(height - frameHeight) > 0.5 + 1e-6) return null;
+  }
+  const image = layer.ddsImage?.size;
+  if (!image || !finite(image.width) || !finite(image.height) || image.width <= 0 || image.height <= 0) return null;
+  const naturalWidth = image.width;
+  const naturalHeight = image.height;
+  const declaration = parseEdgeLineBackgroundTokens(remainder);
+  if (!declaration) return null;
+  if (declaration.attachment !== undefined && declaration.attachment !== 'scroll') return null;
+  const longhandSize = style.backgroundSize;
+  if (longhandSize !== undefined && typeof longhandSize !== 'string') return null;
+  const longhandPosition = style.backgroundPosition;
+  if (longhandPosition !== undefined && typeof longhandPosition !== 'string') return null;
+  const longhandRepeat = style.backgroundRepeat;
+  if (longhandRepeat !== undefined && typeof longhandRepeat !== 'string') return null;
+  const safeKeywords = (value: unknown, allowed: readonly string[]) =>
+    value === undefined ||
+    (typeof value === 'string' &&
+      value.trim().split(/\s+/).filter(Boolean).length > 0 &&
+      value
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .every((token) => allowed.includes(token)));
+  if (
+    !safeKeywords(style.backgroundClip, ['border-box', 'padding-box', 'content-box']) ||
+    !safeKeywords(style.backgroundOrigin, ['border-box', 'padding-box', 'content-box']) ||
+    !safeKeywords(style.backgroundAttachment, ['scroll']) ||
+    !safeKeywords(style.backgroundBlendMode, ['normal'])
+  )
+    return null;
+  const splitTokens = (value: string) => value.trim().split(/\s+/).filter(Boolean);
+  const shorthandSize = declaration.size.length
+    ? resolveEdgeLineSize(declaration.size, width, height, naturalWidth, naturalHeight)
+    : null;
+  if (declaration.size.length && !shorthandSize) return null;
+  const longhandSizeResolved =
+    longhandSize !== undefined
+      ? resolveEdgeLineSize(splitTokens(longhandSize), width, height, naturalWidth, naturalHeight)
+      : null;
+  if (longhandSize !== undefined && !longhandSizeResolved) return null;
+  if (
+    shorthandSize &&
+    longhandSizeResolved &&
+    (Math.abs(shorthandSize.width - longhandSizeResolved.width) > 1e-6 ||
+      Math.abs(shorthandSize.height - longhandSizeResolved.height) > 1e-6)
+  )
+    return null;
+  const size = longhandSizeResolved ?? shorthandSize ?? { width: naturalWidth, height: naturalHeight };
+  if (Math.abs(size.width - naturalWidth) > 1e-6 || Math.abs(size.height - naturalHeight) > 1e-6) return null;
+  const shorthandPositionPair = declaration.position.length ? edgeLinePositionTokens(declaration.position) : null;
+  if (declaration.position.length && !shorthandPositionPair) return null;
+  const longhandPositionPair =
+    longhandPosition !== undefined ? edgeLinePositionTokens(splitTokens(longhandPosition)) : null;
+  if (longhandPosition !== undefined && !longhandPositionPair) return null;
+  const resolvePositionPair = (pair: readonly [string, string]) => {
+    const x = resolveEdgeLinePosition(pair[0], width, size.width);
+    const y = resolveEdgeLinePosition(pair[1], height, size.height);
+    return x !== null && y !== null ? { x, y } : null;
+  };
+  const shorthandPosition = shorthandPositionPair ? resolvePositionPair(shorthandPositionPair) : null;
+  if (shorthandPositionPair && !shorthandPosition) return null;
+  const longhandPositionResolved = longhandPositionPair ? resolvePositionPair(longhandPositionPair) : null;
+  if (longhandPositionPair && !longhandPositionResolved) return null;
+  if (
+    shorthandPosition &&
+    longhandPositionResolved &&
+    (Math.abs(shorthandPosition.x - longhandPositionResolved.x) > 1e-6 ||
+      Math.abs(shorthandPosition.y - longhandPositionResolved.y) > 1e-6)
+  )
+    return null;
+  const position = longhandPositionResolved ?? shorthandPosition ?? { x: 0, y: 0 };
+  const shorthandRepeatResolved = declaration.repeat.length ? edgeLineRepeat(declaration.repeat) : null;
+  if (declaration.repeat.length && !shorthandRepeatResolved) return null;
+  const longhandRepeatResolved = longhandRepeat !== undefined ? edgeLineRepeat(splitTokens(longhandRepeat)) : null;
+  if (longhandRepeat !== undefined && !longhandRepeatResolved) return null;
+  if (
+    shorthandRepeatResolved &&
+    longhandRepeatResolved &&
+    (shorthandRepeatResolved.x !== longhandRepeatResolved.x || shorthandRepeatResolved.y !== longhandRepeatResolved.y)
+  )
+    return null;
+  if (
+    position.x > 1e-6 ||
+    position.y > 1e-6 ||
+    position.x + size.width < width - 1e-6 ||
+    position.y + size.height < height - 1e-6
+  )
+    return null;
+  if (side === 'top' && Math.abs(position.y) > 1e-6) return null;
+  if (side === 'bottom' && Math.abs(position.y + size.height - height) > 1e-6) return null;
+  if (side === 'left' && Math.abs(position.x) > 1e-6) return null;
+  if (side === 'right' && Math.abs(position.x + size.width - width) > 1e-6) return null;
+  return { size, position };
+};
+
+const edgeLineSvgColor = (value: unknown): string | null => {
+  if (typeof value !== 'string') return null;
+  const match = /^rgba\((\d+),(\d+),(\d+),1\)$/.exec(value.trim());
+  return match ? `rgb(${match[1]},${match[2]},${match[3]})` : null;
+};
+
+const edgeLineSvgNumber = (value: number) => String(rounded_length(value));
+const encodeEdgeLineSvg = (svg: string) =>
+  encodeURIComponent(svg).replace(/[!'()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
+
+const edgeLineSvgBackground = (
+  layer: VectorPaintLayer,
+  fact: NonNullable<VectorPaintLayer['edgeLinePaint']>,
+  placement: EdgeLinePlacement
+): Style | null => {
+  const frame = layer.layerOriginFrame;
+  const exported = layer.ddsOriginFrame;
+  if (!frame || !exported) return null;
+  const frameWidth = frame.width;
+  const frameHeight = frame.height;
+  const exportedWidth = exported.width;
+  const exportedHeight = exported.height;
+  if (
+    !finite(frame.x) ||
+    !finite(frame.y) ||
+    !finite(frameWidth) ||
+    !finite(frameHeight) ||
+    frameWidth <= 0 ||
+    frameHeight <= 0 ||
+    !finite(exported.x) ||
+    !finite(exported.y) ||
+    !finite(exportedWidth) ||
+    !finite(exportedHeight) ||
+    exportedWidth <= 0 ||
+    exportedHeight <= 0 ||
+    Math.abs(placement.size.width - exportedWidth) > 1e-6 ||
+    Math.abs(placement.size.height - exportedHeight) > 1e-6
+  )
+    return null;
+  const plate = edgeLineSvgColor(fact.color);
+  const line = edgeLineSvgColor(fact.edge);
+  if (!plate || !line) return null;
+  const side = fact.side;
+  const horizontal = side === 'top' || side === 'bottom';
+  const vertical = side === 'left' || side === 'right';
+  if (!horizontal && !vertical) return null;
+  const decorations = fact.decorations;
+  if (!Array.isArray(decorations) || !decorations.length) return null;
+  const ox = frame.x - exported.x;
+  const oy = frame.y - exported.y;
+  const number = edgeLineSvgNumber;
+  const graphics: string[] = [
+    `<rect x="${number(ox)}" y="${number(oy)}" width="${number(frameWidth)}" height="${number(frameHeight)}" fill="${plate}"/>`,
+  ];
+  for (const decoration of decorations) {
+    if (!decoration || typeof decoration !== 'object') return null;
+    const x = decoration.x;
+    const y = decoration.y;
+    const width = decoration.width;
+    const height = decoration.height;
+    const radius = decoration.radius;
+    const color = edgeLineSvgColor(decoration.color);
+    if (
+      !finite(x) ||
+      !finite(y) ||
+      !finite(width) ||
+      !finite(height) ||
+      !finite(radius) ||
+      width <= 0 ||
+      height <= 0 ||
+      radius < 0 ||
+      !color
+    )
+      return null;
+    if (decoration.kind === 'ellipse') {
+      graphics.push(
+        `<ellipse cx="${number(ox + x + width / 2)}" cy="${number(oy + y + height / 2)}" rx="${number(width / 2)}" ry="${number(height / 2)}" fill="${color}"/>`
+      );
+    } else if (decoration.kind === 'rectangle') {
+      const corner = Math.min(radius, width / 2, height / 2);
+      graphics.push(
+        `<rect x="${number(ox + x)}" y="${number(oy + y)}" width="${number(width)}" height="${number(height)}"${corner > 0 ? ` rx="${number(corner)}" ry="${number(corner)}"` : ''} fill="${color}"/>`
+      );
+    } else return null;
+  }
+  graphics.push(
+    side === 'top'
+      ? `<rect x="${number(ox)}" y="${number(oy)}" width="${number(frameWidth)}" height="1" fill="${line}"/>`
+      : side === 'bottom'
+        ? `<rect x="${number(ox)}" y="${number(oy + frameHeight - 1)}" width="${number(frameWidth)}" height="1" fill="${line}"/>`
+        : side === 'left'
+          ? `<rect x="${number(ox)}" y="${number(oy)}" width="1" height="${number(frameHeight)}" fill="${line}"/>`
+          : `<rect x="${number(ox + frameWidth - 1)}" y="${number(oy)}" width="1" height="${number(frameHeight)}" fill="${line}"/>`
+  );
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${number(exportedWidth)}" height="${number(exportedHeight)}" viewBox="0 0 ${number(exportedWidth)} ${number(exportedHeight)}">${graphics.join('')}</svg>`;
+  return {
+    backgroundImage: `url("data:image/svg+xml,${encodeEdgeLineSvg(svg)}")`,
+    backgroundSize: `${number(placement.size.width)}px ${number(placement.size.height)}px`,
+    backgroundPosition: `${number(placement.position.x)}px ${number(placement.position.y)}px`,
+    backgroundRepeat: 'no-repeat',
+  };
+};
+
 const resolveVectorPaint = (
   value: unknown,
   index: VectorAliasIndex | null | undefined,
@@ -380,6 +995,43 @@ const resolveVectorPaint = (
     originalStyle
   ) as VectorPaintLayer | null | undefined;
   if (layer?.verifiedTransparentBitmap) return {};
+  const glowLayers = layer?.gradientGlowLayers;
+  if (
+    glowLayers !== undefined &&
+    (!layer ||
+      !Array.isArray(glowLayers) ||
+      !glowLayers.every(
+        (entry): entry is string => typeof entry === 'string' && entry.startsWith('radial-gradient(')
+      ) ||
+      !validGradientGlowStyle(layer, originalStyle, value))
+  )
+    return null;
+  if (glowLayers !== undefined && layer) {
+    const fill = enabled(layer.fills)[0];
+    const base = fill ? fill_css(fill, layer.layerOriginFrame) : null;
+    const maskImage = gradientGlowMaskImage(layer);
+    if (!base || !maskImage || !layer.ddsOriginFrame) return null;
+    return {
+      ...(positioned.includes(originalStyle.position) ? {} : { position: 'relative' }),
+      isolation: 'isolate',
+      decorationNodes: [
+        {
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          width: layer.ddsOriginFrame.width,
+          height: layer.ddsOriginFrame.height,
+          zIndex: -1,
+          pointerEvents: 'none',
+          background: [...glowLayers, base].join(', '),
+          WebkitMaskImage: `url("${maskImage}")`,
+          WebkitMaskSize: '100% 100%',
+          WebkitMaskRepeat: 'no-repeat',
+          WebkitMaskPosition: '0 0',
+        },
+      ],
+    };
+  }
   // Some DDS records echo the same alpha in both color and fill.opacity, while
   // the exported bitmap applies it once. Equality alone cannot prove that two
   // factors are independent: keep the authoritative image for this ambiguity.
@@ -530,9 +1182,11 @@ const resolveVectorPaint = (
     }
   }
   const edgeLineLayer = layer;
-  if (edgeLineLayer?.edgeLinePaint) {
-    const { side, color, edge } = edgeLineLayer.edgeLinePaint;
+  const edgeLineFact = edgeLineLayer?.edgeLinePaint;
+  if (edgeLineLayer && edgeLineFact) {
+    const { side, color, edge, pixelRounded, decorations } = edgeLineFact;
     const vertical = side === 'left' || side === 'right';
+    let placement: EdgeLinePlacement | null = null;
     // A border would add layout size and a second edge, so the line is always a 1px band
     // of the background itself: the box, its padding and its children stay untouched.
     if (
@@ -543,14 +1197,23 @@ const resolveVectorPaint = (
       (originalStyle.objectPosition && originalStyle.objectPosition !== '50% 50%') ||
       (originalStyle.border && originalStyle.border !== 'none') ||
       (originalStyle.boxShadow && originalStyle.boxShadow !== 'none') ||
-      (originalStyle.outline && originalStyle.outline !== 'none') ||
+      (originalStyle.outline && originalStyle.outline !== 'none')
+    )
+      return null;
+    if (pixelRounded === true) {
+      placement = edgeLinePixelRoundedCovers(edgeLineLayer, originalStyle, remainder);
+      if (!placement) return null;
+    } else if (
       !solid_slice_covers_box(edgeLineLayer, originalStyle) ||
       dimensions.some(
         (key) =>
           originalStyle[key] !== undefined &&
           (!finite(css_pixels(originalStyle[key])) ||
             Math.abs(css_pixels(originalStyle[key]) - edgeLineLayer.layerOriginFrame[key]) > 1e-6)
-      ) ||
+      )
+    )
+      return null;
+    if (
       Object.keys(originalStyle).some(
         (key) =>
           /^(?:padding|border(?:Top|Right|Bottom|Left|Width|Style))/.test(key) &&
@@ -558,6 +1221,9 @@ const resolveVectorPaint = (
       )
     )
       return null;
+    if (pixelRounded !== true && Array.isArray(decorations) && decorations.length) return null;
+    if (pixelRounded === true && placement && !placement.probe && Array.isArray(decorations) && decorations.length)
+      return edgeLineSvgBackground(edgeLineLayer, edgeLineFact, placement);
     return {
       backgroundColor: color,
       backgroundImage: `linear-gradient(${edge}, ${edge})`,

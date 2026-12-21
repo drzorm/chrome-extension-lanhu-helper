@@ -53,6 +53,62 @@ export const collapseCoveredBorderPaint = (style: Record<string, unknown>, bound
   return true;
 };
 
+const ddsDashedBorder =
+  /^(\d+(?:\.\d+)?(?:px|em|rem|pt)|0)\s+(\d+(?:\.\d+)?)\s+(#[\da-f]{3,8}|rgba?\([\d.,%\s]+\)|transparent|currentColor)$/i;
+const thinPaintKeys = [
+  'background',
+  'backgroundColor',
+  'backgroundImage',
+  'boxShadow',
+  'borderTop',
+  'borderRight',
+  'borderBottom',
+  'borderLeft',
+  'outline',
+];
+
+// A 1px-thick box whose only paint is a DDS dashed border cannot use CSS
+// `border: 1px dashed`: a border-box must be at least top+bottom (2px), which
+// grows the flow and shifts siblings. Draw the same dash/gap pattern as a
+// non-layout background instead. Only the raw DDS "1px N color" shorthand is
+// transformed; ordinary dashed borders keep their existing CSS behavior.
+export const collapseDashedThinBorderPaint = (style: Record<string, unknown>) => {
+  if (typeof style.border !== 'string') return false;
+  if (style.boxSizing !== undefined && style.boxSizing !== 'border-box') return false;
+  if (thinPaintKeys.some((key) => Object.hasOwn(style, key))) return false;
+  if (
+    style.borderRadius !== undefined &&
+    !['0', '0px', 0].includes(style.borderRadius as string | number) &&
+    !/^(?:0(?:px)?\s*){1,4}$/.test(String(style.borderRadius).trim())
+  )
+    return false;
+  const match = ddsDashedBorder.exec(style.border.trim());
+  if (!match) return false;
+  const thickness = boxLength(match[1]);
+  const dash = Number(match[2]);
+  const width = boxLength(style.width),
+    height = boxLength(style.height);
+  if (
+    thickness === null ||
+    thickness <= 0 ||
+    width === null ||
+    height === null ||
+    width <= 0 ||
+    height <= 0 ||
+    !finite(dash) ||
+    dash <= 0
+  )
+    return false;
+  const horizontal = height <= thickness && width > thickness;
+  const vertical = width <= thickness && height > thickness;
+  if (!horizontal && !vertical) return false;
+  const color = match[3].trim();
+  const angle = horizontal ? '90deg' : '180deg';
+  style.background = `repeating-linear-gradient(${angle}, ${color} 0 ${dash}px, transparent ${dash}px ${dash * 2}px)`;
+  delete style.border;
+  return true;
+};
+
 export const sameBorderPaint = (left: SourcePaint, right: SourcePaint, frame?: Parameters<typeof fill_css>[1]) => {
   if (
     !supported_effect(left) ||

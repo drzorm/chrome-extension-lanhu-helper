@@ -10,7 +10,10 @@ import {
   resolveRectangleSvg as resolve_rectangle_svg,
 } from '../conversion/rules/paint/vector-svg-paint.mts';
 import { colorCss as color_css, isFiniteNumber as finite } from '../style/css-values.mts';
-import { isStandardEllipse as is_standard_ellipse } from './curve-shapes.mts';
+import {
+  isStandardEllipse as is_standard_ellipse,
+  readUniformCornerRadii as uniform_corner_radii,
+} from './curve-shapes.mts';
 import { matchLayerIdentity, type RawLayer, type RawLayerIndex } from './layer-index.mts';
 import { isRectangle as is_rectangle } from './rectangle.mts';
 import { enabledSourceEffects as enabled, type SourceFrame } from './shape-facts.mts';
@@ -80,7 +83,14 @@ export interface VectorGroupLayer extends RawLayer {
   shouldBreakMaskChain?: unknown;
   opacity?: unknown;
   blendMode?: unknown;
-  blur?: { isEnabled?: unknown; type?: unknown; blurType?: unknown; radius?: number };
+  blur?: {
+    isEnabled?: unknown;
+    type?: unknown;
+    blurType?: unknown;
+    radius?: number;
+    saturation?: unknown;
+    motionAngle?: unknown;
+  };
   borderOptions?: { dashPattern?: { length?: unknown }[]; lineCapStyle?: unknown };
   layers?: VectorGroupLayer[];
   fills?: PaintEffect[];
@@ -95,12 +105,27 @@ export interface VectorGroupLayer extends RawLayer {
   height?: number;
   width?: number;
   circleBackground?: { x: number; y: number; rx: number; ry: number };
+  gradientGlowLayers?: string[];
   gradientCard?: unknown;
   gradientPaintFrame?: { width: number; height: number };
   statusLabel?: unknown;
   cssSideBar?: unknown;
   cssLayerPaint?: unknown;
-  edgeLinePaint?: { side?: unknown; color?: unknown; edge?: unknown };
+  edgeLinePaint?: {
+    side?: unknown;
+    color?: unknown;
+    edge?: unknown;
+    pixelRounded?: unknown;
+    decorations?: {
+      kind?: unknown;
+      x?: unknown;
+      y?: unknown;
+      width?: unknown;
+      height?: unknown;
+      radius?: unknown;
+      color?: unknown;
+    }[];
+  };
   paintedIcon?: unknown;
   iconBackground?: Style;
   gradientCardStyles?: Style;
@@ -523,6 +548,195 @@ export const resolveGlowCapsuleGroup = (group: VectorGroupLayer, childrenByParen
   const candidate = { ...base, hasClippingMask: false, ddsImage: group.ddsImage, ddsOriginFrame: exported };
   if (!ports.resolveVectorStyles(`url("${url}")`, aliasSlots(url, candidate))) return null;
   return { ...candidate, capsuleDecoration: `url("data:image/svg+xml,${encoded}")` };
+};
+
+// A gradient clipping mask plus blurred circular highlights can be painted as stacked
+// CSS gradients inside a mask-shaped decoration. Radial symmetry is required so one
+// radial gradient per highlight has the source Gaussian profile.
+const cubicGradientFactor = [
+  [2, 0.9772498680518208],
+  [1, 0.8413447460685429],
+  [0, 0.5],
+  [-1, 0.15865525393145707],
+  [-2, 0.02275013194817921],
+] as const;
+const roundNumber = (value: number) => Math.round(value * 1e6) / 1e6;
+const expandedRadii = (value: unknown): number[] | null => {
+  const list = Array.isArray(value) ? value : value === undefined ? [0] : [value];
+  if (!list.length || list.length > 4 || !list.every((radius) => finite(radius) && radius >= 0)) return null;
+  const [topLeft, topRight, bottomRight, bottomLeft] = list as number[];
+  return [topLeft, topRight ?? topLeft, bottomRight ?? topLeft, bottomLeft ?? topRight ?? topLeft];
+};
+export const resolveGradientGlowGroup = (group: VectorGroupLayer, childrenByParent: Children) => {
+  const frame = group.layerOriginFrame;
+  const exported = group.ddsOriginFrame;
+  const url = group.ddsImage?.imageUrl;
+  if (
+    group.type !== 'layer-group' ||
+    !url ||
+    group.isVisible === false ||
+    group.exportable === true ||
+    group.hasClippingMask ||
+    group.shouldBreakMaskChain ||
+    group.rotation ||
+    group.isFlippedHorizontal ||
+    group.isFlippedVertical ||
+    group.blur?.isEnabled ||
+    (group.opacity !== undefined && group.opacity !== 100) ||
+    (group.blendMode !== undefined && group.blendMode !== 0) ||
+    (group.clippingMaskMode !== undefined && group.clippingMaskMode !== 0) ||
+    (group.layers !== undefined && !Array.isArray(group.layers)) ||
+    ['fills', 'borders', 'shadow'].some(
+      (key) => group[key] !== undefined && (!Array.isArray(group[key]) || enabled(group[key]).length)
+    ) ||
+    !validPageBox(frame) ||
+    !validPageBox(exported)
+  )
+    return null;
+  const exportFrame = exported as SourceFrame;
+  const imageSize = group.ddsImage?.size;
+  if (
+    !imageSize ||
+    !finite(imageSize.width) ||
+    !finite(imageSize.height) ||
+    Math.abs(imageSize.width - exportFrame.width) > 0.5 ||
+    Math.abs(imageSize.height - exportFrame.height) > 0.5
+  )
+    return null;
+  const expected = {
+    x: Math.floor(frame.x + 1e-6),
+    y: Math.floor(frame.y + 1e-6),
+  } as SourceFrame;
+  expected.width = Math.ceil(frame.x + frame.width - 1e-6) - expected.x;
+  expected.height = Math.ceil(frame.y + frame.height - 1e-6) - expected.y;
+  if (!sameFrame(exportFrame, expected)) return null;
+  const children = [
+    ...new Set([...((group.layers as VectorGroupLayer[]) || []), ...(childrenByParent.get(group.id) || [])]),
+  ].filter((child) => child?.isVisible !== false);
+  if (children.length < 2) return null;
+  const [mask, ...highlights] = children;
+  if (
+    !mask ||
+    mask.type !== 'shape' ||
+    mask.hasClippingMask !== true ||
+    (mask.clippingMaskMode !== undefined && mask.clippingMaskMode !== 0) ||
+    mask.shouldBreakMaskChain ||
+    mask.rotation ||
+    mask.isFlippedHorizontal ||
+    mask.isFlippedVertical ||
+    mask.blur?.isEnabled ||
+    (mask.opacity !== undefined && mask.opacity !== 100) ||
+    (mask.blendMode !== undefined && mask.blendMode !== 0) ||
+    (mask.layers !== undefined && (!Array.isArray(mask.layers) || mask.layers.length)) ||
+    (childrenByParent.get(mask.id) || []).some((child) => child?.isVisible !== false) ||
+    ['fills', 'borders', 'shadow'].some((key) => mask[key] !== undefined && !Array.isArray(mask[key])) ||
+    enabled(mask.borders).length ||
+    enabled(mask.shadow).length ||
+    !sameFrame(mask.layerOriginFrame, frame) ||
+    !is_rectangle(mask)
+  )
+    return null;
+  const fills = enabled(mask.fills);
+  if (fills.length !== 1) return null;
+  const paint = fills[0] as PaintEffect & { noiseIntensity?: unknown; noiseIndex?: unknown };
+  if (
+    !supported_effect(paint) ||
+    !(paint.type === 'gradient' || paint.fillType === 1) ||
+    (paint.noiseIntensity !== undefined && paint.noiseIntensity !== 0) ||
+    (paint.noiseIndex !== undefined && paint.noiseIndex !== 0)
+  )
+    return null;
+  const background = fill_css(paint, mask.layerOriginFrame);
+  if (!background?.startsWith('linear-gradient(')) return null;
+  const pointRadii = Array.isArray(mask.points) ? uniform_corner_radii(mask) : null;
+  const radii = pointRadii ?? expandedRadii(mask.radius);
+  if (
+    !radii ||
+    radii[0] + radii[1] > frame.width ||
+    radii[3] + radii[2] > frame.width ||
+    radii[0] + radii[3] > frame.height ||
+    radii[1] + radii[2] > frame.height
+  )
+    return null;
+  const glowLayers: string[] = [];
+  const ids = new Set<unknown>([group.id, mask.id]);
+  for (const highlight of highlights) {
+    if (
+      !highlight?.id ||
+      ids.has(highlight.id) ||
+      !is_standard_ellipse(highlight, { allowLayerOpacity: true }) ||
+      highlight.hasClippingMask ||
+      highlight.shouldBreakMaskChain ||
+      highlight.rotation ||
+      highlight.isFlippedHorizontal ||
+      highlight.isFlippedVertical ||
+      (highlight.blendMode !== undefined && highlight.blendMode !== 0) ||
+      (highlight.layers !== undefined && (!Array.isArray(highlight.layers) || highlight.layers.length)) ||
+      (childrenByParent.get(highlight.id) || []).some((child) => child?.isVisible !== false) ||
+      ['fills', 'borders', 'shadow'].some((key) => highlight[key] !== undefined && !Array.isArray(highlight[key]))
+    )
+      return null;
+    ids.add(highlight.id);
+    const bounds = highlight.layerOriginFrame;
+    const blur = highlight.blur;
+    const opacity = highlight.opacity ?? 100;
+    if (
+      !validPageBox(bounds) ||
+      Math.abs(bounds.width - bounds.height) > 1e-6 * Math.max(bounds.width, bounds.height) ||
+      !finite(opacity) ||
+      opacity < 0 ||
+      opacity > 100 ||
+      !blur?.isEnabled ||
+      blur.type !== '高斯模糊' ||
+      blur.blurType !== 0 ||
+      (blur.saturation !== undefined && blur.saturation !== 1) ||
+      (blur.motionAngle !== undefined && blur.motionAngle !== 0) ||
+      !finite(blur.radius) ||
+      blur.radius <= 0
+    )
+      return null;
+    const fill = enabled(highlight.fills)[0];
+    if (!fill || !supported_effect(fill) || !color_css(fill.color, ((fill.opacity ?? 1) * opacity) / 100)) return null;
+    const color = fill.color;
+    const alpha = color.a * (fill.opacity ?? 1) * (opacity / 100);
+    if (!finite(alpha) || alpha < 0 || alpha > 1) return null;
+    if (alpha === 0) continue;
+    const radius = bounds.width / 2;
+    // The source blur radius behaves as the Gaussian standard deviation here.
+    const sigma = blur.radius;
+    // The planar normal-CDF profile is only faithful once the disk is much wider
+    // than the blur; smaller disks need the exact 2-D convolution and stay bitmaps.
+    if (radius < 4 * sigma) return null;
+    const inner = radius - 3 * sigma;
+    const outer = radius + 3 * sigma;
+    const centerX = bounds.x + bounds.width / 2 - exportFrame.x;
+    const centerY = bounds.y + bounds.height / 2 - exportFrame.y;
+    const stop = (factor: number) =>
+      `rgba(${roundNumber(color.r)},${roundNumber(color.g)},${roundNumber(color.b)},${roundNumber(alpha * factor)})`;
+    const stopPosition = (distance: number) => `${roundNumber((distance / outer) * 100)}%`;
+    const stops = [
+      `${stop(1)} 0%`,
+      `${stop(1)} ${stopPosition(inner)}`,
+      ...cubicGradientFactor.map(([z, factor]) => `${stop(factor)} ${stopPosition(radius - z * sigma)}`),
+      `${stop(0)} 100%`,
+    ];
+    // Percent radii keep the highlights scaling with the node box like the 100% 100% bitmap.
+    glowLayers.unshift(
+      `radial-gradient(ellipse ${roundNumber((outer / exportFrame.width) * 100)}% ${roundNumber((outer / exportFrame.height) * 100)}% at ${roundNumber((centerX / exportFrame.width) * 100)}% ${roundNumber((centerY / exportFrame.height) * 100)}%, ${stops.join(', ')})`
+    );
+  }
+  return {
+    ...mask,
+    hasClippingMask: false,
+    ddsImage: group.ddsImage,
+    ddsOriginFrame: exportFrame,
+    radius: radii.every((radius) => radius === 0)
+      ? undefined
+      : radii.every((radius) => radius === radii[0])
+        ? [radii[0]]
+        : radii,
+    gradientGlowLayers: glowLayers,
+  };
 };
 
 // A transparent export canvas containing only a full-height narrow left strip.
@@ -1064,6 +1278,98 @@ export const resolveTransparentGroup = (group: VectorGroupLayer, childrenByParen
   return empty(group) ? { ...group, transparentGroup: true } : null;
 };
 
+const edgeLineNearInteger = (value: unknown): value is number =>
+  finite(value) && Math.abs(value - Math.round(value)) <= 1e-6;
+
+const edgeLineOverlaps = (a: SourceFrame, b: SourceFrame) =>
+  a.x < b.x + b.width - 1e-6 &&
+  b.x < a.x + a.width - 1e-6 &&
+  a.y < b.y + b.height - 1e-6 &&
+  b.y < a.y + a.height - 1e-6;
+
+// Extra group children may only be opaque flat standard ellipses or uniform-radius
+// rectangles inside the frame. They are compiled into the same SVG as the line.
+const edgeLineSimpleDecoration = (child: VectorGroupLayer, frame: SourceFrame) => {
+  if (child.type !== 'shape' || child.exportable === true || child.ddsImage?.imageUrl) return null;
+  const box = child.layerOriginFrame;
+  if (
+    !box ||
+    !frameKeys.every((key) => finite(box[key])) ||
+    box.width <= 0 ||
+    box.height <= 0 ||
+    box.x < frame.x - 1e-6 ||
+    box.y < frame.y - 1e-6 ||
+    box.x + box.width > frame.x + frame.width + 1e-6 ||
+    box.y + box.height > frame.y + frame.height + 1e-6
+  )
+    return null;
+  const fills = enabled(child.fills);
+  const fill = fills[0];
+  const color = fill ? color_css(fill.color) : null;
+  const noise = fill as { noiseIntensity?: unknown; noiseIndex?: unknown } | undefined;
+  if (
+    fills.length !== 1 ||
+    !fill ||
+    !supported_effect(fill) ||
+    (noise?.noiseIntensity !== undefined && noise.noiseIntensity !== 0) ||
+    (noise?.noiseIndex !== undefined && noise.noiseIndex !== 0) ||
+    (fill.opacity ?? 1) !== 1 ||
+    fill.color?.a !== 1 ||
+    !solidTypes.includes(fill.type) ||
+    !solidFillTypes.includes(fill.fillType) ||
+    !color ||
+    enabled(child.borders).length ||
+    enabled(child.shadow).length ||
+    child.blur?.isEnabled ||
+    child.hasClippingMask ||
+    child.shouldBreakMaskChain ||
+    child.rotation ||
+    child.isFlippedHorizontal ||
+    child.isFlippedVertical
+  )
+    return null;
+  const base = {
+    x: box.x - frame.x,
+    y: box.y - frame.y,
+    width: box.width,
+    height: box.height,
+    color,
+  };
+  if (is_standard_ellipse(child)) return { ...base, kind: 'ellipse' as const, radius: 0 };
+  if (
+    !is_rectangle(child) ||
+    !Array.isArray(child.points) ||
+    child.points.length !== 4 ||
+    child.borderOptions?.dashPattern?.length
+  )
+    return null;
+  const radii = uniform_corner_radii(child);
+  if (!radii || !radii.every((radius) => radius === radii[0])) return null;
+  return { ...base, kind: 'rectangle' as const, radius: radii[0] };
+};
+
+// DDS exports fractional grid cells as the integer pixel bounding box that covers
+// their source frame. The bitmap must match that box exactly, not the fractional frame.
+const edgeLinePixelExportMatches = (
+  frame: SourceFrame,
+  exported: SourceFrame,
+  image: { width?: unknown; height?: unknown }
+) => {
+  const snap = (value: number) => (edgeLineNearInteger(value) ? Math.round(value) : value);
+  const left = Math.floor(snap(frame.x));
+  const top = Math.floor(snap(frame.y));
+  const width = Math.ceil(snap(frame.x + frame.width)) - left;
+  const height = Math.ceil(snap(frame.y + frame.height)) - top;
+  return (
+    Math.abs(exported.x - left) <= 1e-6 &&
+    Math.abs(exported.y - top) <= 1e-6 &&
+    Math.abs(exported.width - width) <= 1e-6 &&
+    Math.abs(exported.height - height) <= 1e-6 &&
+    Math.abs((image.width as number) - exported.width) <= 1e-6 &&
+    Math.abs((image.height as number) - exported.height) <= 1e-6
+  );
+};
+
 // Some exports store group children in the flat info array, linked only by parentID.
 // A row slice is often two shapes: a full-frame opaque plate plus a full-span strip whose
 // only inner shadow (blur 0, spread 0, 1px offset) paints exactly the band the shifted
@@ -1099,12 +1405,15 @@ export const resolveEdgeLineGroup = (
     !validPageBox(exported) ||
     !image ||
     !finite(image.width) ||
-    !finite(image.height) ||
+    !finite(image.height)
+  )
+    return null;
+  const exact = !(
     Math.abs(image.width - frame.width) > 1e-6 ||
     Math.abs(image.height - frame.height) > 1e-6 ||
     frameKeys.some((key) => !finite(exported[key]) || Math.abs(exported[key] - Math.round(frame[key])) > 1e-6)
-  )
-    return null;
+  );
+  if (!exact && !edgeLinePixelExportMatches(frame, exported, image)) return null;
   // DDS paints a cell only where its ancestors' boxes reach, so a cell that overflows an
   // ancestor exports transparent columns (this batch: 14 rows ending in 33..127 empty
   // columns). Such a slice cannot prove it covers the css box and must stay a bitmap.
@@ -1143,9 +1452,9 @@ export const resolveEdgeLineGroup = (
   const children = [
     ...new Set([...((group.layers as VectorGroupLayer[]) || []), ...(childrenByParent.get(group.id) || [])]),
   ].filter((child) => child.isVisible !== false);
-  if (children.length !== 2 || !children.every(clean)) return null;
+  if (children.length < 2 || !children.every(clean)) return null;
   const shapes = children.filter((child) => child.type === 'shape' && is_rectangle(child));
-  if (shapes.length !== 2) return null;
+  if (shapes.length < 2) return null;
   const plates = shapes.filter((child) => {
     const fills = enabled(child.fills);
     const box = child.layerOriginFrame;
@@ -1168,8 +1477,16 @@ export const resolveEdgeLineGroup = (
   });
   if (plates.length !== 1) return null;
   const plate = plates[0];
-  const strip = shapes.find((child) => child !== plate);
-  if (!strip) return null;
+  const strips = shapes.filter(
+    (child) =>
+      child !== plate &&
+      !enabled(child.fills).length &&
+      !enabled(child.borders).length &&
+      enabled(child.shadow).length === 1
+  );
+  if (strips.length !== 1) return null;
+  const strip = strips[0];
+  const extras = children.filter((child) => child !== plate && child !== strip);
   const box = strip.layerOriginFrame;
   const shadows = enabled(strip.shadow);
   if (!box || enabled(strip.fills).length || enabled(strip.borders).length || shadows.length !== 1) return null;
@@ -1200,9 +1517,67 @@ export const resolveEdgeLineGroup = (
     if (!same(box.y, frame.y) || !same(box.height, frame.height)) return null;
     if (side === 'right' ? !same(box.x + box.width, frame.x + frame.width) : !same(box.x, frame.x)) return null;
   } else return null;
+  if (
+    !exact &&
+    (side === 'top' || side === 'bottom'
+      ? !(edgeLineNearInteger(frame.y) && edgeLineNearInteger(frame.height))
+      : !(edgeLineNearInteger(frame.x) && edgeLineNearInteger(frame.width)))
+  )
+    return null;
+  const decorations: {
+    kind: 'ellipse' | 'rectangle';
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    radius: number;
+    color: string;
+  }[] = [];
+  if (extras.length) {
+    if (exact) return null;
+    const band: SourceFrame =
+      side === 'top'
+        ? { x: frame.x, y: frame.y, width: frame.width, height: 1 }
+        : side === 'bottom'
+          ? { x: frame.x, y: frame.y + frame.height - 1, width: frame.width, height: 1 }
+          : side === 'left'
+            ? { x: frame.x, y: frame.y, width: 1, height: frame.height }
+            : { x: frame.x + frame.width - 1, y: frame.y, width: 1, height: frame.height };
+    const plateIndex = children.indexOf(plate);
+    for (const extra of extras) {
+      if (children.indexOf(extra) < plateIndex) return null;
+      const decoration = edgeLineSimpleDecoration(extra, frame);
+      if (!decoration) return null;
+      const absolute: SourceFrame = {
+        x: decoration.x + frame.x,
+        y: decoration.y + frame.y,
+        width: decoration.width,
+        height: decoration.height,
+      };
+      if (edgeLineOverlaps(absolute, band)) return null;
+      if (
+        decorations.some((previous) =>
+          edgeLineOverlaps(absolute, {
+            x: previous.x + frame.x,
+            y: previous.y + frame.y,
+            width: previous.width,
+            height: previous.height,
+          })
+        )
+      )
+        return null;
+      decorations.push(decoration);
+    }
+  }
   return {
     ...group,
-    edgeLinePaint: { side, color: color_css(enabled(plate.fills)[0].color), edge: color_css(edge) },
+    edgeLinePaint: {
+      side,
+      color: color_css(enabled(plate.fills)[0].color),
+      edge: color_css(edge),
+      ...(exact ? {} : { pixelRounded: true }),
+      ...(decorations.length ? { decorations } : {}),
+    },
   };
 };
 
@@ -1476,6 +1851,7 @@ export const createPaintGroupAnalyzers = (ports: GroupPorts) => ({
   resolveStatusLabelGroup,
   resolveGlowCapsuleGroup: (group: VectorGroupLayer, children: Children) =>
     resolveGlowCapsuleGroup(group, children, ports),
+  resolveGradientGlowGroup,
   resolveSideBarGroup,
   resolvePaintedIconGroup: (group: VectorGroupLayer, children: Children) =>
     resolvePaintedIconGroup(group, children, ports),

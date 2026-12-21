@@ -26,6 +26,7 @@ export interface SvgSliceEvidence {
   height: number;
   viewBox: string;
   css?: SvgSliceCssPaint;
+  offset?: { x: number; y: number };
 }
 
 // RGBA8 pixels, non-premultiplied. A uniform image must be fully opaque and use
@@ -42,6 +43,122 @@ export const uniformOpaqueColor = (pixels: ArrayLike<number>): string | null => 
   }
   const hex = (value: number) => value.toString(16).padStart(2, '0');
   return `#${hex(red)}${hex(green)}${hex(blue)}`;
+};
+
+// Sample the central span of each leading edge to skip rounded corners.
+export const hasDashedBorder = (pixels: ArrayLike<number>, width: number, height: number): boolean => {
+  if (
+    !Number.isInteger(width) ||
+    !Number.isInteger(height) ||
+    Math.min(width, height) < 2 ||
+    pixels.length !== width * height * 4
+  )
+    return false;
+  return hasEdgeGaps(pixels, width, 1) || hasEdgeGaps(pixels, height, width);
+};
+
+const hasEdgeGaps = (pixels: ArrayLike<number>, length: number, stride: number) => {
+  const start = Math.floor(length * 0.15);
+  const end = Math.ceil(length * 0.85);
+  if (end - start < 8) return false;
+  let transparent = 0;
+  let opaque = 0;
+  let gaps = 0;
+  let inGap = false;
+  for (let x = start; x < end; x++) {
+    const alpha = pixels[x * stride * 4 + 3];
+    if (alpha <= 8) {
+      transparent++;
+      if (!inGap) gaps++;
+      inGap = true;
+    } else {
+      opaque++;
+      inGap = false;
+    }
+  }
+  const ratio = transparent / (end - start);
+  return transparent >= 4 && opaque >= 4 && gaps >= 4 && ratio >= 0.1 && ratio <= 0.9;
+};
+
+// A centered 1px stroke can be exported as a two-row strip where both rows are
+// translucent rather than one opaque row. Replacing that strip with an opaque CSS
+// 1px line would change its composited colour, so the bitmap must stay until a
+// coverage-aware rule exists. Sampling skips the rounded corners.
+export const hasTranslucentStrokeEdge = (pixels: ArrayLike<number>, width: number, height: number): boolean => {
+  if (
+    !Number.isInteger(width) ||
+    !Number.isInteger(height) ||
+    Math.min(width, height) !== 2 ||
+    pixels.length !== width * height * 4
+  )
+    return false;
+  const vertical = width === 2;
+  const length = Math.max(width, height);
+  const start = Math.floor(length * 0.15);
+  const end = Math.ceil(length * 0.85);
+  if (end - start < 8) return false;
+  let translucent = 0;
+  for (let i = start; i < end; i++) {
+    const first = pixels[(vertical ? i * width : i) * 4 + 3];
+    const second = pixels[(vertical ? i * width + 1 : i + width) * 4 + 3];
+    if (first > 8 && first < 250 && second > 8 && second < 250) translucent++;
+  }
+  return translucent / (end - start) >= 0.7;
+};
+
+// A rounded CSS replacement is safe only when the exported bitmap actually has
+// transparent corners. Opaque-corner badges must stay bitmaps even if the source
+// layer declares a radius. Antialiased radius4 can leave alpha ~28 at a corner,
+// so accept up to 64 while rejecting opaque badges (alpha 255).
+export const hasTransparentCorners = (pixels: ArrayLike<number>, width: number, height: number): boolean => {
+  if (
+    !Number.isInteger(width) ||
+    !Number.isInteger(height) ||
+    width < 2 ||
+    height < 2 ||
+    pixels.length !== width * height * 4
+  )
+    return false;
+  const at = (x: number, y: number) => pixels[(y * width + x) * 4 + 3];
+  const center = at(Math.floor(width / 2), Math.floor(height / 2));
+  return (
+    center >= 250 &&
+    [at(0, 0), at(width - 1, 0), at(0, height - 1), at(width - 1, height - 1)].every((alpha) => alpha <= 64)
+  );
+};
+
+// Per-corner proof for a shape whose CSS `border-radius` names each corner in
+// TL/TR/BR/BL order. Rounded corners must be transparent/antialiased; square
+// corners must be opaque. Small radii can leave a higher alpha (~73) at the
+// corner pixel, so rounded corners accept up to 128 while opaque corners need
+// at least 240 and the interior must still paint.
+export const hasVerifiedRoundedCorners = (
+  pixels: ArrayLike<number>,
+  width: number,
+  height: number,
+  radii: readonly number[]
+): boolean => {
+  if (
+    !Number.isInteger(width) ||
+    !Number.isInteger(height) ||
+    width < 2 ||
+    height < 2 ||
+    pixels.length !== width * height * 4 ||
+    radii.length !== 4
+  )
+    return false;
+  const at = (x: number, y: number) => pixels[(y * width + x) * 4 + 3];
+  if (at(Math.floor(width / 2), Math.floor(height / 2)) < 200) return false;
+  const corners = [
+    [0, 0],
+    [width - 1, 0],
+    [width - 1, height - 1],
+    [0, height - 1],
+  ];
+  return corners.every(([x, y], index) => {
+    const alpha = at(x, y);
+    return radii[index] > 0 ? alpha <= 128 : alpha >= 240;
+  });
 };
 
 export interface SimpleSvgSliceInput {
@@ -298,5 +415,111 @@ export const compileSimpleSvgSlice = (
     height,
     viewBox,
     ...(css ? { css } : {}),
+  };
+};
+
+const iconPathAttributes = new Set(['d', 'fill', 'fill-rule', 'fill-opacity', 'opacity']);
+const iconOpacity = (value: string | undefined): number | null => {
+  if (value === undefined) return 1;
+  const number = Number(value);
+  return value.trim() !== '' && Number.isFinite(number) && number >= 0 && number <= 1 ? number : null;
+};
+const iconRootLength = (value: string | undefined): number | null => {
+  const trimmed = value?.trim() ?? '';
+  const match = /^(?:\d+(?:\.\d+)?|\.\d+)(?:px)?$/.exec(trimmed);
+  if (!match) return null;
+  const number = Number(trimmed.replace(/px$/, ''));
+  return Number.isFinite(number) && number > 0 ? number : null;
+};
+
+// Multi-path icon slices (for example PS left/right arrow vector exports) keep
+// the source SVG viewport at 1:1 when every path fits inside the node box. Only
+// closed M/L/C/Z paths with solid fills, optional opacity and fill-rule are
+// accepted; stroked/gradient/transformed/external SVG stays on its bitmap.
+export const compileSimpleSvgIcon = (
+  svg: string,
+  { width, height, encode }: SimpleSvgSliceInput
+): SimpleSvgSliceResult | null => {
+  if (typeof svg !== 'string' || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0)
+    return null;
+  const root = /^<svg\b([^>]*)>([\s\S]*)<\/svg>$/.exec(svg.trim());
+  if (!root) return null;
+  if (!/^(?:\s*(?:xmlns|xmlns:xlink|width|height|version)="[^"]*")*\s*$/.test(root[1]) || /url\(/i.test(root[1]))
+    return null;
+  const rootAttributes = parseAttributes(root[1]);
+  if (!rootAttributes || rootAttributes.get('xmlns') !== 'http://www.w3.org/2000/svg') return null;
+  const rootWidth = iconRootLength(rootAttributes.get('width'));
+  const rootHeight = iconRootLength(rootAttributes.get('height'));
+  if (rootWidth === null || rootHeight === null) return null;
+  const body = root[2];
+  const tags = [...body.matchAll(/<path\b([^>]*?)\/?>/g)];
+  if (tags.length < 1 || tags.length > 4) return null;
+  if (body.replace(/<path\b([^>]*?)\/?>/g, '').trim() !== '') return null;
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  const markupPaths: string[] = [];
+  for (const tag of tags) {
+    const source = tag[1].endsWith('/') ? tag[1].slice(0, -1) : tag[1];
+    const attributes = parseAttributes(source);
+    if (!attributes) return null;
+    for (const [key, value] of attributes) {
+      if (!iconPathAttributes.has(key) || /url\(|</i.test(value)) return null;
+    }
+    const d = attributes.get('d')?.trim();
+    if (!d) return null;
+    const rawSegments = [...d.matchAll(/([MLCZ])([^MLCZ]*)/g)];
+    if (!/^M[^MZ]*Z$/.test(d) || /[^MLCZ\s\d,.+eE-]/.test(d)) return null;
+    for (const [index, segment] of rawSegments.entries()) {
+      const command = segment[1];
+      if (command === 'Z') {
+        if (index !== rawSegments.length - 1 || parsePathNumbers(segment[2])?.length) return null;
+        continue;
+      }
+      const numbers = parsePathNumbers(segment[2]);
+      const expected = command === 'C' ? 6 : 2;
+      if (!numbers || numbers.length !== expected) return null;
+      for (let cursor = 0; cursor < numbers.length; cursor += 2) {
+        minX = Math.min(minX, numbers[cursor]);
+        maxX = Math.max(maxX, numbers[cursor]);
+        minY = Math.min(minY, numbers[cursor + 1]);
+        maxY = Math.max(maxY, numbers[cursor + 1]);
+      }
+    }
+    if (![minX, minY, maxX, maxY].every(Number.isFinite)) return null;
+    const fill = attributes.get('fill');
+    if (typeof fill !== 'string') return null;
+    const color = solidColor(fill);
+    const opacity = iconOpacity(attributes.get('opacity'));
+    const fillOpacity = iconOpacity(attributes.get('fill-opacity'));
+    if (!color || opacity === null || fillOpacity === null || !(color[3] * opacity * fillOpacity > 0)) return null;
+    const fillRule = attributes.get('fill-rule');
+    if (fillRule !== undefined && fillRule !== 'evenodd' && fillRule !== 'nonzero') return null;
+    const parts = [`d="${d}"`, `fill="${fill}"`];
+    if (fillRule) parts.push(`fill-rule="${fillRule}"`);
+    if (attributes.has('fill-opacity')) parts.push(`fill-opacity="${fillOpacity}"`);
+    if (attributes.has('opacity')) parts.push(`opacity="${opacity}"`);
+    markupPaths.push(`<path ${parts.join(' ')}/>`);
+  }
+  if (
+    minX < -0.01 ||
+    minY < -0.01 ||
+    maxX > width + 0.01 ||
+    maxY > height + 0.01 ||
+    maxX > rootWidth + 0.01 ||
+    maxY > rootHeight + 0.01 ||
+    !(maxX - minX > 0) ||
+    !(maxY - minY > 0)
+  )
+    return null;
+  const viewBox = `0 0 ${width} ${height}`;
+  const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}" preserveAspectRatio="none">${markupPaths.join('')}</svg>`;
+  if (/[\u0080-\uffff]/.test(markup)) return null;
+  return {
+    background: `url("data:image/svg+xml;base64,${encode(markup)}") 0 0 / 100% 100% no-repeat`,
+    width,
+    height,
+    viewBox,
   };
 };

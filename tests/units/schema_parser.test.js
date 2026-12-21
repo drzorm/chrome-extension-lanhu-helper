@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const stringify_rendered = (node) => JSON.stringify(node, (key, value) => key === 'convertedFrom' ? undefined : value);
 
 const { buildTreeData } = require('../../src/extension/design-conversion.mts');
-const { normalizeBorder } = require('../../src/core/style/declarations.mts');
+const { normalizeBorder, normalizeDashBorder } = require('../../src/core/style/declarations.mts');
 
 test('pixel lengths normalize floating-point residue without touching expressions or unitless values', () => {
   const { stringifyNodeForCopy } = require('../../src/core/output/json.mts');
@@ -270,6 +270,27 @@ test('numeric DDS dash lengths become legal border shorthands in copied output',
   const [loop] = buildTreeData({ loopType: true, loop: [{ border: raw }],
     children: [{ props: { styleObj: { border: 'this.item.border' } } }] });
   assert.equal(loop.children[0].style.border, '1px dashed rgba(151,151,151,1)');
+});
+
+test('comma-separated DDS dash lengths become legal dashed border shorthands', () => {
+  const raw = '0.6px 2,2 rgba(238,58,43,1)';
+  for (const key of ['border', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft', 'outline']) {
+    const schema = { type: 'lanhublock', props: { style: {
+      [key]: raw, borderRadius: '50%', width: 94, height: 94
+    } } };
+    const before = JSON.stringify(schema);
+    const [node] = buildTreeData(schema);
+    assert.equal(node.style[key], '0.6px dashed rgba(238,58,43,1)', key);
+    assert.equal(JSON.stringify(schema), before, key);
+  }
+  for (const [value, expected] of [
+    ['1px 2,2 #fff', '1px dashed #fff'],
+    ['0.5rem 2, 2, 2, 2 rgba(1,2,3,0.5)', '0.5rem dashed rgba(1,2,3,0.5)'],
+  ]) assert.equal(normalizeDashBorder(value), expected, value);
+  for (const value of ['1px 2,0 rgba(1,2,3,1)', '1px 2, rgba(1,2,3,1)', '1px ,2 rgba(1,2,3,1)',
+    '1px 2,,2 rgba(1,2,3,1)', '1px 2,2', '1px 2,2 #12345', '1px 2,2 red', '1px solid rgba(1,2,3,1)']) {
+    assert.equal(normalizeDashBorder(value), value, value);
+  }
 });
 
 test('ISSUE-1 appends transparent only to explicit width and colorless border style', () => {
@@ -762,6 +783,7 @@ test('maps Lanhu PostScript font names to the installed family without overridin
     ['MicrosoftYaHeiRegular', 'Microsoft YaHei', 'normal', 'normal'],
     ['MicrosoftYaHeiSemibold', 'Microsoft YaHei', 'normal', 600],
     ['AlibabaPuHuiTi-Bold', 'Alibaba PuHuiTi', 700, 700],
+    ['AlibabaPuHuiTi_2_95_ExtraBold', '"Alibaba PuHuiTi 3.0"', undefined, 800],
     ['DIN-Bold', 'DIN', 700, 700],
     ['DINPro-Medium', 'DINPro', 500, 500],
     ['FZFW-QingYinTiS-E--GB1-0', 'FZFW Qing Yin TiS E', undefined, undefined],
@@ -783,6 +805,10 @@ test('maps Lanhu PostScript font names to the installed family without overridin
     style: { fontFamily: 'MicrosoftYaHeiSemibold', fontWeight: 500 } });
   assert.equal(kept.style.fontFamily, 'Microsoft YaHei');
   assert.equal(kept.style.fontWeight, 500);
+  const [keptAlibaba] = buildTreeData({ type: 'lanhutext', value: '字',
+    style: { fontFamily: 'AlibabaPuHuiTi_2_95_ExtraBold', fontWeight: 500 } });
+  assert.equal(keptAlibaba.style.fontFamily, '"Alibaba PuHuiTi 3.0"');
+  assert.equal(keptAlibaba.style.fontWeight, 500);
 });
 
 test('reports placeholder font names without rewriting them', () => {

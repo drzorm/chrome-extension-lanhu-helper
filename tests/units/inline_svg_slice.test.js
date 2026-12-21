@@ -2,6 +2,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   compileSimpleSvgSlice,
+  hasDashedBorder,
+  hasTransparentCorners,
+  hasVerifiedRoundedCorners,
+  hasTranslucentStrokeEdge,
   uniformOpaqueColor,
 } = require('../../src/core/source/image-facts.mts');
 const {
@@ -51,6 +55,51 @@ test('uniformOpaqueColor accepts only one exact fully opaque color', () => {
   assert.equal(uniformOpaqueColor(new Uint8Array([255, 255, 255, 254, 255, 255, 255, 254])), null);
   assert.equal(uniformOpaqueColor(new Uint8Array()), null);
   assert.equal(uniformOpaqueColor(new Uint8Array([1, 2, 3, 255, 1, 2, 3, 255])), '#010203');
+});
+
+test('dashed border detection uses periodic gaps on the first row', () => {
+  const width = 100;
+  const height = 2;
+  const pixels = new Uint8ClampedArray(width * height * 4);
+  for (let x = 0; x < width; x++) {
+    const alpha = Math.floor(x / 5) % 2 === 0 ? 128 : 0;
+    const i = x * 4;
+    pixels[i] = 0;
+    pixels[i + 1] = 107;
+    pixels[i + 2] = 255;
+    pixels[i + 3] = alpha;
+  }
+  assert.equal(hasDashedBorder(pixels, width, height), true);
+  for (let x = 0; x < width; x++) pixels[x * 4 + 3] = 128;
+  assert.equal(hasDashedBorder(pixels, width, height), false);
+  assert.equal(hasTranslucentStrokeEdge(pixels, width, height), false);
+  for (let x = 0; x < width; x++) pixels[(width + x) * 4 + 3] = 64;
+  assert.equal(hasTranslucentStrokeEdge(pixels, width, height), true);
+  for (let x = 0; x < width; x++) pixels[x * 4 + 3] = 255;
+  assert.equal(hasTranslucentStrokeEdge(pixels, width, height), false);
+  const vertical = new Uint8ClampedArray(2 * 100 * 4);
+  for (let y = 0; y < 100; y++) for (let x = 0; x < 2; x++) vertical[(y * 2 + x) * 4 + 3] = 128;
+  assert.equal(hasTranslucentStrokeEdge(vertical, 2, 100), true);
+  const corners = new Uint8ClampedArray(10 * 10 * 4);
+  for (let i = 0; i < 100; i++) corners[i * 4 + 3] = 255;
+  corners[3] = 0;
+  corners[(9 * 10) * 4 + 3] = 0;
+  corners[9 * 4 + 3] = 0;
+  corners[(9 * 10 + 9) * 4 + 3] = 0;
+  assert.equal(hasTransparentCorners(corners, 10, 10), true);
+  corners[3] = 255;
+  assert.equal(hasTransparentCorners(corners, 10, 10), false);
+  const topOnly = new Uint8ClampedArray(10 * 10 * 4);
+  for (let i = 0; i < 100; i++) topOnly[i * 4 + 3] = 255;
+  topOnly[3] = 73;
+  topOnly[9 * 4 + 3] = 73;
+  assert.equal(hasVerifiedRoundedCorners(topOnly, 10, 10, [2, 2, 0, 0]), true);
+  assert.equal(hasVerifiedRoundedCorners(topOnly, 10, 10, [2, 2, 2, 2]), false);
+  topOnly[(9 * 10) * 4 + 3] = 0;
+  assert.equal(hasVerifiedRoundedCorners(topOnly, 10, 10, [2, 2, 0, 0]), false);
+  topOnly[3] = 255;
+  assert.equal(hasVerifiedRoundedCorners(topOnly, 10, 10, [2, 2, 0, 0]), false);
+  assert.equal(hasDashedBorder(new Uint8ClampedArray(4), 1, 1), false);
 });
 
 const fact = {

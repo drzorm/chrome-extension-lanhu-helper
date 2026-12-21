@@ -2,8 +2,20 @@ import { matchesBitmapPixels } from '../../core/assets/bitmap-pixels.mts';
 import { parseCardSvg } from '../../core/assets/card-svg.mts';
 import { compileGradientCardAsset } from '../../core/conversion/rules/paint/gradient-card-asset.mts';
 import { compileVectorFill } from '../../core/conversion/rules/paint/vector-fill.mts';
-import { compileSimpleSvgSlice, uniformOpaqueColor } from '../../core/source/image-facts.mts';
-import { publishVerifiedVectorAliases, VECTOR_CONFLICTS } from '../../core/source/vector-aliases.mts';
+import {
+  compileSimpleSvgIcon,
+  compileSimpleSvgSlice,
+  hasDashedBorder,
+  hasTranslucentStrokeEdge,
+  hasVerifiedRoundedCorners,
+  uniformOpaqueColor,
+} from '../../core/source/image-facts.mts';
+import {
+  CENTERED_BOXES,
+  type CenteredBoxes,
+  publishVerifiedVectorAliases,
+  VECTOR_CONFLICTS,
+} from '../../core/source/vector-aliases.mts';
 import type { VectorFactIndex } from '../../core/source/vector-index.mts';
 import { createVectorUrlKeys } from '../../core/source/vector-url-keys.mts';
 import { isFiniteNumber as finite } from '../../core/style/css-values.mts';
@@ -35,17 +47,25 @@ interface VerificationLayer {
   borders?: unknown;
   shadow?: unknown;
   opacity?: unknown;
+  radius?: unknown;
+  points?: unknown;
+  roundedCornersVerified?: boolean;
   hasClippingMask?: unknown;
   blur?: { isEnabled?: unknown };
   layerOriginFrame?: Frame;
   ddsOriginFrame?: Frame;
   ddsImage?: { imageUrl?: unknown };
+  isVisible?: unknown;
+  exportable?: unknown;
+  blendMode?: unknown;
+  layers?: unknown;
 }
 // The mixed dictionary is still probed through the existing optional layer
 // fields; fact publication separately checks the producer-owned slot records.
 type VerificationAliases = Record<string, VerificationLayer | null | undefined>;
 type VerificationIndex = VerificationAliases &
-  VectorFactIndex<'svgSlice' | 'plainColor'> & {
+  VectorFactIndex<'svgSlice' | 'svgSliceFrame' | 'plainColor' | 'box'> & {
+    [CENTERED_BOXES]?: CenteredBoxes;
     [VECTOR_CONFLICTS]?: Map<string, (VerificationLayer | null | undefined)[]>;
   };
 const lookupKeys = createVectorUrlKeys((value) => new URL(value));
@@ -100,7 +120,7 @@ const sourceLayers = (index: VerificationIndex): VerificationLayer[] => {
     seen.add(value);
     layers.push(value);
   };
-  for (const value of Object.values(index)) add(value);
+  for (const value of Object.values(index as VerificationAliases)) add(value);
   // Conflicted URL aliases keep their layers only in the runtime conflict map;
   // both background facts are verified from these raw layers before the map is
   // stripped at the persistence boundary (the index is stored as JSON, never sent to Content).
@@ -141,11 +161,27 @@ const verifySvgSlices = async (
       const svgUrl = layer.images?.svg as string;
       const svg = await loadAsset(svgUrl, 'text');
       if (typeof svg !== 'string') return;
-      const result = compileSimpleSvgSlice(svg, {
-        width: layer.width as number,
-        height: layer.height as number,
-        encode: btoa,
-      });
+      const frameFact = index[`svgSliceFrame:${layer.id}` as const];
+      const width = layer.width as number;
+      const height = layer.height as number;
+      let result = compileSimpleSvgSlice(svg, { width, height, encode: btoa });
+      let offset: { x: number; y: number } | undefined;
+      if (
+        !result &&
+        frameFact &&
+        frameFact.svgUrl === svgUrl &&
+        frameFact.image === image &&
+        frameFact.width === width &&
+        frameFact.height === height &&
+        finite(frameFact.offset?.x) &&
+        finite(frameFact.offset?.y)
+      ) {
+        const icon = compileSimpleSvgIcon(svg, { width, height, encode: btoa });
+        if (icon) {
+          result = icon;
+          offset = frameFact.offset;
+        }
+      }
       if (!result) return;
       index[`svgSlice:${layer.id}`] = {
         image,
@@ -155,9 +191,185 @@ const verifySvgSlices = async (
         height: result.height,
         viewBox: result.viewBox,
         ...(result.css ? { css: result.css } : {}),
+        ...(offset ? { offset } : {}),
       };
     } catch {
       // Keep the original bitmap when the SVG cannot be read or proven simple.
+    }
+  });
+};
+
+type DecodeStroke = (blob: Blob) => Promise<{ width: number; height: number; data: ArrayLike<number> }>;
+
+const decodeStrokeBitmap: DecodeStroke = async (blob) => {
+  const bitmap = await globalThis.createImageBitmap(blob);
+  try {
+    const canvas = new globalThis.OffscreenCanvas(bitmap.width, bitmap.height);
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas unavailable');
+    context.drawImage(bitmap, 0, 0);
+    return {
+      width: bitmap.width,
+      height: bitmap.height,
+      data: context.getImageData(0, 0, bitmap.width, bitmap.height).data,
+    };
+  } finally {
+    bitmap.close();
+  }
+};
+
+const verifyCenteredBoxes = async (
+  index: VerificationIndex,
+  loadAsset: ReturnType<typeof createVectorAssetLoader>,
+  concurrency: number,
+  decode: DecodeStroke
+) => {
+  const groups = index[CENTERED_BOXES];
+  if (!groups) return;
+  const rejected = new Set<string>();
+  await verifyInParallel([...groups], concurrency, async ([image, keys]) => {
+    try {
+      const blob = await loadAsset(image, 'blob');
+      if (blob !== null) {
+        const { data, width, height } = await decode(blob as Blob);
+        if (!hasDashedBorder(data, width, height) && !hasTranslucentStrokeEdge(data, width, height)) return;
+      }
+    } catch {
+      // Missing or undecodable exports cannot confirm a continuous stroke.
+    }
+    rejected.add(image);
+    for (const key of keys) {
+      const box = index[key];
+      if (box?.clip || box?.outside) box.centered = null;
+      else delete index[key];
+    }
+  });
+  if (!rejected.size) return;
+  for (const [key, layer] of Object.entries(index as VerificationAliases)) {
+    const image = layer?.ddsImage?.imageUrl;
+    if (typeof image === 'string' && rejected.has(image)) delete index[key];
+  }
+};
+
+const verifyRoundedCorners = async (
+  index: VerificationIndex,
+  loadAsset: ReturnType<typeof createVectorAssetLoader>,
+  concurrency: number
+) => {
+  const candidates = new Map<VerificationLayer, readonly number[]>();
+  for (const [key, value] of Object.entries(index)) {
+    if (!key.startsWith('shape:')) continue;
+    const fact = value as
+      | { layer?: VerificationLayer; radius?: unknown; radii?: unknown; circle?: unknown }
+      | null
+      | undefined;
+    const layer = fact?.layer;
+    if (!layer?.ddsImage?.imageUrl || layer.roundedCornersVerified === true) continue;
+    if (fact?.circle === true) candidates.set(layer, [1, 1, 1, 1]);
+    else if (Array.isArray(fact?.radii) && fact.radii.length === 4 && fact.radii.every((radius) => finite(radius)))
+      candidates.set(layer, fact.radii as number[]);
+    else if (finite(fact?.radius)) {
+      const radius = fact.radius as number;
+      candidates.set(layer, radius > 0 ? [radius, radius, radius, radius] : []);
+    } else continue;
+    if (!candidates.get(layer)?.some((radius) => radius > 0)) candidates.delete(layer);
+  }
+  await verifyInParallel([...candidates.keys()], concurrency, async (layer) => {
+    let bitmap: ImageBitmap | undefined;
+    try {
+      const radii = candidates.get(layer);
+      const image = layer.ddsImage?.imageUrl;
+      if (!radii || typeof image !== 'string') return;
+      const blob = await loadAsset(image, 'blob');
+      if (blob === null) return;
+      bitmap = await globalThis.createImageBitmap(blob as Blob);
+      if (bitmap.width < 2 || bitmap.height < 2) return;
+      const canvas = new globalThis.OffscreenCanvas(bitmap.width, bitmap.height);
+      const context = canvas.getContext('2d') as OffscreenCanvasRenderingContext2D;
+      context.drawImage(bitmap, 0, 0);
+      const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+      if (hasVerifiedRoundedCorners(pixels, bitmap.width, bitmap.height, radii)) layer.roundedCornersVerified = true;
+    } catch {
+      // Unreadable assets keep the original bitmap.
+    } finally {
+      bitmap?.close();
+    }
+  });
+};
+
+// A shape export whose decoded pixels are one fully opaque color paints its whole
+// node box, so the source corner radius cannot be painted there: the slice may
+// become a square `background-color`. Effects, children, masks or a cropped /
+// expanded export would add paint this proof cannot see and keep the bitmap.
+const plainShapeExport = (layer: VerificationLayer) => {
+  const image = layer.ddsImage?.imageUrl;
+  const frame = layer.layerOriginFrame;
+  const exported = layer.ddsOriginFrame;
+  const fills = enabled(layer.fills);
+  return (
+    layer.type === 'shape' &&
+    layer.isVisible !== false &&
+    layer.exportable !== true &&
+    layer.hasClippingMask !== true &&
+    layer.blur?.isEnabled !== true &&
+    (layer.opacity === undefined || layer.opacity === 100) &&
+    (layer.blendMode === undefined || layer.blendMode === 0) &&
+    effectKeys.filter((key) => key !== 'fills').every((key) => enabled(layer[key]).length === 0) &&
+    fills.length === 1 &&
+    fills[0]?.type === 'color' &&
+    fills[0]?.color?.a === 1 &&
+    (fills[0]?.opacity ?? 1) === 1 &&
+    (layer.layers === undefined || (Array.isArray(layer.layers) && !layer.layers.length)) &&
+    typeof image === 'string' &&
+    (typeof layer.id === 'string' || typeof layer.id === 'number') &&
+    Boolean(frame && exported) &&
+    frameKeys.every(
+      (key) =>
+        finite(frame?.[key]) &&
+        finite(exported?.[key]) &&
+        Math.abs((frame as Frame)[key] - (exported as Frame)[key]) <= 1e-6
+    ) &&
+    (frame as Frame).width > 0 &&
+    (frame as Frame).height > 0
+  );
+};
+
+const verifyPlainShapeColors = async (
+  index: VerificationIndex,
+  loadAsset: ReturnType<typeof createVectorAssetLoader>,
+  layers: VerificationLayer[],
+  concurrency: number,
+  decode: DecodeStroke
+) => {
+  const candidates = layers.filter((layer) => plainShapeExport(layer));
+  const decoded = new Map<string, Promise<{ width: number; height: number; data: ArrayLike<number> } | null>>();
+  const decodeOnce = (image: string) => {
+    if (!decoded.has(image))
+      decoded.set(
+        image,
+        (async () => {
+          const blob = await loadAsset(image, 'blob');
+          return blob === null ? null : decode(blob as Blob);
+        })().catch(() => null)
+      );
+    return decoded.get(image) as Promise<{ width: number; height: number; data: ArrayLike<number> } | null>;
+  };
+  await verifyInParallel(candidates, concurrency, async (layer) => {
+    const image = layer.ddsImage?.imageUrl as string;
+    const id = layer.id as string | number;
+    const frame = layer.layerOriginFrame as Frame;
+    const key = `plainColor:${id}` as const;
+    if (Object.hasOwn(index, key)) return;
+    try {
+      const pixels = await decodeOnce(image);
+      if (!pixels || pixels.width !== frame.width || pixels.height !== frame.height) return;
+      if (pixels.data.length !== pixels.width * pixels.height * 4) return;
+      // The colour comes from the decoded uniformity proof, never from sampling.
+      const color = uniformOpaqueColor(pixels.data);
+      if (!color) return;
+      index[key] = { image, color, width: pixels.width, height: pixels.height };
+    } catch {
+      // Unreadable assets keep the original bitmap.
     }
   });
 };
@@ -217,7 +429,7 @@ const verifyPlainBackgrounds = async (
 export const verifySolidShapeGroups = async <Index,>(
   input: Index,
   fetchImpl: unknown = globalThis.fetch,
-  options: { concurrency?: number; timeoutMs?: number } = {}
+  options: { concurrency?: number; timeoutMs?: number; decodeStroke?: DecodeStroke } = {}
 ): Promise<Index> => {
   const index = input as VerificationIndex | null | undefined;
   if (!index || typeof fetchImpl !== 'function') return input;
@@ -228,7 +440,11 @@ export const verifySolidShapeGroups = async <Index,>(
   if (!index) return input;
   const layers = sourceLayers(index);
   await verifySvgSlices(index, loadAsset, layers, concurrency);
+  const decode = options.decodeStroke ?? decodeStrokeBitmap;
+  await verifyCenteredBoxes(index, loadAsset, concurrency, decode);
+  await verifyPlainShapeColors(index, loadAsset, layers, concurrency, decode);
   if (!globalThis.createImageBitmap || !globalThis.OffscreenCanvas) return input;
+  await verifyRoundedCorners(index, loadAsset, concurrency);
   const aliases = new Map<VerificationLayer, string[]>();
   const claim = (layer: VerificationLayer, keys: string[]) => {
     if (!aliases.has(layer)) aliases.set(layer, []);
