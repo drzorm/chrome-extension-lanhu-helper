@@ -39,6 +39,34 @@ test('rounded solid card uses CSS only after corner transparency is verified', (
   assert.deepEqual(resolve(node, index, url, style), { backgroundColor: 'rgba(241,245,255,1)', borderRadius: '8px' });
 });
 
+const circleLayer = () => ({
+  ...layer(),
+  id: 'solid-dot',
+  points: [
+    { point: { x: 0.5, y: 1 }, curveFrom: { x: 0.5 + 0.2761423749153967, y: 1 }, curveTo: { x: 0.5 - 0.2761423749153967, y: 1 }, hasCurveFrom: true, hasCurveTo: true, cornerRadius: 0 },
+    { point: { x: 1, y: 0.5 }, curveFrom: { x: 1, y: 0.5 - 0.2761423749153967 }, curveTo: { x: 1, y: 0.5 + 0.2761423749153967 }, hasCurveFrom: true, hasCurveTo: true, cornerRadius: 0 },
+    { point: { x: 0.5, y: 0 }, curveFrom: { x: 0.5 - 0.2761423749153967, y: 0 }, curveTo: { x: 0.5 + 0.2761423749153967, y: 0 }, hasCurveFrom: true, hasCurveTo: true, cornerRadius: 0 },
+    { point: { x: 0, y: 0.5 }, curveFrom: { x: 0, y: 0.5 + 0.2761423749153967 }, curveTo: { x: 0, y: 0.5 - 0.2761423749153967 }, hasCurveFrom: true, hasCurveTo: true, cornerRadius: 0 },
+  ],
+  layerOriginFrame: { x: 0, y: 0, width: 50, height: 50 },
+  ddsOriginFrame: { x: 0, y: 0, width: 50, height: 50 },
+  ddsImage: { imageUrl: url, size: { width: 50, height: 50 } },
+});
+
+test('standard ellipse image becomes a CSS circle only after transparent corners verify', () => {
+  const index = buildLayerDataIndex({ info: [circleLayer()] });
+  const resolve = createPlainShapeImageResolver({ urlKeys: (value) => [value] });
+  const node = { type: 'lanhuimage', layerId: 'solid-dot' };
+  const style = { width: 50, height: 50 };
+  assert.equal(resolve(node, index, url, style), null);
+  const source = Object.values(index).find((entry) => entry && entry.id === 'solid-dot');
+  source.roundedCornersVerified = true;
+  assert.deepEqual(resolve(node, index, url, style), {
+    backgroundColor: 'rgba(241,245,255,1)',
+    borderRadius: '50%',
+  });
+});
+
 const treeWith = (layerOver = {}, style = { width: 100, height: 50 }) =>
   buildTreeData(
     { type: 'lanhuimage', value: url, style },

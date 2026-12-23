@@ -26,6 +26,7 @@ import { isRectangle } from '../../src/core/source/rectangle.mts';
 import { compileRoundedShape } from '../../src/core/source/rounded-shape.mts';
 import { validSourceFrame } from '../../src/core/source/shape-facts.mts';
 import { compileSourceBackground } from '../../src/core/source/source-background.mts';
+import { compileThinLine } from '../../src/core/source/thin-line.mts';
 import { createPaintGroupAnalyzers } from '../../src/core/source/vector-groups.mts';
 import {
   createMergeGroupAnalyzers,
@@ -78,6 +79,7 @@ const analyzers = {
   compile_placed_image: compilePlacedImage,
   compile_ps_point_text: compilePsPointText,
   compile_rounded_shape: compileRoundedShape,
+  compile_thin_line: compileThinLine,
   url_keys: urlKeys,
   same_vector: createVectorPaintEquivalence(resolveVectorStyles),
   resolve_responsive_panel: mergeGroups.resolveResponsivePanel,
@@ -102,7 +104,7 @@ const analyzers = {
 } satisfies VectorAnalyzers;
 
 describe('actual vector analyzer producer contracts', () => {
-  it('checks all 47 ports and the strict composition return type without a handwritten declaration', () => {
+  it('checks all 48 ports and the strict composition return type without a handwritten declaration', () => {
     expectTypeOf<Omit<typeof analyzers, 'same_vector'>>().not.toExtend<VectorAnalyzers>();
     expectTypeOf<typeof composition.buildLayerDataIndex>().returns.toEqualTypeOf<ReturnType<typeof buildVectorIndex>>();
     expect(composition.buildLayerDataIndex({ info: [] })).toBeNull();

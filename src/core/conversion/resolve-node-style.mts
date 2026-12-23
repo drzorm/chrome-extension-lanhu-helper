@@ -30,6 +30,7 @@ import { resolveGradientMaskBackground } from './rules/layout/gradient-mask-back
 import { resolveInlineSvgSlice } from './rules/layout/inline-svg-slice.mts';
 import { applyInnerGlow } from './rules/layout/inner-glow.mts';
 import { applyNthConfig } from './rules/layout/loop-gutters.mts';
+import { applyLoopItemLayout } from './rules/layout/loop-item-layout.mts';
 import { applyLoopItemStyle } from './rules/layout/loop-item-style.mts';
 import { resolveOuterGradientBorderBackground } from './rules/layout/outer-gradient-border-background.mts';
 import { resolvePlainGradientBorderBackground } from './rules/layout/plain-gradient-border-background.mts';
@@ -40,10 +41,12 @@ import { resolveCircleBorderShadow } from './rules/paint/circle-border-shadow.mt
 import { applyClippedPeerBitmap } from './rules/paint/clipped-peer-bitmap.mts';
 import type { ExportEvidence } from './rules/paint/export-consumption.mts';
 import { resolveInnerGlowSvg } from './rules/paint/inner-glow-svg.mts';
+import { applyMaskedImageBorder } from './rules/paint/masked-image-border.mts';
 import { separateReparentedBitmapPaint } from './rules/paint/reparented-bitmap.mts';
 import { resolveShapeLayerPaint } from './rules/paint/shape-layer-paint.mts';
 import type { resolveSourceBackground } from './rules/paint/source-background.mts';
 import { resolveShapeGroupSvg, restoreGradientStroke, restoreNotchCard } from './rules/paint/source-decoration.mts';
+import { applySourceShadow } from './rules/paint/source-shadow.mts';
 import { applySourceNoWrap } from './rules/typography/source-nowrap.mts';
 import { isSourceSplitText, normalizeTextRunFont, restoreSplitTextSpacing } from './rules/typography/split-text.mts';
 
@@ -114,6 +117,9 @@ export const resolveNodeStyle = (
 ): NodeStyleResult => {
   const style = assembleStyle(node, loopContext, options, isSourceSplitText);
   applyLoopItemStyle(node, loopContext, style, options.layerDataIndex);
+  applyLoopItemLayout(node, loopContext, style, options.layerDataIndex, options.parentStyle);
+  applySourceShadow(node, style, options.layerDataIndex);
+  applyMaskedImageBorder(node, style, options.layerDataIndex);
   // DDS keeps ancestor group opacity only in the layer tree. Apply the proven
   // product once, on the element that owns the paint: descendants inherit CSS
   // opacity from their parent, so re-applying it to text/children would compound

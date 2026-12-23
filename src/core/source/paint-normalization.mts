@@ -24,6 +24,7 @@ export interface SourcePaint extends EffectRecord {
 }
 export interface PaintLayer extends RectangleSource {
   id?: unknown;
+  parentID?: unknown;
   rotation?: unknown;
   isFlippedHorizontal?: unknown;
   isFlippedVertical?: unknown;

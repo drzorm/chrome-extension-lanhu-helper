@@ -118,3 +118,30 @@ test('omitted line never crosses a represented group, a missing descendant or an
   assert.equal(attach((root) => { root.children = [node({ layerId: 'button' }), node({ layerId: 'button' })]; })
     .style.backgroundImage, undefined);
 });
+
+test('omitted line evidence allows a symmetric padded export and derives the line band from source geometry', () => {
+  const f = fixture();
+  f.line.ddsOriginFrame = { x: 395, y: 895, width: 651, height: 10 };
+  const fact = lineFact(f);
+  assert.deepEqual(fact.line.frame, { x: 399, y: 899, width: 643, height: 2 });
+  assert.deepEqual(fact.line.coverage, [0.45, 0.55]);
+  const tree = buildTreeData(schema(), normalizeImageData({ info: f.info }), {
+    layerDataIndex: { 'omittedLine:group': fact },
+  })[0];
+  assert.equal(tree.style.backgroundSize, '643px 2px');
+  assert.equal(tree.style.backgroundPosition, '3px 684px');
+  assert.equal(
+    tree.style.backgroundImage,
+    'linear-gradient(to bottom, rgba(229, 230, 235, 0.45) 0px, rgba(229, 230, 235, 0.45) 1px, rgba(229, 230, 235, 0.55) 1px, rgba(229, 230, 235, 0.55) 2px)'
+  );
+
+  for (const change of [
+    (x) => { x.line.ddsOriginFrame.x = 396; },
+    (x) => { x.line.ddsOriginFrame.y = 900; },
+    (x) => { x.line.ddsOriginFrame.height = 1; },
+  ]) {
+    const changed = fixture();
+    change(changed);
+    assert.equal(lineFact(changed), null);
+  }
+});

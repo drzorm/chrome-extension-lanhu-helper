@@ -28,9 +28,16 @@ const entryCorners = (entry: { radius?: number | null; radii?: readonly number[]
   Array.isArray(entry.radii) ? entry.radii : typeof entry.radius === 'number' ? [entry.radius] : [];
 // A positive corner must be corroborated by transparent export corners; the host
 // marks the source layer after decoding the bitmap.
-const cornersVerified = (entry: { layer: unknown; radius?: number | null; radii?: readonly number[] }) =>
-  entryCorners(entry).every((corner) => corner <= 0) ||
-  (entry.layer as { roundedCornersVerified?: unknown }).roundedCornersVerified === true;
+const cornersVerified = (entry: {
+  layer: unknown;
+  radius?: number | null;
+  radii?: readonly number[];
+  circle?: boolean;
+}) =>
+  entry.circle === true
+    ? (entry.layer as { roundedCornersVerified?: unknown }).roundedCornersVerified === true
+    : entryCorners(entry).every((corner) => corner <= 0) ||
+      (entry.layer as { roundedCornersVerified?: unknown }).roundedCornersVerified === true;
 
 // A solid one-pixel divider may be painted as CSS even when the image branch keeps
 // flex images for their intrinsic minimum. Only a zero-radius, non-mask shape whose
@@ -105,8 +112,7 @@ export const createPlainShapeImageResolver = ({ urlKeys }: PlainShapeImagePorts)
       !style ||
       'kind' in entry ||
       ('boxShadow' in entry && entry.boxShadow) ||
-      entry.layer.hasClippingMask ||
-      entry.circle ||
+      (entry.layer.hasClippingMask && entry.maskPlate !== true) ||
       !cornersVerified(entry) ||
       !['shape', 'lanhuimage', 'lanhublock'].includes(node.type as string) ||
       node.loopType ||
@@ -151,9 +157,11 @@ export const createPlainShapeImageResolver = ({ urlKeys }: PlainShapeImagePorts)
     const corners = entryCorners(entry);
     return {
       backgroundColor: entry.color,
-      ...(corners.some((corner) => corner > 0)
-        ? { borderRadius: corners.map((corner) => `${corner}px`).join(' ') }
-        : {}),
+      ...(entry.circle
+        ? { borderRadius: '50%' }
+        : corners.some((corner) => corner > 0)
+          ? { borderRadius: corners.map((corner) => `${corner}px`).join(' ') }
+          : {}),
     };
   };
   return resolvePlainShapeImage;

@@ -10,6 +10,8 @@ import {
   hasVerifiedRoundedCorners,
   uniformOpaqueColor,
 } from '../../core/source/image-facts.mts';
+import type { ThinLineEvidence } from '../../core/source/thin-line.mts';
+import { verifyThinLinePixels } from '../../core/source/thin-line.mts';
 import {
   CENTERED_BOXES,
   type CenteredBoxes,
@@ -260,12 +262,24 @@ const verifyRoundedCorners = async (
   for (const [key, value] of Object.entries(index)) {
     if (!key.startsWith('shape:')) continue;
     const fact = value as
-      | { layer?: VerificationLayer; radius?: unknown; radii?: unknown; circle?: unknown }
+      | {
+          layer?: VerificationLayer;
+          radius?: unknown;
+          radii?: unknown;
+          visibleRadii?: unknown;
+          circle?: unknown;
+        }
       | null
       | undefined;
     const layer = fact?.layer;
     if (!layer?.ddsImage?.imageUrl || layer.roundedCornersVerified === true) continue;
     if (fact?.circle === true) candidates.set(layer, [1, 1, 1, 1]);
+    else if (
+      Array.isArray(fact?.visibleRadii) &&
+      fact.visibleRadii.length === 4 &&
+      fact.visibleRadii.every((radius) => finite(radius))
+    )
+      candidates.set(layer, fact.visibleRadii as number[]);
     else if (Array.isArray(fact?.radii) && fact.radii.length === 4 && fact.radii.every((radius) => finite(radius)))
       candidates.set(layer, fact.radii as number[]);
     else if (finite(fact?.radius)) {
@@ -374,6 +388,28 @@ const verifyPlainShapeColors = async (
   });
 };
 
+const verifyThinLines = async (
+  index: VerificationIndex,
+  loadAsset: ReturnType<typeof createVectorAssetLoader>,
+  concurrency: number,
+  decode: DecodeStroke
+) => {
+  const entries = Object.entries(index as Record<string, unknown>).filter(([key]) => key.startsWith('thinLine:'));
+  await verifyInParallel(entries, concurrency, async ([, value]) => {
+    const fact = value as (ThinLineEvidence & { verified?: unknown }) | null | undefined;
+    if (!fact || fact.verified || typeof fact.image !== 'string') return;
+    try {
+      const blob = await loadAsset(fact.image, 'blob');
+      if (blob === null) return;
+      const { width, height, data } = await decode(blob as Blob);
+      const verified = verifyThinLinePixels(fact, width, height, data);
+      if (verified) fact.verified = verified;
+    } catch {
+      // Missing or non-matching exports keep the original line bitmap.
+    }
+  });
+};
+
 const verifyPlainBackgrounds = async (
   index: VerificationIndex,
   loadAsset: ReturnType<typeof createVectorAssetLoader>,
@@ -443,6 +479,7 @@ export const verifySolidShapeGroups = async <Index,>(
   const decode = options.decodeStroke ?? decodeStrokeBitmap;
   await verifyCenteredBoxes(index, loadAsset, concurrency, decode);
   await verifyPlainShapeColors(index, loadAsset, layers, concurrency, decode);
+  await verifyThinLines(index, loadAsset, concurrency, decode);
   if (!globalThis.createImageBitmap || !globalThis.OffscreenCanvas) return input;
   await verifyRoundedCorners(index, loadAsset, concurrency);
   const aliases = new Map<VerificationLayer, string[]>();

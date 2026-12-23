@@ -11,6 +11,7 @@ import type { GutterStyle, LoopPosition } from './rules/layout/loop-gutters.mts'
 import type { LoopPaddedDecoration } from './rules/layout/loop-inline-gap.mts';
 import type { OmittedDividerDecoration } from './rules/layout/omitted-dividers.mts';
 import type { ProgressDecoration } from './rules/layout/progress-image.mts';
+import type { ThinLineDecoration } from './rules/layout/thin-line-image.mts';
 import type { ExportEvidence } from './rules/paint/export-consumption.mts';
 import type { ReparentedBitmapDecoration } from './rules/paint/reparented-bitmap.mts';
 import type { ShapeLayerPaintDecoration } from './rules/paint/shape-layer-paint.mts';
@@ -38,16 +39,17 @@ export type SourceLayoutStyle = Record<string, unknown>;
 //   shapeGroupSvg and notch (source-decoration), innerGlow (inner-glow, style and image stages),
 //   innerGlowSvg (inner-glow-svg paint), shapeLayerPaint (shape-layer-paint),
 //   plainColor (solid-background-image), svgSlice (inline-svg-slice),
-//   coveredText and textRotation (parse-node), background (source-background),
+//   iconSvg (icon-svg-image), coveredText and textRotation (parse-node), background (source-background),
 //   export/artwork/slice (export-consumption), shape/unpainted (slice proofs,
 //   plain-shape and progress images), merge (merged-styles), image (padded image,
 //   loop-inline-gap), dividers (omitted-dividers), crop (clipped-card-row),
 //   box (match-source-box), page (page-band), radius (flipped-radius) and
 //   placed (placed-image), clippedPeer (clipped-peer-bitmap), labelLayer
-//   (label-layer), loopRow (loop-item-style), adjustedMap (adjusted-map),
+//   (label-layer), loopRow (loop-item-style), maskedImage (masked-image-border),
+//   sourceShadow (source-shadow), adjustedMap (adjusted-map),
 //   clippedGroupExport (clipped-group-export-image), centeredTextOverflow
 //   (centered-text-overflow), dashedBorder (ps-dashed-border), inlineGap
-//   (inline-text-gap). textEffects/frameEffects
+//   (inline-text-gap), thinLine (thin-line-image). textEffects/frameEffects
 //   feed the text effect ports.
 export type StageFactPrefix =
   | 'adjustedMap'
@@ -61,6 +63,7 @@ export type StageFactPrefix =
   | 'innerGlow'
   | 'plainColor'
   | 'svgSlice'
+  | 'iconSvg'
   | 'coveredText'
   | 'textRotation'
   | 'background'
@@ -81,10 +84,14 @@ export type StageFactPrefix =
   | 'dashedBorder'
   | 'inlineGap'
   | 'labelLayer'
+  | 'loopItem'
   | 'loopRow'
+  | 'maskedImage'
   | 'page'
   | 'radius'
   | 'placed'
+  | 'sourceShadow'
+  | 'thinLine'
   | 'wrapperShadow';
 // The conversion stages' simultaneous read requirements, not the whole producer
 // index or a validator for raw wire: URL alias keys are read by the vector paint
@@ -161,6 +168,7 @@ export interface CompiledDecorationStyles {
   expandedExportBackground: ExpandedExportBackgroundDecoration;
   shapeLayerPaint: ShapeLayerPaintDecoration;
   sideBar: SideBarDecoration;
+  thinLine: ThinLineDecoration;
   statusLabel: StatusLabelDecoration;
 }
 

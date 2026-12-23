@@ -114,3 +114,79 @@ test('a rounded gradient background still needs verified corners', () => {
   rounded['shape:card'].layer.roundedCornersVerified = false;
   assert.equal(resolveRoundedBackgroundImage(node, rounded, style, 'background'), null);
 });
+
+test('a verified circle background with export-expanded size becomes a CSS circle', () => {
+  const circleUrl = 'https://assets.test/circle.png';
+  const source = {
+    'shape:bg': {
+      layer: {
+        id: 'bg',
+        ddsImage: { imageUrl: circleUrl, size: { width: 37, height: 36 } },
+        layerOriginFrame: { x: 1772.7617309697598, y: 14, width: 36, height: 36 },
+        ddsOriginFrame: { x: 1772, y: 14, width: 37, height: 36 },
+        roundedCornersVerified: true,
+      },
+      color: 'rgba(76,145,255,1)',
+      radius: null,
+      circle: true,
+    },
+  };
+  const circleNode = {
+    type: 'lanhublock',
+    layerId: 'bg',
+    rowDims: { left: 1773, top: 14, width: 36, height: 36 },
+  };
+  const circleStyle = {
+    width: 36,
+    height: 36,
+    background: `url(${circleUrl}) -1px 0px no-repeat`,
+    backgroundSize: '37px 36px',
+  };
+  assert.deepEqual(resolveRoundedBackgroundImage(circleNode, source, circleStyle, 'background'), {
+    backgroundColor: 'rgba(76,145,255,1)',
+    borderRadius: '50%',
+  });
+  const unverified = { 'shape:bg': { ...source['shape:bg'], layer: { ...source['shape:bg'].layer, roundedCornersVerified: false } } };
+  assert.equal(resolveRoundedBackgroundImage(circleNode, unverified, circleStyle, 'background'), null);
+  assert.equal(
+    resolveRoundedBackgroundImage(circleNode, source, { ...circleStyle, background: `url(${circleUrl}) -2px 0px no-repeat` }, 'background'),
+    null
+  );
+  assert.equal(
+    resolveRoundedBackgroundImage(circleNode, source, { ...circleStyle, backgroundSize: '100% 100%' }, 'background'),
+    null
+  );
+});
+
+test('a white rounded panel accepts a one-pixel narrower verified export', () => {
+  const panelUrl = 'https://assets.test/panel.png';
+  const source = {
+    'shape:panel': {
+      layer: {
+        id: 'panel',
+        ddsImage: { imageUrl: panelUrl, size: { width: 464, height: 134 } },
+        layerOriginFrame: { x: 976, y: 141, width: 465, height: 134 },
+        ddsOriginFrame: { x: 976, y: 141, width: 464, height: 134 },
+        roundedCornersVerified: true,
+      },
+      color: 'rgba(255,255,255,1)',
+      radius: 4,
+      circle: false,
+    },
+  };
+  const panelNode = {
+    type: 'lanhublock',
+    layerId: 'panel',
+    rowDims: { left: 976, top: 141, width: 464, height: 134 },
+  };
+  const panelStyle = {
+    width: 464,
+    height: 134,
+    background: `url(${panelUrl}) 100% no-repeat`,
+    backgroundSize: '100% 100%',
+  };
+  assert.deepEqual(resolveRoundedBackgroundImage(panelNode, source, panelStyle, 'background'), {
+    backgroundColor: 'rgba(255,255,255,1)',
+    borderRadius: '4px',
+  });
+});

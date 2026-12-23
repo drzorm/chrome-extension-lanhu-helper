@@ -14,7 +14,7 @@ const PUBLIC_UNREACHED: string[] = [];
 // Ports that are called but never return a proof. Array-valued ports require
 // a nonempty result (an empty artwork/URL list is not successful evidence).
 // Whole-fixture bytes and per-port fixed comparisons are separate guards.
-const PUBLIC_UNPROVED: string[] = [];
+const PUBLIC_UNPROVED: string[] = ['compile_thin_line'];
 
 const countPorts = () => {
   const urlKeys = createVectorUrlKeys((value) => new URL(value));

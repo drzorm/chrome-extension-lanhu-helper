@@ -17,10 +17,12 @@ import {
 import { alignBitmapPaintFrame } from './rules/layout/bitmap-paint-frame.mts';
 import { resolveClippedGroupExportImage } from './rules/layout/clipped-group-export-image.mts';
 import { retainsIntrinsicFlexImage } from './rules/layout/flex-image-minimum.mts';
+import { resolveIconSvgImage } from './rules/layout/icon-svg-image.mts';
 import type { PaintLookupIndex, resolvePaddedImage } from './rules/layout/image-consumption.mts';
 import { rememberLoopImageSource } from './rules/layout/loop-inline-gap.mts';
 import type { createProgressImageResolver } from './rules/layout/progress-image.mts';
 import { resolveSvgSliceImage } from './rules/layout/svg-slice-image.mts';
+import type { ThinLineImageResult } from './rules/layout/thin-line-image.mts';
 
 type Style = ConvertedNode['style'];
 type ImageOptionView = Pick<
@@ -34,6 +36,7 @@ type ImagePaintResolver = (value: string, index: PaintLookupIndex | null | undef
 // plain-shape/progress images resolve URL aliases and read `shape:`; padded images
 // resolve aliases and read `image:`. Each port keeps its rule's own slot view.
 type ShapeIndex = VectorAliasIndex & VectorFactIndex<'shape'>;
+type ThinLineIndex = VectorAliasIndex & VectorFactIndex<'thinLine'>;
 type PaddedIndex = VectorAliasIndex & VectorFactIndex<'image'>;
 export interface ImageResolvers {
   resolveVectorStyles(value: string, index: PaintLookupIndex | null | undefined, style?: Style): ImagePaint | null;
@@ -45,6 +48,12 @@ export interface ImageResolvers {
     src: unknown,
     style: Style
   ): Style | null;
+  resolveThinLineImage(
+    node: ImageSource,
+    index: ThinLineIndex | null | undefined,
+    src: unknown,
+    style: Style
+  ): ThinLineImageResult | null;
   resolveProgressImage(
     node: ImageSource,
     index: ShapeIndex | null | undefined,
@@ -81,6 +90,7 @@ export const convertNodeImage = (
     resolvePlacedImage,
     resolveImageStyles,
     resolvePlainShapeImage,
+    resolveThinLineImage,
     resolveProgressImage,
     resolvePaddedImage,
   }: ImageResolvers
@@ -170,6 +180,33 @@ export const convertNodeImage = (
       };
       return { imageDecorations: wireDecorations([]), emptyPaint };
     }
+    const thinLineSrc = scopedLoopContext?.item ? resolveLoopBinding(src, scopedLoopContext.item) : src;
+    const thinLineImage =
+      node.layerId !== undefined && shapeIndex && readVectorFact(shapeIndex, 'thinLine', node.layerId)
+        ? resolveThinLineImage(node, parseOptions.layerDataIndex, thinLineSrc, nextNode.style)
+        : null;
+    if (thinLineImage) {
+      nextNode.type = 'block';
+      nextNode.style = {
+        ...nextNode.style,
+        ...thinLineImage.style,
+        ...(keepFlexImage ? { flexShrink: 0 } : {}),
+      };
+      for (const key of ['background', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat']) {
+        if (!Object.hasOwn(thinLineImage.style, key)) delete nextNode.style[key];
+      }
+      nextNode.convertedFrom = {
+        sourceImage: resolveLoopBinding(src, scopedLoopContext?.item),
+        sourceStyle,
+      };
+      return {
+        imageDecorations:
+          thinLineImage.decorations.length > 0
+            ? compiledDecorations('thinLine', thinLineImage.decorations)
+            : wireDecorations([]),
+        emptyPaint,
+      };
+    }
     const imageIndex = keepFlexImage || exportedImage ? null : parseOptions.layerDataIndex;
     const imageStyles =
       resolveVectorStyles(`url("${resolveLoopBinding(src, scopedLoopContext?.item)}")`, imageIndex, nextNode.style) ||
@@ -218,6 +255,23 @@ export const convertNodeImage = (
           nextNode.convertedFrom = {
             sourceImage: resolveLoopBinding(src, scopedLoopContext?.item),
             sourceStyle,
+          };
+          return { imageDecorations: wireDecorations([]), emptyPaint };
+        }
+        const iconSvgImage = !scopedLoopContext
+          ? resolveIconSvgImage(node, parseOptions.layerDataIndex, nextNode.style, src)
+          : null;
+        if (iconSvgImage) {
+          nextNode.type = 'block';
+          nextNode.style = {
+            ...nextNode.style,
+            ...iconSvgImage,
+            ...(keepFlexImage ? { flexShrink: 0 } : {}),
+          };
+          nextNode.convertedFrom = {
+            sourceImage: resolveLoopBinding(src, scopedLoopContext?.item),
+            sourceStyle,
+            ...(exportedImage ? { exportLayerId: exportedImage.exportLayerId } : {}),
           };
           return { imageDecorations: wireDecorations([]), emptyPaint };
         }

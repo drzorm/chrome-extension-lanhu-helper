@@ -21,6 +21,9 @@ const opacityValues: readonly unknown[] = [undefined, 100];
 const blendValues: readonly unknown[] = [undefined, 0];
 const solidTypes: readonly unknown[] = ['color', undefined];
 const fillTypes: readonly unknown[] = [0, undefined];
+const centeredPositions: readonly unknown[] = ['center', '中心边框'];
+const insidePositions: readonly unknown[] = ['inside', '内边框', '内部'];
+const panelEdges: readonly PanelEdge[] = ['top', 'right', 'bottom', 'left'];
 type GradientPaint = NonNullable<PaintLayer['fills']>[number] & {
   noiseIntensity?: unknown;
   noiseIndex?: unknown;
@@ -104,6 +107,55 @@ export interface RoundedBorderShapeEvidence {
   thickness: number;
   radius: number;
 }
+export type PanelEdge = 'top' | 'right' | 'bottom' | 'left';
+export interface PanelBorderEvidence {
+  position: 'inside' | 'center';
+  thickness: number;
+  color: string;
+  sides: readonly PanelEdge[];
+}
+// An upright solid panel whose centered/expanded export, clipped export or
+// inside border still paints only the source rectangle. The node box is the
+// published box; consumers must not infer it from the source frame again.
+export interface SolidPanelShapeEvidence {
+  kind: 'solidPanel';
+  layer: PaintLayer & { layerOriginFrame: SourceFrame; ddsOriginFrame: SourceFrame };
+  color: string;
+  radii: [number, number, number, number];
+  visibleRadii: [number, number, number, number];
+  box: SourceFrame;
+  placement: 'cover' | 'expanded';
+  clippedEdges?: readonly PanelEdge[];
+  border?: PanelBorderEvidence;
+}
+// A square rotated to a 45-degree diamond (its exported bounds are the
+// source frame rounded outward to whole pixels). SVG carries the exact diamond
+// and inside border without rotating the node or its children.
+export interface DiamondShapeEvidence {
+  kind: 'diamond';
+  layer: PaintLayer & { layerOriginFrame: SourceFrame; ddsOriginFrame: SourceFrame };
+  color: string;
+  border?: { thickness: number; color: string };
+  box: SourceFrame;
+}
+// A group export whose complete paint is one translucent rounded panel plus one
+// rounded accent bar. Children are proven leaf shapes, so the group can be
+// repainted as SVG without touching the real DOM children.
+export interface SolidPanelGroupShapeEvidence {
+  kind: 'solidPanelGroup';
+  layer: PaintLayer & { layerOriginFrame: SourceFrame; ddsOriginFrame: SourceFrame };
+  box: SourceFrame;
+  panel: { color: string; radius: number; effectiveRadius: number };
+  accent: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    color: string;
+    radius: number;
+    effectiveRadius: number;
+  };
+}
 
 export type RoundedShapeEvidence =
   | {
@@ -112,6 +164,7 @@ export type RoundedShapeEvidence =
       radius: null;
       circle: true;
       boxShadow?: string;
+      maskPlate?: true;
     }
   | {
       layer: PaintLayer & { layerOriginFrame: SourceFrame };
@@ -119,6 +172,7 @@ export type RoundedShapeEvidence =
       radius: number;
       circle: false;
       boxShadow?: string;
+      maskPlate?: true;
     }
   | {
       layer: PaintLayer & { layerOriginFrame: SourceFrame };
@@ -126,6 +180,7 @@ export type RoundedShapeEvidence =
       radii: [number, number, number, number];
       circle: false;
       boxShadow?: string;
+      maskPlate?: true;
     };
 export type ShapeEvidence =
   | RoundedShapeEvidence
@@ -135,7 +190,10 @@ export type ShapeEvidence =
   | OuterGradientBorderShapeEvidence
   | GradientBorderShadowEvidence
   | ProgressBarEvidence
-  | RoundedBorderShapeEvidence;
+  | RoundedBorderShapeEvidence
+  | SolidPanelShapeEvidence
+  | DiamondShapeEvidence
+  | SolidPanelGroupShapeEvidence;
 
 // The proof branches are discriminated, so consumers narrow on `circle` (round vs
 // cornered) and on `'radii' in entry` (per-corner values) instead of re-deriving
@@ -159,9 +217,402 @@ const symmetricRotation = (rotation: unknown) =>
 const uprightRotation = (rotation: unknown) =>
   rotation === undefined || (finite(rotation) && Math.abs(rotation) <= 0.001);
 
-export const compileRoundedShape = (
+const sameFrame = (left: SourceFrame, right: SourceFrame) =>
+  frameKeys.every((key) => Math.abs(left[key] - right[key]) <= 1e-6);
+const exactImageMatches = (image: { width?: unknown; height?: unknown } | undefined, frame: SourceFrame) =>
+  Boolean(
+    image &&
+      finite(image.width) &&
+      finite(image.height) &&
+      Math.abs(image.width - frame.width) <= 0.01 &&
+      Math.abs(image.height - frame.height) <= 0.01
+  );
+const copyFrame = (frame: SourceFrame): SourceFrame => ({
+  x: frame.x,
+  y: frame.y,
+  width: frame.width,
+  height: frame.height,
+});
+const isDiagonalRotation = (rotation: unknown) => finite(rotation) && Math.abs((Math.abs(rotation) % 180) - 45) <= 1e-6;
+const neutralPaintNoise = (paint: unknown) => {
+  const value = paint as { noiseIntensity?: unknown; noiseIndex?: unknown };
+  return (
+    (value.noiseIntensity === undefined || value.noiseIntensity === 0) &&
+    (value.noiseIndex === undefined || value.noiseIndex === 0)
+  );
+};
+const positiveColor = (color: Parameters<typeof color_css>[0] | undefined, opacity: number) => {
+  if (!color || !finite(opacity) || opacity <= 0) return null;
+  const result = color_css(color, opacity);
+  if (!result) return null;
+  const alpha = (color.a as number | undefined) ?? 1;
+  return alpha * opacity > 0 ? result : null;
+};
+const shapeFillColor = (fill: NonNullable<PaintLayer['fills']>[number], layerOpacity: number) => {
+  if (
+    !supported_effect(fill as never) ||
+    !solidTypes.includes(fill.type) ||
+    !fillTypes.includes(fill.fillType) ||
+    !neutralPaintNoise(fill)
+  )
+    return null;
+  const fillOpacity = fill.opacity ?? 1;
+  if (!finite(fillOpacity) || fillOpacity <= 0 || fillOpacity > 1) return null;
+  if (!finite(layerOpacity) || layerOpacity <= 0 || layerOpacity > 100) return null;
+  return positiveColor(fill.color, fillOpacity * (layerOpacity / 100));
+};
+const shapeBorderEvidence = (
+  border: NonNullable<PaintLayer['borders']>[number] | undefined,
+  frame: SourceFrame,
+  layerOpacity: number
+) => {
+  if (!border) return null;
+  if (
+    !supported_effect(border as never) ||
+    border.type !== 'color' ||
+    (border.fillType !== undefined && border.fillType !== 0) ||
+    !neutralPaintNoise(border) ||
+    !finite(border.thickness) ||
+    border.thickness <= 0 ||
+    border.thickness * 2 >= Math.min(frame.width, frame.height) ||
+    !(insidePositions.includes(border.position) || centeredPositions.includes(border.position))
+  )
+    return null;
+  const opacity = border.opacity ?? 1;
+  if (!finite(opacity) || opacity <= 0 || opacity > 1) return null;
+  const color = positiveColor(border.color, opacity * (layerOpacity / 100));
+  if (!color) return null;
+  return {
+    position: insidePositions.includes(border.position) ? ('inside' as const) : ('center' as const),
+    thickness: border.thickness,
+    color,
+  };
+};
+const intersectionFrame = (inner: SourceFrame, artboard: SourceFrame): SourceFrame | null => {
+  const left = Math.max(inner.x, artboard.x);
+  const top = Math.max(inner.y, artboard.y);
+  const right = Math.min(inner.x + inner.width, artboard.x + artboard.width);
+  const bottom = Math.min(inner.y + inner.height, artboard.y + artboard.height);
+  if (!(right > left) || !(bottom > top)) return null;
+  return { x: left, y: top, width: right - left, height: bottom - top };
+};
+const clippedPanelEdges = (
+  frame: SourceFrame,
+  artboard: SourceFrame,
+  exported: SourceFrame,
+  radii: readonly [number, number, number, number]
+) => {
+  const edges: PanelEdge[] = [];
+  const leftClip = artboard.x - frame.x;
+  const topClip = artboard.y - frame.y;
+  const rightClip = frame.x + frame.width - (artboard.x + artboard.width);
+  const bottomClip = frame.y + frame.height - (artboard.y + artboard.height);
+  if (leftClip > 1e-6) edges.push('left');
+  if (topClip > 1e-6) edges.push('top');
+  if (rightClip > 1e-6) edges.push('right');
+  if (bottomClip > 1e-6) edges.push('bottom');
+  if (!edges.length) return null;
+  const clipped = intersectionFrame(frame, artboard);
+  if (!clipped || !sameFrame(clipped, exported)) return null;
+  if (
+    (leftClip > 1e-6 && leftClip < Math.max(radii[0], radii[3])) ||
+    (topClip > 1e-6 && topClip < Math.max(radii[0], radii[1])) ||
+    (rightClip > 1e-6 && rightClip < Math.max(radii[1], radii[2])) ||
+    (bottomClip > 1e-6 && bottomClip < Math.max(radii[2], radii[3]))
+  )
+    return null;
+  return edges;
+};
+const visiblePanelRadii = (
+  radii: readonly [number, number, number, number],
+  clipped: readonly PanelEdge[]
+): [number, number, number, number] => [
+  clipped.includes('top') || clipped.includes('left') ? 0 : radii[0],
+  clipped.includes('top') || clipped.includes('right') ? 0 : radii[1],
+  clipped.includes('bottom') || clipped.includes('right') ? 0 : radii[2],
+  clipped.includes('bottom') || clipped.includes('left') ? 0 : radii[3],
+];
+const validPanelRadii = (layer: PaintLayer, requireFit = true): [number, number, number, number] | null => {
+  const radii = uniform_corner_radii(layer);
+  if (!radii || (requireFit && !cornerRadiiFit(radii, layer.layerOriginFrame as SourceFrame))) return null;
+  const corners = radii as [number, number, number, number];
+  if (layer.radius !== undefined) {
+    const declared = declaredRadii(layer.radius);
+    if (!declared || declared.some((radius, index) => Math.abs(radius - corners[index]) > 1e-6)) return null;
+  }
+  return corners;
+};
+const trailingMaskPlate = (layer: PaintLayer, childrenByParent?: ReadonlyMap<unknown, readonly PaintLayer[]>) => {
+  if (layer.hasClippingMask !== true || (layer.clippingMaskMode !== undefined && layer.clippingMaskMode !== 0))
+    return false;
+  if (layer.shouldBreakMaskChain || layer.parentID === undefined) return false;
+  const siblings = childrenByParent?.get(layer.parentID);
+  if (!siblings?.length) return false;
+  const visible = siblings.filter((sibling) => sibling.isVisible !== false);
+  return (
+    visible.length > 0 &&
+    visible[visible.length - 1] === layer &&
+    visible.filter((sibling) => sibling === layer).length === 1
+  );
+};
+
+const compileSolidPanelShape = ({
+  layer,
+  childrenByParent,
+  artboard,
+  frame,
+  exported,
+  image,
+  color,
+  borders,
+  rotation,
+  flipped,
+  clippingMask,
+}: {
+  layer: PaintLayer;
+  childrenByParent?: ReadonlyMap<unknown, readonly PaintLayer[]>;
+  artboard: SourceFrame | undefined;
+  frame: SourceFrame;
+  exported: SourceFrame;
+  image: { width?: unknown; height?: unknown } | undefined;
+  color: string;
+  borders: readonly NonNullable<PaintLayer['borders']>[number][];
+  rotation: unknown;
+  flipped: boolean;
+  clippingMask: unknown;
+}): SolidPanelShapeEvidence | DiamondShapeEvidence | null => {
+  if (clippingMask === true || flipped || borders.length !== 1) return null;
+  if (layer.borderOptions?.dashPattern?.length) return null;
+  if (layer.id !== undefined && (childrenByParent?.get(layer.id) || []).some((child) => child?.isVisible !== false))
+    return null;
+  const validBorder = shapeBorderEvidence(borders[0], frame, 100);
+  if (!validBorder) return null;
+  const diagonal = isDiagonalRotation(rotation);
+  const centerBorder = validBorder.position === 'center';
+  const clippedCandidate = validBorder.position === 'inside' && Boolean(artboard && !sameFrame(frame, exported));
+  if (!centerBorder && !diagonal && !clippedCandidate) return null;
+  const radii = validPanelRadii(layer);
+  if (!radii) return null;
+  if (diagonal) {
+    if (validBorder.position !== 'inside') return null;
+    if (!is_rectangle(layer) || !radii.every((radius) => radius === 0)) return null;
+    if (Math.abs(frame.width - frame.height) > 1e-6) return null;
+    const left = Math.floor(frame.x + 1e-6);
+    const top = Math.floor(frame.y + 1e-6);
+    const right = Math.ceil(frame.x + frame.width - 1e-6);
+    const bottom = Math.ceil(frame.y + frame.height - 1e-6);
+    if (
+      !sameFrame(exported, { x: left, y: top, width: right - left, height: bottom - top }) ||
+      !exactImageMatches(image, exported)
+    )
+      return null;
+    if (
+      artboard &&
+      (frame.x < artboard.x ||
+        frame.y < artboard.y ||
+        frame.x + frame.width > artboard.x + artboard.width ||
+        frame.y + frame.height > artboard.y + artboard.height)
+    )
+      return null;
+    if (frame.width / 2 - validBorder.thickness * Math.SQRT2 <= 0) return null;
+    return {
+      kind: 'diamond',
+      layer: layer as DiamondShapeEvidence['layer'],
+      color,
+      border: { thickness: validBorder.thickness, color: validBorder.color },
+      box: copyFrame(exported),
+    };
+  }
+  if (centerBorder) {
+    if (
+      artboard &&
+      (frame.x < artboard.x ||
+        frame.y < artboard.y ||
+        frame.x + frame.width > artboard.x + artboard.width ||
+        frame.y + frame.height > artboard.y + artboard.height)
+    )
+      return null;
+    const thickness = validBorder.thickness;
+    const left = Math.floor(frame.x - thickness / 2 + 1e-9);
+    const top = Math.floor(frame.y - thickness / 2 + 1e-9);
+    const right = Math.ceil(frame.x + frame.width + thickness / 2 - 1e-9);
+    const bottom = Math.ceil(frame.y + frame.height + thickness / 2 - 1e-9);
+    if (
+      !sameFrame(exported, { x: left, y: top, width: right - left, height: bottom - top }) ||
+      !exactImageMatches(image, exported)
+    )
+      return null;
+    const visibleRadii: [number, number, number, number] = [...radii];
+    return {
+      kind: 'solidPanel',
+      layer: layer as SolidPanelShapeEvidence['layer'],
+      color,
+      radii,
+      visibleRadii,
+      box: copyFrame(frame),
+      placement: 'expanded',
+      border: { ...validBorder, sides: [...panelEdges] },
+    };
+  }
+  const clipped = artboard ? clippedPanelEdges(frame, artboard, exported, radii) : null;
+  if (!clipped) return null;
+  if (!exactImageMatches(image, exported)) return null;
+  const clippedEdges = clipped;
+  const visible = visiblePanelRadii(radii, clippedEdges);
+  const sides = panelEdges.filter((edge) => !clippedEdges.includes(edge));
+  return {
+    kind: 'solidPanel',
+    layer: layer as SolidPanelShapeEvidence['layer'],
+    color,
+    radii: visible,
+    visibleRadii: visible,
+    box: copyFrame(exported),
+    placement: 'cover',
+    clippedEdges,
+    border: { ...validBorder, sides },
+  };
+};
+
+const compileSolidPanelGroupShape = (
   layer: PaintLayer | null | undefined,
   childrenByParent?: ReadonlyMap<unknown, readonly PaintLayer[]>
+): SolidPanelGroupShapeEvidence | null => {
+  if (!layer || layer.type !== 'layer-group' || layer.exportable !== true) return null;
+  if (
+    layer.id === undefined ||
+    layer.isVisible === false ||
+    layer.hasClippingMask ||
+    layer.shouldBreakMaskChain ||
+    layer.rotation ||
+    layer.isFlippedHorizontal ||
+    layer.isFlippedVertical ||
+    layer.blur?.isEnabled ||
+    !opacityValues.includes(layer.opacity) ||
+    !blendValues.includes(layer.blendMode) ||
+    effectKeys.some((key) => layer[key] !== undefined && !Array.isArray(layer[key])) ||
+    effectKeys.some((key) => enabled(layer[key]).length) ||
+    (layer.layers !== undefined && !Array.isArray(layer.layers))
+  )
+    return null;
+  const frame = layer.layerOriginFrame;
+  const exported = layer.ddsOriginFrame;
+  const image = layer.ddsImage?.size;
+  if (
+    !valid_page_box(frame) ||
+    !valid_page_box(exported) ||
+    !sameFrame(frame, exported) ||
+    typeof layer.ddsImage?.imageUrl !== 'string' ||
+    !layer.ddsImage.imageUrl ||
+    !image ||
+    !finite(image.width) ||
+    !finite(image.height) ||
+    Math.abs(image.width - exported.width) > 0.01 ||
+    Math.abs(image.height - exported.height) > 0.01
+  )
+    return null;
+  const rawChildren = [
+    ...((Array.isArray(layer.layers) ? layer.layers : []) as PaintLayer[]),
+    ...(childrenByParent?.get(layer.id) || []),
+  ];
+  const seen = new Set<PaintLayer>();
+  const children = rawChildren.filter((child) => {
+    if (!child || typeof child !== 'object' || seen.has(child) || child.isVisible === false) return false;
+    seen.add(child);
+    return true;
+  });
+  if (children.length !== 2) return null;
+  const [base, accent] = children;
+  const neutralChild = (child: PaintLayer) =>
+    child.type === 'shape' &&
+    child.isClosed === true &&
+    (child.booleanOperation === undefined || child.booleanOperation === -1) &&
+    child.isVisible !== false &&
+    child.exportable !== true &&
+    child.hasClippingMask !== true &&
+    !child.shouldBreakMaskChain &&
+    !child.rotation &&
+    !child.isFlippedHorizontal &&
+    !child.isFlippedVertical &&
+    !child.blur?.isEnabled &&
+    !child.borderOptions?.dashPattern?.length &&
+    (child.layers === undefined || (Array.isArray(child.layers) && !child.layers.length)) &&
+    !(
+      child.id !== undefined &&
+      (childrenByParent?.get(child.id) || []).some((grandchild) => grandchild?.isVisible !== false)
+    ) &&
+    is_rectangle(child);
+  const childPaint = (child: PaintLayer) => {
+    const fills = enabled(child.fills);
+    if (fills.length !== 1 || enabled(child.borders).length || enabled(child.shadow).length) return null;
+    const layerOpacity = child.opacity === undefined ? 100 : child.opacity;
+    return shapeFillColor(fills[0], layerOpacity as number);
+  };
+  if (!neutralChild(base) || !neutralChild(accent)) return null;
+  const baseFrame = base.layerOriginFrame;
+  const accentFrame = accent.layerOriginFrame;
+  if (
+    !valid_page_box(baseFrame) ||
+    !sameFrame(baseFrame, frame) ||
+    !valid_page_box(accentFrame) ||
+    accentFrame.x < frame.x - 1e-6 ||
+    accentFrame.y < frame.y - 1e-6 ||
+    accentFrame.x + accentFrame.width > frame.x + frame.width + 1e-6 ||
+    accentFrame.y + accentFrame.height > frame.y + frame.height + 1e-6 ||
+    accentFrame.width >= frame.width
+  )
+    return null;
+  const baseRadii = validPanelRadii(base);
+  const accentRadii = validPanelRadii(accent, false);
+  if (!baseRadii || !accentRadii) return null;
+  const baseRadius = baseRadii[0];
+  const accentRadius = accentRadii[0];
+  if (
+    baseRadii.some((radius) => radius !== baseRadius) ||
+    accentRadii.some((radius) => radius !== accentRadius) ||
+    baseRadius <= 0 ||
+    accentRadius <= 0
+  )
+    return null;
+  const baseColor = childPaint(base);
+  const accentColor = childPaint(accent);
+  if (!baseColor || !accentColor) return null;
+  const baseOpacity = base.opacity === undefined ? 100 : base.opacity;
+  const accentOpacity = accent.opacity === undefined ? 100 : accent.opacity;
+  if (
+    !finite(baseOpacity) ||
+    baseOpacity <= 0 ||
+    baseOpacity > 100 ||
+    !finite(accentOpacity) ||
+    accentOpacity <= 0 ||
+    accentOpacity > 100
+  )
+    return null;
+  const effectiveRadius = (radius: number, width: number, height: number) => Math.min(radius, width / 2, height / 2);
+  return {
+    kind: 'solidPanelGroup',
+    layer: layer as SolidPanelGroupShapeEvidence['layer'],
+    box: copyFrame(frame),
+    panel: {
+      color: baseColor,
+      radius: baseRadius,
+      effectiveRadius: effectiveRadius(baseRadius, frame.width, frame.height),
+    },
+    accent: {
+      x: accentFrame.x - frame.x,
+      y: accentFrame.y - frame.y,
+      width: accentFrame.width,
+      height: accentFrame.height,
+      color: accentColor,
+      radius: accentRadius,
+      effectiveRadius: effectiveRadius(accentRadius, accentFrame.width, accentFrame.height),
+    },
+  };
+};
+
+export const compileRoundedShape = (
+  layer: PaintLayer | null | undefined,
+  childrenByParent?: ReadonlyMap<unknown, readonly PaintLayer[]>,
+  artboard?: SourceFrame | null
 ): ShapeEvidence | null => {
   const frame = layer?.layerOriginFrame;
   const exported = layer?.ddsOriginFrame;
@@ -170,7 +621,11 @@ export const compileRoundedShape = (
   const type = layer.type;
   if (type !== 'shape') {
     if (type !== 'layer-group') return null;
-    return compileProgressBar(layer, childrenByParent) || compileGradientBorderShadow(layer, childrenByParent);
+    return (
+      compileSolidPanelGroupShape(layer, childrenByParent) ||
+      compileProgressBar(layer, childrenByParent) ||
+      compileGradientBorderShadow(layer, childrenByParent)
+    );
   }
   if (
     layer.isClosed !== true ||
@@ -324,13 +779,23 @@ export const compileRoundedShape = (
           noiseIndex?: unknown;
         }
       | undefined;
-    const neutralNoise = (paint: unknown) => {
-      const value = paint as { noiseIntensity?: unknown; noiseIndex?: unknown };
-      return (
-        (value.noiseIntensity === undefined || value.noiseIntensity === 0) &&
-        (value.noiseIndex === undefined || value.noiseIndex === 0)
-      );
-    };
+    if (valid_page_box(frame) && valid_page_box(exported)) {
+      const panelShape = compileSolidPanelShape({
+        layer,
+        childrenByParent,
+        artboard: artboard && valid_page_box(artboard) ? artboard : undefined,
+        frame: frame as SourceFrame,
+        exported: exported as SourceFrame,
+        image,
+        color,
+        borders: borders as NonNullable<PaintLayer['borders']>,
+        rotation,
+        flipped,
+        clippingMask,
+      });
+      if (panelShape) return panelShape;
+    }
+    const neutralNoise = neutralPaintNoise;
     if (borders.length && (border?.type === 'gradient' || border?.fillType === 1)) {
       if (
         clippingMask === true ||
@@ -377,7 +842,6 @@ export const compileRoundedShape = (
       };
     }
     if (borders.length) {
-      const insidePositions: readonly unknown[] = ['inside', '内边框', '内部'];
       if (
         clippingMask === true ||
         borders.length !== 1 ||
@@ -400,7 +864,13 @@ export const compileRoundedShape = (
       // `50%` reproduces only a circle; an elliptical box would need elliptical radii.
       if (boxShadow || Math.abs(frame.width - frame.height) > 0.5 || !exactExport) return null;
       // valid_page_box above gated this captured frame; the read is unchanged.
-      return { layer: layer as RoundedShapeEvidence['layer'], color, radius: null, circle: true };
+      return {
+        layer: layer as RoundedShapeEvidence['layer'],
+        color,
+        radius: null,
+        circle: true,
+        ...(clippingMask === true && trailingMaskPlate(layer, childrenByParent) ? { maskPlate: true as const } : {}),
+      };
     }
     const radii = uniform_corner_radii(layer);
     if (!radii || !cornerRadiiFit(radii, frame)) return null;
@@ -424,6 +894,7 @@ export const compileRoundedShape = (
         radius: radii[0],
         circle: false,
         ...(boxShadow ? { boxShadow } : {}),
+        ...(clippingMask === true && trailingMaskPlate(layer, childrenByParent) ? { maskPlate: true as const } : {}),
       };
     }
     const [topLeft, topRight, bottomRight, bottomLeft] = radii;
@@ -433,6 +904,7 @@ export const compileRoundedShape = (
       radii: [topLeft, topRight, bottomRight, bottomLeft],
       circle: false,
       ...(boxShadow ? { boxShadow } : {}),
+      ...(clippingMask === true && trailingMaskPlate(layer, childrenByParent) ? { maskPlate: true as const } : {}),
     };
   }
   // A border-only standard ellipse exports as an inner ring. Preserve the

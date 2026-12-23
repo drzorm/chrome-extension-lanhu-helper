@@ -1,4 +1,4 @@
-// Analyzer table for the vector index builder. This module only binds the 47 ports
+// Analyzer table for the vector index builder. This module only binds the 48 ports
 // to their producers; the algorithms stay in Core. Keeping the table here (instead of
 // inline in the composition module) lets tests reuse the exact production wiring; the
 // table is created only inside buildLayerDataIndex, which the Background entry alone
@@ -29,6 +29,7 @@ import { isRectangle as is_rectangle } from '../core/source/rectangle.mts';
 import { compileRoundedShape } from '../core/source/rounded-shape.mts';
 import { validSourceFrame as valid_page_box } from '../core/source/shape-facts.mts';
 import { compileSourceBackground } from '../core/source/source-background.mts';
+import { compileThinLine } from '../core/source/thin-line.mts';
 import { createPaintGroupAnalyzers } from '../core/source/vector-groups.mts';
 import { createMergeGroupAnalyzers } from '../core/source/vector-merge-groups.mts';
 
@@ -64,6 +65,7 @@ export const createVectorAnalyzers = ({ urlKeys, resolveVectorStyles }: VectorAn
     compile_exported_slice: compileExportedSlice,
     compile_unpainted_source: compileUnpaintedSource,
     compile_rounded_shape: compileRoundedShape,
+    compile_thin_line: compileThinLine,
     compile_exported_mask_group: compileExportedMaskGroup,
     compile_exported_artwork: compileExportedArtwork,
     resolve_responsive_panel: mergeGroups.resolveResponsivePanel,

@@ -138,19 +138,26 @@ export const compileOmittedLine = (
     frameKeys.some((key) => !finite(paint[key])) ||
     Math.abs(paint.width - lineFrame.width) > 4 ||
     Math.abs(paint.x - lineFrame.x) > 2 ||
-    Math.abs(paint.y - lineFrame.y) > 2 ||
-    paint.height > 2 ||
     paint.width <= 0 ||
     paint.height <= 0
   )
     return null;
   const dash = line.borderOptions?.dashPattern;
   if (dash !== undefined && (!Array.isArray(dash) || dash.length)) return null;
-  // Endpoints are normalized to the layer, not the cropped export. Both
-  // directions must span the same pixel columns as the exported bitmap.
+  // Endpoints are normalized to the layer, not the cropped export. The export
+  // may contain transparent padding around the line, but either it matches the
+  // endpoint columns or its padding is symmetric on both sides.
   const [a, b] = points.map(({ point }) => lineFrame.x + (point?.x as number) * lineFrame.width);
-  if (a === b || !near(paint.x, Math.round(Math.min(a, b))) || !near(paint.x + paint.width, Math.round(Math.max(a, b))))
-    return null;
+  if (a === b) return null;
+  const strokeLeft = Math.round(Math.min(a, b));
+  const strokeRight = Math.round(Math.max(a, b));
+  const strokeWidth = strokeRight - strokeLeft;
+  if (strokeWidth <= 0) return null;
+  const paddingLeft = strokeLeft - paint.x;
+  const paddingRight = paint.x + paint.width - strokeRight;
+  const tight = near(paddingLeft, 0) && near(paddingRight, 0);
+  const symmetricPadding = paddingLeft > 0 && Math.abs(paddingLeft - paddingRight) <= 1e-6;
+  if (!tight && !symmetricPadding) return null;
   const borders = enabled(line.borders);
   if (borders.length !== 1 || enabled(line.fills).length || enabled(line.shadow).length) return null;
   const border = borders[0];
@@ -168,8 +175,11 @@ export const compileOmittedLine = (
   // A centered 1px stroke can straddle two exported pixel rows. Record the
   // actual row coverage instead of drawing a single opaque 1px line.
   const strokeTop = lineFrame.y + lineFrame.height / 2 - 0.5;
-  const coverage = Array.from({ length: Math.max(1, Math.round(paint.height)) }, (_, index) => {
-    const top = paint.y + index;
+  const paintTop = Math.floor(strokeTop);
+  const paintHeight = Math.max(1, Math.ceil(strokeTop + 1) - paintTop);
+  if (paint.y > paintTop || paint.y + paint.height < paintTop + paintHeight) return null;
+  const coverage = Array.from({ length: paintHeight }, (_, index) => {
+    const top = paintTop + index;
     const value = Math.max(0, Math.min(top + 1, strokeTop + 1) - Math.max(top, strokeTop));
     return Math.round(value * 1000) / 1000;
   });
@@ -201,7 +211,13 @@ export const compileOmittedLine = (
   return {
     groupId: group.id,
     groupFrame,
-    line: { id: line.id, frame: paint, thickness: 1, background, coverage },
+    line: {
+      id: line.id,
+      frame: { x: strokeLeft, y: paintTop, width: strokeWidth, height: paintHeight },
+      thickness: 1,
+      background,
+      coverage,
+    },
     owned,
   };
 };

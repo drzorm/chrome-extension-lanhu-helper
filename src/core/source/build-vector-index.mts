@@ -18,11 +18,14 @@ import {
   GROUP_OPACITY_TEXT_FACTS,
   type GroupOpacityFacts,
 } from './group-opacity.mts';
+import { compileIconSvg } from './icon-svg.mts';
 import { compileInlineTextGaps } from './inline-gap.mts';
 import { compileInnerGlow } from './inner-glow.mts';
 import type { LabelLayerEvidence } from './label-layer.mts';
 import type { RawLayerIndex } from './layer-index.mts';
+import { compileLoopItemLayouts } from './loop-item-layout.mts';
 import { compileLoopRow } from './loop-row.mts';
+import { compileMaskedImage } from './masked-image.mts';
 import type { createOmittedDividersResolver } from './omitted-dividers.mts';
 import { compileOmittedLine } from './omitted-line.mts';
 import type { compilePageBand } from './page-band.mts';
@@ -42,7 +45,9 @@ import type { compilePsGradientStroke, compilePsPointText } from './ps/text-and-
 import type { compileRoundedShape } from './rounded-shape.mts';
 import type { validSourceFrame } from './shape-facts.mts';
 import type { compileSourceBackground } from './source-background.mts';
+import { compileSourceShadow } from './source-shadow.mts';
 import { compileSvgSliceFrames } from './svg-slice-frame.mts';
+import type { compileThinLine } from './thin-line.mts';
 import { CENTERED_BOXES, type CenteredBoxes, claimVectorAliases, VECTOR_CONFLICTS } from './vector-aliases.mts';
 import type { createPaintGroupAnalyzers } from './vector-groups.mts';
 import type {
@@ -110,6 +115,7 @@ export const VECTOR_ANALYZER_KEYS = [
   'compile_exported_slice',
   'compile_unpainted_source',
   'compile_rounded_shape',
+  'compile_thin_line',
   'compile_exported_mask_group',
   'compile_exported_artwork',
   'resolve_responsive_panel',
@@ -178,7 +184,12 @@ export interface VectorAnalyzers {
     children: Children,
     nodes: VectorLayer[]
   ) => ReturnType<typeof compileUnpaintedSource>;
-  compile_rounded_shape: (node: VectorLayer, children: Children) => ReturnType<typeof compileRoundedShape>;
+  compile_rounded_shape: (
+    node: VectorLayer,
+    children: Children,
+    artboard?: Frame | null
+  ) => ReturnType<typeof compileRoundedShape>;
+  compile_thin_line: (node: VectorLayer, children: Children, counts: Counts) => ReturnType<typeof compileThinLine>;
   compile_exported_mask_group: (node: VectorLayer, children: Children) => ReturnType<typeof compileExportedMaskGroup>;
   compile_exported_artwork: (
     node: VectorLayer,
@@ -572,6 +583,7 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
     compile_exported_slice,
     compile_unpainted_source,
     compile_rounded_shape,
+    compile_thin_line,
     compile_exported_mask_group,
     compile_exported_artwork,
     resolve_responsive_panel,
@@ -601,6 +613,19 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
   } = analyzers;
   const conflicts = new Map<string, unknown[]>();
   const { document, rawIndex: sourceIndex, nodes, childrenByParent, counts: idCounts } = adaptVectorDocument(value);
+  const rootNode = nodes[0];
+  const artboard: Frame | null =
+    rootNode && !rootNode.parentID
+      ? (() => {
+          const candidate = {
+            x: rootNode.left,
+            y: rootNode.top,
+            width: rootNode.width,
+            height: rootNode.height,
+          };
+          return valid_page_box(candidate) ? (candidate as Frame) : null;
+        })()
+      : null;
   for (const source of compileSvgSliceFrames(document)) {
     index[`svgSliceFrame:${source.layerId}` as const] = source.evidence;
   }
@@ -683,10 +708,26 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
       if (radius) index[`radius:${node.id}`] = radius;
       const loopRow = compileLoopRow(node, nodes, childrenByParent, idCounts);
       if (loopRow) index[`loopRow:${node.id}`] = loopRow;
+      for (const itemLayout of compileLoopItemLayouts(node, childrenByParent, idCounts)) {
+        for (const key of itemLayout.keys) {
+          const slot = `loopItem:${key}` as const;
+          if (!Object.hasOwn(index, slot)) index[slot] = itemLayout.evidence;
+        }
+      }
       const dividers = compile_omitted_dividers(node, childrenByParent, idCounts, nodes);
       if (dividers) index[`dividers:${node.id}`] = dividers;
       const omittedLine = compileOmittedLine(node, childrenByParent, idCounts);
       if (omittedLine) index[`omittedLine:${node.id}`] = omittedLine;
+      const maskedImage = compileMaskedImage(node, childrenByParent, idCounts);
+      if (maskedImage) index[`maskedImage:${maskedImage.maskId}`] = maskedImage;
+      const sourceShadow = compileSourceShadow(node, idCounts);
+      if (sourceShadow) index[`sourceShadow:${node.id}`] = sourceShadow;
+      const iconSvg = compileIconSvg(node, childrenByParent);
+      if (iconSvg) {
+        const key = `iconSvg:${node.id}` as const;
+        if (!Object.hasOwn(index, key)) index[key] = iconSvg;
+        else if (index[key] && index[key].signature !== iconSvg.signature) index[key] = null;
+      }
       const wrapperShadow = compileWrapperShadow(node, childrenByParent, idCounts);
       if (wrapperShadow) {
         const key = `wrapperShadow:${wrapperShadow.terminalId}` as const;
@@ -786,8 +827,10 @@ export const buildVectorIndex = (value: unknown, analyzers: VectorAnalyzers) => 
     if (node.id && idCounts.get(node.id) === 1) {
       const unpainted = compile_unpainted_source(node, childrenByParent, nodes);
       if (unpainted) index[`unpainted:${node.id}`] = unpainted;
-      const roundedShape = compile_rounded_shape(node, childrenByParent);
+      const roundedShape = compile_rounded_shape(node, childrenByParent, artboard);
       if (roundedShape) index[`shape:${node.id}`] = roundedShape;
+      const thinLine = compile_thin_line(node, childrenByParent, idCounts);
+      if (thinLine) index[`thinLine:${node.id}`] = thinLine;
     }
     const exported = compile_exported_mask_group(node, childrenByParent);
     if (exported) {

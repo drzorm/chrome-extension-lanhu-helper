@@ -4,14 +4,19 @@ import type { CenteredTextOverflowEvidence } from './centered-text-overflow.mts'
 import type { ClippedGroupExportEvidence } from './clipped-group-export.mts';
 import type { ClippedPeerEvidence } from './clipped-peer.mts';
 import type { DashedBorderEvidence } from './dashed-border.mts';
+import type { IconSvgEvidence } from './icon-svg.mts';
 import type { PlainColorImageEvidence, SvgSliceEvidence } from './image-facts.mts';
 import type { InlineGapEvidence } from './inline-gap.mts';
 import type { InnerGlowEvidence } from './inner-glow.mts';
 import type { LabelLayerEvidence } from './label-layer.mts';
+import type { LoopItemLayoutEvidence } from './loop-item-layout.mts';
 import type { LoopRowEvidence } from './loop-row.mts';
+import type { MaskedImageEvidence } from './masked-image.mts';
 import type { OmittedLineEvidence } from './omitted-line.mts';
 import type { FrameEffectFactRecord, TextEffectFactRecord } from './ps/layer-effects.mts';
+import type { SourceShadowEvidence } from './source-shadow.mts';
 import type { SvgSliceFrameEvidence } from './svg-slice-frame.mts';
+import type { ThinLineEvidence } from './thin-line.mts';
 import type { resolveMergedRectangles } from './vector-merge-groups.mts';
 import type { WrapperShadowEvidence } from './wrapper-shadow.mts';
 
@@ -49,13 +54,16 @@ export const VECTOR_FACT_PREFIXES = [
   'dividers',
   'export',
   'gradientStroke',
+  'iconSvg',
   'image',
   'inline',
   'inlineGap',
   'innerGlow',
   'innerGlowSvg',
   'labelLayer',
+  'loopItem',
   'loopRow',
+  'maskedImage',
   'merge',
   'notch',
   'omittedLine',
@@ -68,9 +76,11 @@ export const VECTOR_FACT_PREFIXES = [
   'shapeGroupSvg',
   'shapeLayerPaint',
   'slice',
+  'sourceShadow',
   'svgSlice',
   'svgSliceFrame',
   'textRotation',
+  'thinLine',
   'unpainted',
   'wrapperShadow',
 ] as const;
@@ -94,13 +104,16 @@ export interface VectorFactRecords {
   dividers: Proof<'compile_omitted_dividers'>;
   export: Proof<'compile_exported_slice'>;
   gradientStroke: Proof<'compile_ps_gradient_stroke'>;
+  iconSvg: IconSvgEvidence;
   image: Proof<'compile_padded_image'>;
   inline: Proof<'compile_inline_box'>;
   inlineGap: InlineGapEvidence;
   innerGlow: InnerGlowEvidence;
   innerGlowSvg: Proof<'compile_ps_inner_glow_svg'>;
   labelLayer: LabelLayerEvidence;
+  loopItem: LoopItemLayoutEvidence;
   loopRow: LoopRowEvidence;
+  maskedImage: MaskedImageEvidence;
   merge:
     | NonNullable<ReturnType<typeof resolveMergedRectangles>>
     | Proof<
@@ -122,9 +135,11 @@ export interface VectorFactRecords {
   shapeGroupSvg: Proof<'compile_ps_shape_group_svg'>;
   shapeLayerPaint: Proof<'compile_ps_shape_layer_paint'>;
   slice: Proof<'compile_exported_mask_group'>;
+  sourceShadow: SourceShadowEvidence;
   svgSlice: SvgSliceEvidence;
   svgSliceFrame: SvgSliceFrameEvidence;
   textRotation: TextRotationEvidence;
+  thinLine: ThinLineEvidence;
   unpainted: Proof<'compile_unpainted_source'>;
   wrapperShadow: WrapperShadowEvidence;
 }

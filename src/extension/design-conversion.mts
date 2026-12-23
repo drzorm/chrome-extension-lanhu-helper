@@ -22,6 +22,7 @@ import {
   resolveSourceOverflowOffset,
   resolveSourceRadius,
   resolveTextEffects,
+  resolveThinLineImage,
   resolveUnpaintedBackground,
   resolveVectorStyles,
 } from './vector-composition.mts';
@@ -43,6 +44,7 @@ export const { buildTreeData, parseNode } = createTreeConverter(readImageMapping
   resolveDividerStyles,
   resolveImageStyles,
   resolvePlainShapeImage,
+  resolveThinLineImage,
   resolveProgressImage,
   resolvePaddedImage,
   resolvePageBand,

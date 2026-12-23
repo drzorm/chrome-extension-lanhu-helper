@@ -3,6 +3,7 @@ import type { LayerPaintEvidence, LayerPaintRecord } from '../conversion/rules/p
 import { resolveRectangleSvg as resolve_rectangle_svg } from '../conversion/rules/paint/vector-svg-paint.mts';
 import { colorCss as color_css, isFiniteNumber as finite } from '../style/css-values.mts';
 import { isStandardEllipse as is_standard_ellipse } from './curve-shapes.mts';
+import { compileIconSvg } from './icon-svg.mts';
 import type { RawLayerIndex } from './layer-index.mts';
 import { isRectangle as is_rectangle } from './rectangle.mts';
 import { enabledSourceEffects as enabled, type SourceFrame, validSourceFrame } from './shape-facts.mts';
@@ -221,14 +222,18 @@ const compileLayerPaint = (
         hasText(node)
       )
         return false;
+      const icon = compileIconSvg(node, childrenByParent);
       records.push({
         owners,
         box: rel(exported),
-        paint: {
-          backgroundImage: `url("${asset.imageUrl}")`,
-          backgroundSize: '100% 100%',
-          backgroundRepeat: 'no-repeat',
-        },
+        paint:
+          icon && icon.image === asset.imageUrl
+            ? { backgroundImage: icon.background, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }
+            : {
+                backgroundImage: `url("${asset.imageUrl}")`,
+                backgroundSize: '100% 100%',
+                backgroundRepeat: 'no-repeat',
+              },
       });
       return true;
     }
@@ -257,14 +262,18 @@ const compileLayerPaint = (
       exported.height <= 32 &&
       contained(exported, clip)
     ) {
+      const icon = compileIconSvg(node, childrenByParent);
       records.push({
         owners,
         box: rel(exported),
-        paint: {
-          backgroundImage: `url("${asset.imageUrl}")`,
-          backgroundSize: '100% 100%',
-          backgroundRepeat: 'no-repeat',
-        },
+        paint:
+          icon && icon.image === asset.imageUrl
+            ? { backgroundImage: icon.background, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }
+            : {
+                backgroundImage: `url("${asset.imageUrl}")`,
+                backgroundSize: '100% 100%',
+                backgroundRepeat: 'no-repeat',
+              },
       });
       return true;
     }

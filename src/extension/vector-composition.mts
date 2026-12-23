@@ -14,6 +14,7 @@ import { resolveOmittedDividers } from '../core/conversion/rules/layout/omitted-
 import { resolvePageBand } from '../core/conversion/rules/layout/page-band.mts';
 import { createPlainShapeImageResolver } from '../core/conversion/rules/layout/plain-shape-image.mts';
 import { createProgressImageResolver } from '../core/conversion/rules/layout/progress-image.mts';
+import { createThinLineImageResolver } from '../core/conversion/rules/layout/thin-line-image.mts';
 import { resolveExportedMaskGroup } from '../core/conversion/rules/paint/export-consumption.mts';
 import { resolveFlippedRadius as resolveSourceRadius } from '../core/conversion/rules/paint/flipped-radius.mts';
 import {
@@ -46,6 +47,7 @@ const resolveImageStyles = /* @__PURE__ */ createImageStylesResolver({ findLayer
 const resolveDividerStyles = /* @__PURE__ */ createDividerStylesResolver({ findLayer, resolveVectorStyles });
 const resolvePlainShapeImage = /* @__PURE__ */ createPlainShapeImageResolver({ urlKeys: url_keys });
 const resolveProgressImage = /* @__PURE__ */ createProgressImageResolver({ findLayer, urlKeys: url_keys });
+const resolveThinLineImage = /* @__PURE__ */ createThinLineImageResolver({ urlKeys: url_keys });
 
 const buildLayerDataIndex = (data: unknown) =>
   // One analyzer table per build keeps the wiring lazy: the table is created only when
@@ -68,6 +70,7 @@ export {
   resolveDividerStyles,
   resolveImageStyles,
   resolvePlainShapeImage,
+  resolveThinLineImage,
   resolveProgressImage,
   resolvePaddedImage,
   resolvePageBand,
